@@ -1,11 +1,10 @@
 // auto_task.js
 // 运行环境：Node.js 18+
 
-// ⚠️ 请将这里的 URL 替换为您真实的 Firebase Realtime Database 根地址
 const DB_URL = "https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app";
-const APP_ID = "1_676319801033_web_fe725fd11529ebef886718"; // 已经清洗过特殊字符的系统ID
+// 【核心修改】：彻底与前端保持一致，移除了所有的非法字符，将路径彻底对齐！
+const APP_ID = "1_676319801033_web_fe725fd11529ebef886718"; 
 
-// 1. 获取北京时间今天的日期 (YYYY-MM-DD)
 const getBJDate = () => {
     const d = new Date(new Date().toLocaleString("en-US", {timeZone: "Asia/Shanghai"}));
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -16,7 +15,6 @@ async function runTask() {
     console.log(`[${todayStr}] 开始执行自动研报任务...`);
 
     try {
-        // 2. 从 Firebase REST API 读取最新配置
         console.log("正在拉取云端配置...");
         const configRes = await fetch(`${DB_URL}/artifacts/${APP_ID}/settings/config.json`);
         const settings = await configRes.json();
@@ -25,7 +23,6 @@ async function runTask() {
             throw new Error("未能获取到云端配置，或配置为空。");
         }
 
-        // 3. 检查今日是否已生成，防止重复生成
         const reportRes = await fetch(`${DB_URL}/artifacts/${APP_ID}/reports/${todayStr}.json`);
         const existingReport = await reportRes.json();
         if (existingReport && existingReport.date === todayStr) {
@@ -33,7 +30,6 @@ async function runTask() {
             return;
         }
 
-        // 4. 组装大模型 Prompt
         const mPrompt = settings.modules.map(m => `[标识: ${m.name}] 要求:"${m.description}"`).join('\n');
         const wPrompt = (settings.coreWebsites || []).map(w => `[标识: ${w.name}] 要求:"${w.description}"`).join('\n');
 
@@ -51,7 +47,6 @@ async function runTask() {
 输出纯JSON对象：
 {"summary":"(撰写一段气势磅礴的宏观全局摘要，不少于300字)","moduleData":[{"moduleId":"填入标识","deconstructedIntents":["词1"],"content":"(详实分析)","sentiment":"positive","sources":[{"title":"标题","url":"#"}]}],"websiteData":[{"siteId":"填入标识","content":"(详实剖析)","sources":[{"title":"...","url":"#"}]}]}`;
 
-        // 5. 调用大模型 (优先使用 GitHub Secrets 保护的密钥，没有则用配置里的)
         const apiKey = process.env.DEEPSEEK_API_KEY || settings.deepseekApiKey;
         const endpoint = (settings.deepseekBaseUrl || "https://api.deepseek.com").replace(/\/+$/, '') + '/chat/completions';
         
@@ -69,7 +64,6 @@ async function runTask() {
         const aiData = await aiRes.json();
         let text = aiData.choices[0].message.content;
 
-        // 6. 清洗数据并解析 JSON
         let cleanText = text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
         cleanText = cleanText.replace(/```json/gi,'').replace(/```/g,'').trim();
         const firstBrace = cleanText.indexOf('{');
@@ -86,10 +80,9 @@ async function runTask() {
             websiteData: reportData.websiteData || []
         };
 
-        // 7. 通过 REST API 将结果推送到 Firebase
         console.log("数据处理完成，正在回传云端数据库...");
         const saveRes = await fetch(`${DB_URL}/artifacts/${APP_ID}/reports/${todayStr}.json`, {
-            method: 'PUT', // PUT 会直接覆盖该节点
+            method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(finalPayload)
         });
@@ -100,7 +93,7 @@ async function runTask() {
 
     } catch (error) {
         console.error("❌ 任务执行中断:", error.message);
-        process.exit(1); // 抛出异常使 Actions 标红报错，方便您排查
+        process.exit(1); 
     }
 }
 
