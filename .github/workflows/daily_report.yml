@@ -1,0 +1,33 @@
+name: 晨间宏观研报自动化引擎
+
+# 触发条件
+on:
+  schedule:
+    # 这里的 cron 表达式使用的是 UTC 时间。
+    # 北京时间早上 8:00 = UTC 时间凌晨 0:00
+    - cron: '0 0 * * *'
+  
+  # 允许您在 GitHub 网页上通过手动点击 "Run workflow" 随时测试运行
+  workflow_dispatch:
+
+jobs:
+  build-and-generate:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # 1. 拉取仓库代码
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. 配置 Node.js 环境
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18' # 使用内置原生 fetch 的版本
+
+      # 3. 执行自动化脚本
+      - name: Run Auto Generation Task
+        # 通过环境变量注入 API 密钥，保障安全
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: node auto_task.js
