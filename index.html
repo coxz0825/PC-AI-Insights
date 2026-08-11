@@ -120,6 +120,18 @@
                         <i class="fas" :class="cloudStatus === 'connected' ? 'fa-cloud-upload-alt' : (cloudStatus === 'connecting' ? 'fa-sync fa-spin' : 'fa-cloud-download-alt')"></i>
                         {{ cloudStatus === 'connected' ? 'DB: 云端同步正常' : (cloudStatus === 'connecting' ? 'DB: 尝试连接中...' : 'DB: 权限阻断(仅本地)') }}
                     </div>
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex flex-col">
+                            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-0.5">Authorized User</span>
+                            <div class="flex items-center gap-1.5 text-sm font-bold text-slate-200">
+                                <i class="fas fa-user text-sky-400 text-xs"></i> {{ userName }}
+                            </div>
+                        </div>
+                        <button @click="handleLogout" class="text-slate-500 hover:text-red-400 transition-colors bg-slate-800/50 p-2 rounded-lg" title="退出系统">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
                 </div>
             </aside>
 
@@ -524,6 +536,28 @@
                     </div>
                 </div>
             </main>
+
+            <div v-if="isGenerating" class="fixed inset-0 bg-slate-900/85 backdrop-blur-md z-[100] flex flex-col items-center justify-center">
+                <div class="bg-white p-10 rounded-2xl shadow-2xl w-[460px] relative overflow-hidden border border-slate-100">
+                    <div class="absolute top-0 left-0 w-full h-1.5 bg-slate-100">
+                        <div class="h-full bg-sky-500 transition-all duration-300" :style="{width: genProgress + '%'}"></div>
+                    </div>
+                    <div class="flex items-center gap-5 mb-8">
+                        <i class="fas fa-circle-notch fa-spin text-4xl text-sky-500 drop-shadow-md"></i>
+                        <div>
+                            <h3 class="text-xl font-black text-slate-800 tracking-wide">深度情报编织中...</h3>
+                            <p class="text-sm text-slate-500 font-medium mt-1">目标执行日期：<span class="text-sky-600 font-bold font-mono">{{ currentViewDate }}</span></p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-5 rounded-xl text-xs font-mono font-bold text-slate-500 space-y-3 border border-slate-200 shadow-inner">
+                        <div class="flex justify-between items-center"><span><i class="fas fa-microchip w-4 text-slate-400"></i> AI 意图解构分析</span> <span :class="{'text-green-600': genProgress > 10}">{{ genProgress > 10 ? '✔ DONE' : '...' }}</span></div>
+                        <div class="flex justify-between items-center"><span><i class="fas fa-globe w-4 text-slate-400"></i> 全网信源历史追溯</span> <span :class="{'text-green-600': genProgress > 40}">{{ genProgress > 40 ? '✔ DONE' : '...' }}</span></div>
+                        <div class="flex justify-between items-center"><span><i class="fas fa-brain w-4 text-slate-400"></i> 宏观趋势商业研判</span> <span :class="{'text-green-600': genProgress > 70}">{{ genProgress > 70 ? '✔ DONE' : '...' }}</span></div>
+                        <div class="flex justify-between items-center"><span><i class="fas fa-file-invoice w-4 text-slate-400"></i> 富文本高亮排版</span> <span :class="{'text-green-600': genProgress > 95}">{{ genProgress > 95 ? '✔ DONE' : '...' }}</span></div>
+                    </div>
+                </div>
+            </div>
+
         </template>
     </div>
 
@@ -565,8 +599,7 @@
         
         const appId = typeof __app_id !== 'undefined' ? __app_id : (fbConfigObj.appId || 'ai-insight-dashboard');
         
-        // 【关键恢复】将正则表达式改回最初的模样，找回您带下划线的历史数据
-        // 这将匹配您前几天使用 `auto_task.js` 生成时存入的数据路径：1_676319801033_web_fe725fd11529ebef886718
+        // 【关键恢复并彻底固定】强力替换掉所有非字母数字，恢复到您丢失数据前的 1_6763... 格式
         const safeAppId = appId.replace(/[^a-zA-Z0-9]/g, '_'); 
         const SESSION_KEY = `pc_ai_session_${safeAppId}`; 
 
@@ -610,7 +643,6 @@
                 const lastApiError = ref('');
                 const cloudStatus = ref('connecting');
 
-                // 恢复会话状态
                 try {
                     const savedSession = localStorage.getItem(SESSION_KEY);
                     if (savedSession) {
@@ -620,6 +652,8 @@
                             userName.value = sessionData.userName;
                             sessionData.timestamp = Date.now();
                             localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+                        } else {
+                            localStorage.removeItem(SESSION_KEY);
                         }
                     }
                 } catch(e) {}
@@ -642,7 +676,6 @@
                     lastApiError.value = '';
                 };
 
-                // 定时自动跑批引擎
                 const checkAutoRun = () => {
                     const todayStr = getLocalTodayStr();
                     actualTodayStr.value = todayStr; 
@@ -708,7 +741,9 @@
                         if (localSettings) Object.assign(settings, JSON.parse(localSettings));
                         
                         const localReports = localStorage.getItem(`pc_ai_reports_${safeAppId}`);
-                        if (localReports) reports.value = JSON.parse(localReports);
+                        if (localReports) {
+                            reports.value = JSON.parse(localReports);
+                        }
 
                         const localLogs = localStorage.getItem(`pc_ai_logs_${safeAppId}`);
                         if (localLogs) logs.value = JSON.parse(localLogs);
@@ -729,9 +764,6 @@
                     
                     loadDatabaseData();
                     setInterval(checkAutoRun, 60000); 
-                    
-                    // 恢复历史记录入口功能
-                    activeTab.value = 'dashboard';
                 });
 
                 const loadDatabaseData = () => {
@@ -751,7 +783,15 @@
                     const reportsPath = dbRef(db, `artifacts/${safeAppId}/reports`);
                     onValue(reportsPath, (snap) => {
                         const data = snap.val() || {};
-                        const res = Object.keys(data).map(k => ({id: k, ...data[k]})).sort((a,b)=>new Date(b.date)-new Date(a.date));
+                        // 【绝对防护】：过滤掉所有被 Firebase 强转为 null 的脏数据
+                        const res = [];
+                        Object.keys(data).forEach(k => {
+                            if (data[k] && typeof data[k] === 'object' && data[k].date) {
+                                res.push({ id: k, ...data[k] });
+                            }
+                        });
+                        res.sort((a,b)=>new Date(b.date)-new Date(a.date));
+
                         if(res.length > 0) {
                             reports.value = res;
                             localStorage.setItem(`pc_ai_reports_${safeAppId}`, JSON.stringify(reports.value));
@@ -760,10 +800,18 @@
 
                     const logsPath = dbRef(db, `artifacts/${safeAppId}/logs`);
                     onValue(logsPath, (snap) => {
-                        const data = snap.val() || {};
-                        const res = Object.keys(data).map(k => ({id: k, ...data[k]})).sort((a,b)=>b.timestamp-a.timestamp);
-                        if(res.length > 0) {
-                            logs.value = res;
+                        const logsData = snap.val() || {};
+                        // 【绝对防护】：过滤脏日志
+                        const logsRes = [];
+                        Object.keys(logsData).forEach(k => {
+                            if (logsData[k] && typeof logsData[k] === 'object' && logsData[k].timestamp) {
+                                logsRes.push({ id: k, ...logsData[k] });
+                            }
+                        });
+                        logsRes.sort((a,b)=>b.timestamp-a.timestamp);
+
+                        if(logsRes.length > 0) {
+                            logs.value = logsRes;
                             localStorage.setItem(`pc_ai_logs_${safeAppId}`, JSON.stringify(logs.value));
                         }
                     }, () => { cloudStatus.value = 'error'; });
@@ -875,7 +923,7 @@ ${wPrompt}
 1. **字数与内容丰满度要求**：每一个板块的 \`content\` 字段内容绝对不能少于 400 字！你必须提供最硬核的行业核心数据、主流厂商最新动态、底层技术架构演进细节，以及具有真知灼见的商业推演。拒绝任何空话和套话！
 2. 返回合法的 JSON，不准留空任何 content。
 3. 返回的 JSON 中，moduleId 和 siteId 必须原封不动地填写上面给的 [标识] 名称。
-4. 不可以伪造，只能引用真实的 references (sources) 链接。
+4. 禁止伪造，只能引用真实的 references (sources) 链接。
 
 输出纯JSON对象：
 {"summary":"(撰写一段气势磅礴的宏观全局摘要，不少于300字)","moduleData":[{"moduleId":"填入标识","deconstructedIntents":["核心热词1","热词2"],"content":"(极端详实的商业分析内容，不少于400字，包含具体数字和厂商名称)","sentiment":"positive","sources":[{"title":"新闻或财报标题","url":"#"}]}],"websiteData":[{"siteId":"填入标识","content":"(极尽详实的深度剖析，分析其软硬件护城河和未来动作)","sources":[{"title":"...","url":"#"}]}]}`;
