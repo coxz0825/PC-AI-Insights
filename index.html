@@ -6,9 +6,13 @@
     <title>平板与PC信息洞察平台</title>
     
     <script src="./config.js" onerror="console.warn('未检测到本地 config.js，将使用内置配置')"></script>
+
     <script src="https://cdn.tailwindcss.com"></script>
+    
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
     
     <style>
@@ -19,6 +23,7 @@
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f8fafc; }
         .bg-cubes { background-image: url('https://www.transparenttextures.com/patterns/cubes.png'); background-attachment: fixed; }
         
+        /* 富文本渲染专用样式 */
         .report-content { line-height: 1.8; color: #334155; text-align: justify; }
         .report-content p { margin-bottom: 1rem; }
         .hl-brand { color: #7c3aed; font-weight: 900; }
@@ -115,26 +120,18 @@
                         <i class="fas" :class="cloudStatus === 'connected' ? 'fa-cloud-upload-alt' : (cloudStatus === 'connecting' ? 'fa-sync fa-spin' : 'fa-cloud-download-alt')"></i>
                         {{ cloudStatus === 'connected' ? 'DB: 云端同步正常' : (cloudStatus === 'connecting' ? 'DB: 尝试连接中...' : 'DB: 权限阻断(仅本地)') }}
                     </div>
-                    <div class="flex items-center justify-between">
-                        <div class="flex flex-col">
-                            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-0.5">Authorized User</span>
-                            <div class="flex items-center gap-1.5 text-sm font-bold text-slate-200">
-                                <i class="fas fa-user text-sky-400 text-xs"></i> {{ userName }}
-                            </div>
-                        </div>
-                        <button @click="handleLogout" class="text-slate-500 hover:text-red-400 transition-colors bg-slate-800/50 p-2 rounded-lg" title="退出系统">
-                            <i class="fas fa-sign-out-alt"></i>
-                        </button>
-                    </div>
                 </div>
             </aside>
 
             <main id="mainScrollArea" class="flex-1 overflow-y-auto relative bg-cubes z-10 w-full h-full pb-24">
                 <div class="absolute top-0 left-0 right-0 h-72 bg-gradient-to-b from-sky-50 to-transparent pointer-events-none"></div>
+                
                 <div class="relative z-10 p-6 lg:p-10 max-w-[1400px] mx-auto min-h-full">
                     
                     <div v-if="activeTab === 'dashboard'" class="space-y-8 animate-[fadeIn_0.5s_ease-out]">
+                        
                         <div class="sticky top-0 z-[60] bg-white/95 backdrop-blur-md rounded-xl shadow-md border-t-8 border-t-slate-800 border-x border-b border-slate-200 p-6 md:p-8 pt-6 transition-all">
+                            
                             <div class="absolute top-6 right-8 flex items-center gap-3">
                                 <div class="text-xs font-bold text-slate-700 bg-slate-100 px-4 py-2 rounded-full flex items-center gap-2 border border-slate-200">
                                     <i class="fas fa-user-circle text-sky-600 text-base"></i>
@@ -257,7 +254,7 @@
                                         <div class="md:w-1/4">
                                             <h4 class="font-black text-slate-900 text-xl mb-3 flex items-center gap-2"><i class="fas fa-building text-slate-300"></i> {{ site.name }}</h4>
                                             <div class="w-10 h-1.5 bg-indigo-500 mb-5 rounded-full"></div>
-                                            <p class="text-xs text-slate-500 leading-relaxed font-bold bg-slate-50 p-4 rounded-lg border border-slate-100">系统配置的针对性长期监控目标。</p>
+                                            <p class="text-xs text-slate-500 leading-relaxed font-bold bg-slate-50 p-4 rounded-lg border border-slate-100">系统配置的针对性长期监控目标，深入挖掘其服务模式与战略步伐。</p>
                                         </div>
                                         <div class="md:w-3/4 flex flex-col md:border-l border-slate-100 md:pl-8">
                                             <div class="report-content text-[15px] mb-6" v-html="superHighlight(getWebsiteData(site)?.content || '大模型未返回分离数据，详情已合并至摘要中。', [])"></div>
@@ -527,28 +524,6 @@
                     </div>
                 </div>
             </main>
-
-            <div v-if="isGenerating" class="fixed inset-0 bg-slate-900/85 backdrop-blur-md z-[100] flex flex-col items-center justify-center">
-                <div class="bg-white p-10 rounded-2xl shadow-2xl w-[460px] relative overflow-hidden border border-slate-100">
-                    <div class="absolute top-0 left-0 w-full h-1.5 bg-slate-100">
-                        <div class="h-full bg-sky-500 transition-all duration-300" :style="{width: genProgress + '%'}"></div>
-                    </div>
-                    <div class="flex items-center gap-5 mb-8">
-                        <i class="fas fa-circle-notch fa-spin text-4xl text-sky-500 drop-shadow-md"></i>
-                        <div>
-                            <h3 class="text-xl font-black text-slate-800 tracking-wide">深度情报编织中...</h3>
-                            <p class="text-sm text-slate-500 font-medium mt-1">目标执行日期：<span class="text-sky-600 font-bold font-mono">{{ currentViewDate }}</span></p>
-                        </div>
-                    </div>
-                    <div class="bg-slate-50 p-5 rounded-xl text-xs font-mono font-bold text-slate-500 space-y-3 border border-slate-200 shadow-inner">
-                        <div class="flex justify-between items-center"><span><i class="fas fa-microchip w-4 text-slate-400"></i> AI 意图解构分析</span> <span :class="{'text-green-600': genProgress > 10}">{{ genProgress > 10 ? '✔ DONE' : '...' }}</span></div>
-                        <div class="flex justify-between items-center"><span><i class="fas fa-globe w-4 text-slate-400"></i> 全网信源历史追溯</span> <span :class="{'text-green-600': genProgress > 40}">{{ genProgress > 40 ? '✔ DONE' : '...' }}</span></div>
-                        <div class="flex justify-between items-center"><span><i class="fas fa-brain w-4 text-slate-400"></i> 趋势定向归纳研判</span> <span :class="{'text-green-600': genProgress > 70}">{{ genProgress > 70 ? '✔ DONE' : '...' }}</span></div>
-                        <div class="flex justify-between items-center"><span><i class="fas fa-file-invoice w-4 text-slate-400"></i> 富文本高亮排版</span> <span :class="{'text-green-600': genProgress > 95}">{{ genProgress > 95 ? '✔ DONE' : '...' }}</span></div>
-                    </div>
-                </div>
-            </div>
-
         </template>
     </div>
 
@@ -589,8 +564,10 @@
         const db = getDatabase(firebaseApp, safeDbUrl);
         
         const appId = typeof __app_id !== 'undefined' ? __app_id : (fbConfigObj.appId || 'ai-insight-dashboard');
-        // 【关键恢复】将正则表达式改回最初的模样，找回您被“隐藏”的所有带冒号的历史数据
-        const safeAppId = appId.replace(/[.#$\[\]]/g, '_'); 
+        
+        // 【关键恢复】将正则表达式改回最初的模样，找回您带下划线的历史数据
+        // 这将匹配您前几天使用 `auto_task.js` 生成时存入的数据路径：1_676319801033_web_fe725fd11529ebef886718
+        const safeAppId = appId.replace(/[^a-zA-Z0-9]/g, '_'); 
         const SESSION_KEY = `pc_ai_session_${safeAppId}`; 
 
         const App = {
@@ -633,6 +610,7 @@
                 const lastApiError = ref('');
                 const cloudStatus = ref('connecting');
 
+                // 恢复会话状态
                 try {
                     const savedSession = localStorage.getItem(SESSION_KEY);
                     if (savedSession) {
@@ -642,11 +620,9 @@
                             userName.value = sessionData.userName;
                             sessionData.timestamp = Date.now();
                             localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
-                        } else {
-                            localStorage.removeItem(SESSION_KEY);
                         }
                     }
-                } catch(e) { console.error("会话恢复失败", e); }
+                } catch(e) {}
 
                 const stats = computed(() => {
                     const todayStart = new Date().setHours(0,0,0,0);
@@ -664,6 +640,25 @@
                     if (targetStr > actualTodayStr.value) return; 
                     currentViewDate.value = targetStr;
                     lastApiError.value = '';
+                };
+
+                // 定时自动跑批引擎
+                const checkAutoRun = () => {
+                    const todayStr = getLocalTodayStr();
+                    actualTodayStr.value = todayStr; 
+                    
+                    const bjTime = new Date(new Date().toLocaleString("en-US", {timeZone: "Asia/Shanghai"}));
+                    const hours = bjTime.getHours();
+                    const minutes = bjTime.getMinutes();
+                    
+                    const hasTodayReport = reports.value.some(r => r.date === todayStr);
+                    
+                    if (hours === 8 && minutes === 0 && !hasTodayReport && !isGenerating.value) {
+                        if (settings.autoRunTime === '08:00') {
+                             currentViewDate.value = todayStr;
+                             generateDailyReport();
+                        }
+                    }
                 };
 
                 let myChart = null;
@@ -713,9 +708,7 @@
                         if (localSettings) Object.assign(settings, JSON.parse(localSettings));
                         
                         const localReports = localStorage.getItem(`pc_ai_reports_${safeAppId}`);
-                        if (localReports) {
-                            reports.value = JSON.parse(localReports);
-                        }
+                        if (localReports) reports.value = JSON.parse(localReports);
 
                         const localLogs = localStorage.getItem(`pc_ai_logs_${safeAppId}`);
                         if (localLogs) logs.value = JSON.parse(localLogs);
@@ -735,6 +728,7 @@
                     });
                     
                     loadDatabaseData();
+                    setInterval(checkAutoRun, 60000); 
                     
                     // 恢复历史记录入口功能
                     activeTab.value = 'dashboard';
@@ -1017,7 +1011,6 @@ ${wPrompt}
                     lastApiError.value = ''; 
                 };
 
-                // 【历史数据库白屏终极修复】：添加多重校验确保历史页面安全渲染
                 const searchQuery = ref('');
                 const historyPage = ref(1);
                 const filteredReports = computed(()=> {
@@ -1079,12 +1072,3 @@ ${wPrompt}
     </script>
 </body>
 </html>
-```
-
-### GitHub Actions 联动配置：
-
-为了让 GitHub Actions 后台脚本也与新的 ID （带冒号 `1:676319801033...` 的历史数据）强绑定同步，请同步更新您的 `auto_task.js` 中的 `APP_ID`：
-
-```javascript
-// 在 auto_task.js 文件的最上方：
-const APP_ID = "1:676319801033:web:fe725fd11529ebef886718";
