@@ -5,19 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>平板与PC信息洞察平台</title>
     
-    <!-- 引入分离的外部配置文件 -->
     <script src="./config.js" onerror="console.warn('未检测到本地 config.js，将使用内置配置')"></script>
 
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     
-    <!-- ECharts -->
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
     
-    <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
     
     <style>
@@ -42,16 +37,12 @@
 <body>
     <div id="app" v-cloak class="h-screen flex w-full">
 
-        <!-- 全局 Loading / 错误界面 -->
         <div v-if="isLoading" class="fixed inset-0 bg-slate-900 z-[100] flex flex-col items-center justify-center bg-cubes text-white">
-            <i v-if="!isConfigError" class="fas fa-circle-notch fa-spin fa-3x text-sky-500 mb-6"></i>
-            <i v-else class="fas fa-exclamation-triangle fa-3x text-amber-500 mb-6"></i>
-            
-            <h2 class="text-xl font-bold tracking-widest">{{ isConfigError ? '系统初始化阻断' : '环境初始化中...' }}</h2>
-            <p v-if="authError" class="mt-4 text-red-200 text-sm max-w-lg text-center px-6 bg-slate-800/80 py-4 rounded-lg leading-relaxed border border-slate-700 shadow-xl" v-html="authError"></p>
+            <i class="fas fa-circle-notch fa-spin fa-3x text-sky-500 mb-6"></i>
+            <h2 class="text-xl font-bold tracking-widest">系统环境装载中...</h2>
+            <p v-if="authError" class="mt-4 text-amber-200 text-sm max-w-lg text-center px-6 bg-slate-800/80 py-4 rounded-lg leading-relaxed border border-slate-700 shadow-xl" v-html="authError"></p>
         </div>
 
-        <!-- 登录界面 -->
         <div v-else-if="!appRole" class="min-h-screen w-full bg-slate-900 flex items-center justify-center p-4 bg-cubes">
             <div class="bg-white p-10 rounded-2xl shadow-2xl w-full max-w-md relative overflow-hidden border-t-4 border-sky-600">
                 <div class="flex flex-col items-center mb-8">
@@ -78,7 +69,6 @@
                         </div>
                     </div>
                     
-                    <!-- 已移除泄露密码的糟糕提示，改为专业的脱机警告 -->
                     <div v-if="cloudStatus === 'error'" class="text-xs text-amber-600 font-bold text-center mt-3 bg-amber-50 py-2.5 rounded-md border border-amber-200 flex items-center justify-center gap-2">
                         <i class="fas fa-wifi-slash text-amber-500"></i> 云端未响应，平台已自动切换至本地离线安全模式。
                     </div>
@@ -90,9 +80,7 @@
             </div>
         </div>
 
-        <!-- 主系统框架 -->
         <template v-else>
-            <!-- 侧边栏 -->
             <aside class="w-64 bg-slate-900 shadow-xl flex flex-col z-20 flex-shrink-0 text-slate-300">
                 <div class="p-6 bg-slate-950 flex items-center gap-3 border-b border-slate-800">
                     <div class="w-10 h-10 bg-sky-600 rounded-lg flex items-center justify-center shadow-lg">
@@ -106,14 +94,10 @@
                 
                 <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto custom-scrollbar">
                     <button @click="activeTab = 'dashboard'" :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-bold', activeTab === 'dashboard' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-400 hover:bg-slate-800 hover:text-white']">
-                        <i class="fas fa-chart-bar w-5 text-center"></i><span class="text-sm tracking-wide">今日宏观研报</span>
+                        <i class="fas fa-chart-bar w-5 text-center"></i><span class="text-sm tracking-wide">宏观研报看板</span>
                     </button>
                     <button @click="activeTab = 'calendar'" :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-bold', activeTab === 'calendar' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-400 hover:bg-slate-800 hover:text-white']">
                         <i class="fas fa-calendar-alt w-5 text-center"></i><span class="text-sm tracking-wide">行业日历归档</span>
-                    </button>
-                    <!-- 历史数据库 (如后续有需要可自行改 v-if="true" 开启) -->
-                    <button v-if="false" @click="activeTab = 'history'" :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-bold', activeTab === 'history' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-400 hover:bg-slate-800 hover:text-white']">
-                        <i class="fas fa-database w-5 text-center"></i><span class="text-sm tracking-wide">历史数据库</span>
                     </button>
                     
                     <template v-if="appRole === 'admin'">
@@ -128,7 +112,6 @@
                 </nav>
 
                 <div class="p-5 bg-slate-950 border-t border-slate-800 flex flex-col gap-4">
-                    <!-- 云端同步状态指示灯 -->
                     <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest px-2 py-1.5 rounded"
                          :class="cloudStatus === 'connected' ? 'bg-green-900/40 text-green-400' : (cloudStatus === 'connecting' ? 'bg-amber-900/40 text-amber-400' : 'bg-red-900/40 text-red-400')">
                         <i class="fas" :class="cloudStatus === 'connected' ? 'fa-cloud-upload-alt' : (cloudStatus === 'connecting' ? 'fa-sync fa-spin' : 'fa-cloud-download-alt')"></i>
@@ -149,27 +132,51 @@
                 </div>
             </aside>
 
-            <!-- 右侧主内容区 -->
-            <main class="flex-1 overflow-y-auto relative bg-cubes z-10 w-full h-full pb-24">
+            <main id="mainScrollArea" class="flex-1 overflow-y-auto relative bg-cubes z-10 w-full h-full pb-24">
                 <div class="absolute top-0 left-0 right-0 h-72 bg-gradient-to-b from-sky-50 to-transparent pointer-events-none"></div>
                 
                 <div class="relative z-10 p-6 lg:p-10 max-w-[1400px] mx-auto min-h-full">
                     
-                    <!-- 1. 仪表盘 (Dashboard) -->
                     <div v-if="activeTab === 'dashboard'" class="space-y-8 animate-[fadeIn_0.5s_ease-out]">
-                        <!-- 头部 Header -->
-                        <div class="bg-white rounded-none shadow-sm border-t-8 border-t-slate-800 border-x border-b border-slate-200 p-8 md:p-12">
-                            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-2 border-slate-800 pb-6 mb-6">
+                        
+                        <div class="sticky top-0 z-[60] bg-white/95 backdrop-blur-md rounded-xl shadow-md border-t-8 border-t-slate-800 border-x border-b border-slate-200 p-6 md:p-8 pt-6 transition-all">
+                            
+                            <div class="absolute top-6 right-8 flex items-center gap-3">
+                                <div class="text-xs font-bold text-slate-700 bg-slate-100 px-4 py-2 rounded-full flex items-center gap-2 border border-slate-200">
+                                    <i class="fas fa-user-circle text-sky-600 text-base"></i>
+                                    {{ userName }} <span class="text-slate-400 font-normal">|</span> <span class="uppercase tracking-widest text-[10px]">{{ appRole === 'admin' ? 'Admin' : 'Viewer' }}</span>
+                                </div>
+                                <button @click="handleLogout" class="text-xs bg-red-50 text-red-600 hover:bg-red-500 hover:text-white border border-red-100 px-4 py-2 rounded-full font-bold transition-all shadow-sm">
+                                    <i class="fas fa-sign-out-alt"></i> 退出
+                                </button>
+                            </div>
+
+                            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-2 border-slate-800 pb-5 mb-5 mt-2">
                                 <div>
                                     <div class="text-sky-600 font-bold tracking-widest text-xs uppercase mb-3 flex items-center gap-2">
                                         <i class="fas fa-bolt"></i> 宏观行业研报系统
                                     </div>
                                     <h1 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">深度商业洞察与战略分析</h1>
-                                    <p class="text-slate-500 font-medium mt-3 flex items-center gap-4">
-                                        <span>发行基准日: <strong class="text-slate-800 hl-date">{{ todayStr }}</strong></span>
-                                        <span class="text-slate-400">| 配置定时运行: <strong class="text-slate-700">{{ settings.autoRunTime }}</strong></span>
-                                        <span v-if="todayReport" class="flex items-center gap-1 text-green-700 bg-green-50 px-2.5 py-0.5 rounded text-xs font-bold"><i class="fas fa-check-circle"></i> 报告已生成</span>
-                                        <span v-else class="flex items-center gap-1 text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded text-xs font-bold"><i class="fas fa-exclamation-circle"></i> 待自动化抓取</span>
+                                    
+                                    <div class="mt-4 flex items-center gap-4">
+                                        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg p-1 shadow-inner">
+                                            <button @click="changeViewDate(-1)" class="px-3 py-1 hover:bg-white hover:shadow rounded text-slate-500 transition-all" title="前一天"><i class="fas fa-chevron-left"></i></button>
+                                            <span class="font-black text-slate-800 text-lg tracking-widest px-4 font-mono">{{ currentViewDate }}</span>
+                                            <button @click="changeViewDate(1)" class="px-3 py-1 hover:bg-white hover:shadow rounded text-slate-500 transition-all disabled:opacity-30 disabled:hover:shadow-none" :disabled="currentViewDate === actualTodayStr" title="后一天"><i class="fas fa-chevron-right"></i></button>
+                                        </div>
+                                        <button v-if="currentViewDate !== actualTodayStr" @click="currentViewDate = actualTodayStr" class="text-xs text-sky-600 font-bold px-3 py-1.5 rounded-full bg-sky-50 border border-sky-100 hover:bg-sky-100 transition-colors">
+                                            <i class="fas fa-undo"></i> 回到今日
+                                        </button>
+                                        
+                                        <button v-if="!currentReport && appRole === 'admin'" @click="generateDailyReport" :disabled="isGenerating" class="text-xs text-amber-700 font-black px-4 py-2 rounded-lg bg-amber-100/80 border border-amber-200 hover:bg-amber-200 transition-all shadow-sm animate-pulse">
+                                            <i class="fas fa-history"></i> 该历史日期空白，点此一键追溯补更
+                                        </button>
+                                    </div>
+
+                                    <p class="text-slate-500 font-medium mt-4 flex items-center gap-4 text-sm">
+                                        <span class="text-slate-400"><i class="fas fa-clock"></i> 自动运行或Actions: <strong class="text-slate-700">{{ settings.autoRunTime }}</strong></span>
+                                        <span v-if="currentReport" class="flex items-center gap-1 text-green-700 bg-green-50 px-2.5 py-0.5 rounded text-xs font-bold border border-green-200"><i class="fas fa-check-circle"></i> 报告已建立并载入</span>
+                                        <span v-else class="flex items-center gap-1 text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded text-xs font-bold border border-amber-200"><i class="fas fa-exclamation-circle"></i> 暂无分析记录</span>
                                     </p>
                                 </div>
                                 <div class="flex flex-col items-end gap-4">
@@ -183,132 +190,120 @@
                                             <div class="text-xl font-black text-slate-800">{{ stats.loginsToday }}</div>
                                         </div>
                                     </div>
-                                    <button v-if="appRole === 'admin'" @click="generateDailyReport" :disabled="isGenerating" class="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-lg shadow-lg transition-all disabled:opacity-50 text-sm font-bold border border-slate-700">
+                                    <button v-if="appRole === 'admin' && currentViewDate === actualTodayStr" @click="generateDailyReport" :disabled="isGenerating" class="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-lg shadow-[0_4px_14px_rgba(0,0,0,0.25)] transition-all disabled:opacity-50 text-sm font-bold border border-slate-700 mt-2">
                                         <i :class="['fas', isGenerating ? 'fa-spinner fa-spin' : 'fa-sync']"></i>
-                                        {{ todayReport ? '重新强制刷新生成' : '执行全网深度分析引擎' }}
+                                        {{ currentReport ? '重新强制刷新生成' : '执行全网深度分析引擎' }}
                                     </button>
                                 </div>
                             </div>
+                        </div>
 
-                            <!-- 错误/空缺状态 -->
-                            <div v-if="!todayReport" class="py-16 text-center">
-                                <!-- 大模型异常错误面板 -->
-                                <div v-if="lastApiError" class="bg-red-50 border border-red-200 p-8 rounded-xl max-w-3xl mx-auto shadow-sm mb-8 animate-[fadeIn_0.5s_ease-out]">
-                                    <i class="fas fa-exclamation-triangle text-4xl text-red-500 mb-4 block"></i>
-                                    <h3 class="text-xl font-black text-red-800 mb-2">大模型引擎请求失败</h3>
-                                    <p class="text-red-600 text-sm leading-relaxed mb-4 text-left font-mono break-all">{{ lastApiError }}</p>
-                                </div>
-                                
-                                <!-- 正常的空白提示 -->
-                                <div v-else>
-                                    <div class="inline-block p-6 rounded-full bg-slate-50 mb-4 border border-slate-100">
-                                        <i class="fas fa-search text-5xl text-slate-300"></i>
-                                    </div>
-                                    <h3 class="text-lg font-black text-slate-700 mb-2">研报智库空缺</h3>
-                                    <p class="text-slate-500 text-sm max-w-md mx-auto">大模型尚未对今日的商业模块及核心生态进行解构抓取。<br/><b class="text-sky-600">请点击右上角的“执行全网深度分析引擎”按钮手动触发。</b></p>
-                                </div>
+                        <div v-if="!currentReport" class="py-16 text-center">
+                            <div v-if="lastApiError" class="bg-red-50 border border-red-200 p-8 rounded-xl max-w-3xl mx-auto shadow-sm mb-8 animate-[fadeIn_0.5s_ease-out]">
+                                <i class="fas fa-exclamation-triangle text-4xl text-red-500 mb-4 block"></i>
+                                <h3 class="text-xl font-black text-red-800 mb-2">大模型引擎请求失败</h3>
+                                <p class="text-red-600 text-sm leading-relaxed mb-4 text-left font-mono break-all">{{ lastApiError }}</p>
                             </div>
-                            
-                            <!-- 报告内容 -->
-                            <div v-else class="space-y-12">
-                                <!-- 摘要 -->
-                                <section>
-                                    <h2 class="text-xl font-black text-slate-900 flex items-center gap-3 mb-5 uppercase tracking-wide">
-                                        <i class="fas fa-quote-left text-sky-600"></i> 宏观执行摘要 <span class="text-sm font-medium text-slate-400 capitalize">Executive Summary</span>
-                                    </h2>
-                                    <div class="bg-gradient-to-br from-slate-50 to-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm report-content text-lg" v-html="superHighlight(todayReport.summary, [])">
-                                    </div>
-                                </section>
+                            <div v-else>
+                                <div class="inline-block p-6 rounded-full bg-slate-50 mb-4 border border-slate-100">
+                                    <i class="fas fa-search text-5xl text-slate-300"></i>
+                                </div>
+                                <h3 class="text-lg font-black text-slate-700 mb-2">研报智库空缺</h3>
+                                <p class="text-slate-500 text-sm max-w-md mx-auto">大模型尚未对该日期的商业模块进行解构抓取。<br/><span v-if="currentViewDate === actualTodayStr"><b class="text-sky-600">请点击右上角的“执行全网深度分析引擎”按钮触发。</b></span></p>
+                            </div>
+                        </div>
+                        
+                        <div v-else class="space-y-12">
+                            <section>
+                                <h2 class="text-xl font-black text-slate-900 flex items-center gap-3 mb-5 uppercase tracking-wide">
+                                    <i class="fas fa-quote-left text-sky-600"></i> 宏观执行摘要 <span class="text-sm font-medium text-slate-400 capitalize">Executive Summary</span>
+                                </h2>
+                                <div class="bg-gradient-to-br from-slate-50 to-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm report-content text-lg" v-html="superHighlight(currentReport.summary, [])">
+                                </div>
+                            </section>
 
-                                <!-- 模块分析 (如果有数据则渲染) -->
-                                <section v-if="settings.modules && settings.modules.length > 0">
-                                    <h2 class="text-xl font-black text-slate-900 flex items-center gap-3 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
-                                        <i class="fas fa-chart-bar text-sky-600"></i> 行业核心模块剖析 <span class="text-sm font-medium text-slate-400 capitalize">Industry Modules Analysis</span>
-                                    </h2>
-                                    
-                                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                                        <article v-for="(module, idx) in settings.modules" :key="module.id" class="bg-white border border-slate-200 shadow-sm rounded-xl flex flex-col overflow-hidden hover:shadow-md transition-shadow">
-                                            <div class="bg-slate-900 px-6 py-4 flex justify-between items-center border-b-4 border-sky-500">
-                                                <h3 class="font-black text-white text-lg flex items-center gap-2">
-                                                    <span class="bg-sky-500 text-white text-xs px-2 py-0.5 rounded-sm shadow-sm">0{{ idx + 1 }}</span>
-                                                    {{ module.name }}
-                                                </h3>
-                                                <div v-if="getModuleData(module)?.sentiment" :class="['text-[10px] uppercase font-black tracking-widest px-3 py-1 rounded-sm whitespace-nowrap shadow-inner border border-transparent', getSentimentClass(getModuleData(module).sentiment)]">
-                                                    {{ getSentimentText(getModuleData(module).sentiment) }}
+                            <section v-if="settings.modules && settings.modules.length > 0">
+                                <h2 class="text-xl font-black text-slate-900 flex items-center gap-3 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
+                                    <i class="fas fa-chart-bar text-sky-600"></i> 行业核心模块剖析 <span class="text-sm font-medium text-slate-400 capitalize">Industry Modules Analysis</span>
+                                </h2>
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                    <article v-for="(module, idx) in settings.modules" :key="module.id" class="bg-white border border-slate-200 shadow-sm rounded-xl flex flex-col overflow-hidden hover:shadow-md transition-shadow">
+                                        <div class="bg-slate-900 px-6 py-4 flex justify-between items-center border-b-4 border-sky-500">
+                                            <h3 class="font-black text-white text-lg flex items-center gap-2">
+                                                <span class="bg-sky-500 text-white text-xs px-2 py-0.5 rounded-sm shadow-sm">0{{ idx + 1 }}</span>
+                                                {{ module.name }}
+                                            </h3>
+                                            <div v-if="getModuleData(module)?.sentiment" :class="['text-[10px] uppercase font-black tracking-widest px-3 py-1 rounded-sm whitespace-nowrap shadow-inner border border-transparent', getSentimentClass(getModuleData(module).sentiment)]">
+                                                {{ getSentimentText(getModuleData(module).sentiment) }}
+                                            </div>
+                                        </div>
+                                        <div class="p-6 flex-1 flex flex-col bg-gradient-to-b from-white to-slate-50/30">
+                                            <div v-if="getModuleData(module)?.deconstructedIntents?.length" class="mb-6 bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-3 flex items-center gap-2"><i class="fas fa-brain text-sky-500"></i> AI 智能解构维度</div>
+                                                <div class="flex flex-wrap gap-2">
+                                                    <span v-for="intent in getModuleData(module).deconstructedIntents" class="text-xs bg-white text-sky-700 border border-sky-100 shadow-sm px-3 py-1.5 rounded-md font-bold">{{ intent }}</span>
                                                 </div>
                                             </div>
-                                            <div class="p-6 flex-1 flex flex-col bg-gradient-to-b from-white to-slate-50/30">
-                                                <div v-if="getModuleData(module)?.deconstructedIntents?.length" class="mb-6 bg-slate-50 p-4 rounded-lg border border-slate-100">
-                                                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-3 flex items-center gap-2"><i class="fas fa-brain text-sky-500"></i> AI 智能解构维度</div>
-                                                    <div class="flex flex-wrap gap-2">
-                                                        <span v-for="intent in getModuleData(module).deconstructedIntents" class="text-xs bg-white text-sky-700 border border-sky-100 shadow-sm px-3 py-1.5 rounded-md font-bold">{{ intent }}</span>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div v-if="getModuleData(module)?.content" class="report-content text-[15px] mb-6 flex-1" v-html="superHighlight(getModuleData(module).content, getModuleData(module).deconstructedIntents)"></div>
-                                                <div v-else class="text-amber-600 font-bold text-sm leading-loose text-justify mb-6 flex-1 p-6 bg-amber-50 rounded-lg border border-amber-100">
-                                                    <i class="fas fa-exclamation-triangle mr-2"></i> 大模型未针对此独立模块返回详细格式化数据，可能抓取受限或内容已融合至上方的“执行摘要”中。
-                                                </div>
-
-                                                <!-- 来源 -->
-                                                <div v-if="getModuleData(module)?.sources?.length" class="mt-auto pt-5 border-t border-dashed border-slate-200">
-                                                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-3 flex items-center gap-2"><i class="fas fa-link text-slate-400"></i> 溯源与参考资料</div>
-                                                    <ul class="space-y-2.5">
-                                                        <li v-for="(src, i) in getModuleData(module).sources" class="text-xs flex items-start gap-2 bg-white p-2 rounded border border-slate-100 shadow-sm">
-                                                            <span class="text-slate-400 font-black mt-0.5">[{{ i+1 }}]</span>
-                                                            <a :href="src.url" target="_blank" class="text-sky-600 hover:text-sky-800 hover:underline line-clamp-2 flex-1 font-bold">{{ src.title || src.url }}</a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
+                                            
+                                            <div v-if="getModuleData(module)?.content" class="report-content text-[15px] mb-6 flex-1" v-html="superHighlight(getModuleData(module).content, getModuleData(module).deconstructedIntents)"></div>
+                                            <div v-else class="text-amber-600 font-bold text-sm leading-loose text-justify mb-6 flex-1 p-6 bg-amber-50 rounded-lg border border-amber-100">
+                                                <i class="fas fa-exclamation-triangle mr-2"></i> 大模型未针对此独立模块返回详细格式化数据，可能抓取受限或内容已融合至上方的“执行摘要”中。
                                             </div>
-                                        </article>
-                                    </div>
-                                </section>
 
-                                <!-- 核心生态 (如果有数据则渲染) -->
-                                <section v-if="settings.coreWebsites && settings.coreWebsites.length > 0">
-                                    <h2 class="text-xl font-black text-slate-900 flex items-center gap-3 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
-                                        <i class="fas fa-globe text-sky-600"></i> 核心竞品生态动向 <span class="text-sm font-medium text-slate-400 capitalize">Ecosystem Dynamics</span>
-                                    </h2>
-                                    <div class="space-y-6">
-                                        <div v-for="site in settings.coreWebsites" :key="site.id" class="bg-white border border-slate-200 shadow-sm rounded-xl p-6 lg:p-8 flex flex-col md:flex-row gap-8 hover:shadow-md transition-shadow">
-                                            <div class="md:w-1/4">
-                                                <h4 class="font-black text-slate-900 text-xl mb-3 flex items-center gap-2"><i class="fas fa-building text-slate-300"></i> {{ site.name }}</h4>
-                                                <div class="w-10 h-1.5 bg-indigo-500 mb-5 rounded-full"></div>
-                                                <p class="text-xs text-slate-500 leading-relaxed font-bold bg-slate-50 p-4 rounded-lg border border-slate-100">系统配置的针对性长期监控目标，深入挖掘其服务模式与战略步伐。</p>
+                                            <div v-if="getModuleData(module)?.sources?.length" class="mt-auto pt-5 border-t border-dashed border-slate-200">
+                                                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-3 flex items-center gap-2"><i class="fas fa-link text-slate-400"></i> 溯源与参考资料</div>
+                                                <ul class="space-y-2.5">
+                                                    <li v-for="(src, i) in getModuleData(module).sources" class="text-xs flex items-start gap-2 bg-white p-2 rounded border border-slate-100 shadow-sm">
+                                                        <span class="text-slate-400 font-black mt-0.5">[{{ i+1 }}]</span>
+                                                        <a :href="src.url" target="_blank" class="text-sky-600 hover:text-sky-800 hover:underline line-clamp-2 flex-1 font-bold">{{ src.title || src.url }}</a>
+                                                    </li>
+                                                </ul>
                                             </div>
-                                            <div class="md:w-3/4 flex flex-col md:border-l border-slate-100 md:pl-8">
-                                                <div class="report-content text-[15px] mb-6" v-html="superHighlight(getWebsiteData(site)?.content || '大模型未返回分离的动向数据，详情可能已合并至摘要中。', [])">
-                                                </div>
-                                                <div v-if="getWebsiteData(site)?.sources?.length" class="mt-auto bg-slate-50 border border-slate-200 p-4 rounded-lg">
-                                                    <div class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-3 flex items-center gap-2"><i class="fas fa-link"></i> 相关情报来源</div>
-                                                    <ul class="space-y-2">
-                                                        <li v-for="(src, i) in getWebsiteData(site).sources" class="text-xs flex items-center gap-2 bg-white p-2 rounded shadow-sm border border-slate-100">
-                                                            <span class="text-slate-400 font-black">[{{ i+1 }}]</span>
-                                                            <a :href="src.url" target="_blank" class="text-sky-600 hover:underline line-clamp-1 font-bold">{{ src.title || src.url }}</a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
+                                        </div>
+                                    </article>
+                                </div>
+                            </section>
+
+                            <section v-if="settings.coreWebsites && settings.coreWebsites.length > 0">
+                                <h2 class="text-xl font-black text-slate-900 flex items-center gap-3 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
+                                    <i class="fas fa-globe text-sky-600"></i> 核心竞品生态动向 <span class="text-sm font-medium text-slate-400 capitalize">Ecosystem Dynamics</span>
+                                </h2>
+                                <div class="space-y-6">
+                                    <div v-for="site in settings.coreWebsites" :key="site.id" class="bg-white border border-slate-200 shadow-sm rounded-xl p-6 lg:p-8 flex flex-col md:flex-row gap-8 hover:shadow-md transition-shadow">
+                                        <div class="md:w-1/4">
+                                            <h4 class="font-black text-slate-900 text-xl mb-3 flex items-center gap-2"><i class="fas fa-building text-slate-300"></i> {{ site.name }}</h4>
+                                            <div class="w-10 h-1.5 bg-indigo-500 mb-5 rounded-full"></div>
+                                            <p class="text-xs text-slate-500 leading-relaxed font-bold bg-slate-50 p-4 rounded-lg border border-slate-100">系统配置的针对性长期监控目标，深入挖掘其服务模式与战略步伐。</p>
+                                        </div>
+                                        <div class="md:w-3/4 flex flex-col md:border-l border-slate-100 md:pl-8">
+                                            <div class="report-content text-[15px] mb-6" v-html="superHighlight(getWebsiteData(site)?.content || '大模型未返回分离的动向数据，详情可能已合并至摘要中。', [])">
+                                            </div>
+                                            <div v-if="getWebsiteData(site)?.sources?.length" class="mt-auto bg-slate-50 border border-slate-200 p-4 rounded-lg">
+                                                <div class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-3 flex items-center gap-2"><i class="fas fa-link"></i> 相关情报来源</div>
+                                                <ul class="space-y-2">
+                                                    <li v-for="(src, i) in getWebsiteData(site).sources" class="text-xs flex items-center gap-2 bg-white p-2 rounded shadow-sm border border-slate-100">
+                                                        <span class="text-slate-400 font-black">[{{ i+1 }}]</span>
+                                                        <a :href="src.url" target="_blank" class="text-sky-600 hover:underline line-clamp-1 font-bold">{{ src.title || src.url }}</a>
+                                                    </li>
+                                                </ul>
                                             </div>
                                         </div>
                                     </div>
-                                </section>
+                                </div>
+                            </section>
 
-                                <!-- ECharts 可视化图表 -->
-                                <section v-show="hasValidChartData()">
-                                     <h2 class="text-xl font-black text-slate-900 flex items-center gap-3 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
-                                        <i class="fas fa-chart-line text-sky-600"></i> 意图与热词分布图谱 <span class="text-sm font-medium text-slate-400 capitalize">Data Distribution</span>
-                                    </h2>
-                                    <div class="bg-white p-6 border border-slate-200 rounded-xl h-[400px] shadow-sm">
-                                        <div id="mainChart" class="w-full h-full"></div>
-                                    </div>
-                                </section>
+                            <section v-show="hasValidChartData()">
+                                 <h2 class="text-xl font-black text-slate-900 flex items-center gap-3 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
+                                    <i class="fas fa-chart-line text-sky-600"></i> 意图与热词分布图谱 <span class="text-sm font-medium text-slate-400 capitalize">Data Distribution</span>
+                                </h2>
+                                <div class="bg-white p-6 border border-slate-200 rounded-xl h-[400px] shadow-sm">
+                                    <div id="mainChart" class="w-full h-full"></div>
+                                </div>
+                            </section>
 
-                            </div>
                         </div>
                     </div>
 
-                    <!-- 2. 日历 (Calendar) -->
                     <div v-else-if="activeTab === 'calendar'" class="bg-white rounded-none shadow-sm border border-slate-200 overflow-hidden max-w-5xl mx-auto animate-[fadeIn_0.5s_ease-out]">
                         <div class="p-6 md:p-8 flex items-center justify-between border-b-4 border-slate-800 bg-white">
                             <div>
@@ -327,9 +322,7 @@
                             <div v-for="d in ['SUN','MON','TUE','WED','THU','FRI','SAT']" class="py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">{{ d }}</div>
                         </div>
                         <div class="grid grid-cols-7 bg-white">
-                            <!-- 空白占位 -->
                             <div v-for="i in calendarFirstDay" class="p-4 border border-slate-100 bg-slate-50/30"></div>
-                            <!-- 实际天数 -->
                             <button v-for="day in calendarDays" :key="day.dateStr" @click="selectDate(day)" :disabled="!day.hasReport" :class="['p-3 md:p-5 min-h-[100px] border border-slate-100 flex flex-col items-start justify-start relative transition-all', day.hasReport ? 'hover:bg-sky-50 hover:border-sky-200 cursor-pointer bg-white group' : 'bg-slate-50/50 cursor-default text-slate-300', day.isToday ? 'ring-2 ring-slate-800 ring-inset z-10' : '']">
                                 <span :class="['font-black text-lg', day.isToday ? 'text-slate-900' : (day.hasReport ? 'text-slate-700' : 'text-slate-300')]">{{ day.dayNum }}</span>
                                 <div v-if="day.hasReport" class="mt-auto w-full text-left">
@@ -341,10 +334,6 @@
                         </div>
                     </div>
 
-                    <!-- 3. 历史记录 (History) -->
-                    <!-- 历史库暂时隐藏，按要求移除该区块的渲染代码以防止白屏，侧边栏也已关闭 -->
-
-                    <!-- 4. 设置 (Settings - Admin) -->
                     <div v-else-if="activeTab === 'settings' && appRole === 'admin'" class="max-w-5xl mx-auto space-y-8 animate-[fadeIn_0.5s_ease-out] pb-10">
                         <div class="bg-slate-900 p-8 rounded-xl shadow-xl border border-slate-800 text-white flex flex-col md:flex-row justify-between items-center gap-6">
                             <div>
@@ -357,7 +346,6 @@
                             </button>
                         </div>
 
-                        <!-- 业务模块配置 -->
                         <section class="bg-white border-t-4 border-t-sky-500 border-x border-b border-slate-200 rounded-xl p-8 shadow-sm">
                             <h3 class="text-lg font-black text-slate-900 flex items-center gap-2 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
                                 <i class="fas fa-cubes text-sky-500"></i> 第一部分：行业宏观模块定义
@@ -376,7 +364,6 @@
                             </div>
                         </section>
 
-                        <!-- 核心生态配置 -->
                         <section class="bg-white border-t-4 border-t-indigo-500 border-x border-b border-slate-200 rounded-xl p-8 shadow-sm">
                             <h3 class="text-lg font-black text-slate-900 flex items-center gap-2 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
                                 <i class="fas fa-globe-asia text-indigo-500"></i> 第二部分：核心竞品与生态池设定
@@ -395,7 +382,6 @@
                             </div>
                         </section>
 
-                        <!-- 安全管控 -->
                         <section class="bg-white border-t-4 border-t-slate-800 border-x border-b border-slate-200 rounded-xl p-8 shadow-sm">
                             <h3 class="text-lg font-black text-slate-900 flex items-center gap-2 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
                                 <i class="fas fa-shield-alt text-slate-800"></i> 第三部分：系统鉴权与安防管理
@@ -410,7 +396,6 @@
                                     <input type="text" v-model="settings.passwords.viewer" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg focus:border-sky-500 outline-none font-bold shadow-inner">
                                 </div>
                             </div>
-                            <!-- 白名单 -->
                             <div class="border-t border-slate-200 pt-8">
                                 <div class="flex items-center gap-4 mb-4">
                                     <input type="checkbox" v-model="settings.whitelistMode" id="wlMode" class="w-5 h-5 accent-slate-900">
@@ -430,7 +415,6 @@
                             </div>
                         </section>
                         
-                        <!-- AI 引擎配置 -->
                         <section class="bg-white border-t-4 border-t-emerald-500 border-x border-b border-slate-200 rounded-xl p-8 shadow-sm">
                             <h3 class="text-lg font-black text-slate-900 flex items-center gap-2 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
                                 <i class="fas fa-microchip text-emerald-500"></i> 第四部分：大模型引擎配置
@@ -478,7 +462,6 @@
                         </section>
                     </div>
 
-                    <!-- 5. 日志 (Logs - Admin) -->
                     <div v-else-if="activeTab === 'logs' && appRole === 'admin'" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden animate-[fadeIn_0.5s_ease-out] max-w-6xl mx-auto">
                         <div class="p-8 border-b border-slate-200 bg-slate-900 flex items-center justify-between text-white">
                             <h2 class="text-xl font-black flex items-center gap-3 tracking-wide"><i class="fas fa-shield-alt text-sky-400"></i> 系统级安全审计流</h2>
@@ -505,7 +488,6 @@
                                 </tbody>
                             </table>
                         </div>
-                        <!-- 日志分页 -->
                         <div v-if="logsTotalPages > 1" class="flex justify-between p-6 bg-slate-50 border-t border-slate-200">
                             <button @click="logsPage--" :disabled="logsPage===1" class="px-5 py-2.5 bg-white border border-slate-200 rounded-lg font-black text-xs disabled:opacity-50 shadow-sm hover:bg-slate-100 transition-colors">PREV</button>
                             <span class="text-xs font-black text-slate-500 tracking-widest">PAGE {{ logsPage }} OF {{ logsTotalPages }}</span>
@@ -515,7 +497,6 @@
 
                 </div>
                 
-                <!-- 版权水印 -->
                 <div class="fixed bottom-6 right-6 z-40 opacity-70 hover:opacity-100 transition-opacity">
                     <div class="bg-white/90 backdrop-blur-md px-5 py-2.5 rounded-l-full shadow-lg border border-sky-100 flex items-center gap-3">
                         <div class="w-2.5 h-2.5 bg-sky-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(14,165,233,0.6)]"></div>
@@ -526,43 +507,15 @@
                     </div>
                 </div>
             </main>
-
-            <!-- 生成态 Loading 遮罩 -->
-            <div v-if="isGenerating" class="fixed inset-0 bg-slate-900/85 backdrop-blur-md z-[100] flex flex-col items-center justify-center">
-                <div class="bg-white p-10 rounded-2xl shadow-2xl w-[460px] relative overflow-hidden border border-slate-100">
-                    <div class="absolute top-0 left-0 w-full h-1.5 bg-slate-100">
-                        <div class="h-full bg-sky-500 transition-all duration-300" :style="{width: genProgress + '%'}"></div>
-                    </div>
-                    <div class="flex items-center gap-5 mb-8">
-                        <i class="fas fa-circle-notch fa-spin text-4xl text-sky-500 drop-shadow-md"></i>
-                        <div>
-                            <h3 class="text-xl font-black text-slate-800 tracking-wide">深度情报编织中...</h3>
-                            <p class="text-sm text-slate-500 font-medium mt-1">AI引擎正对全网资讯进行千字级研报重构</p>
-                        </div>
-                    </div>
-                    <div class="bg-slate-50 p-5 rounded-xl text-xs font-mono font-bold text-slate-500 space-y-3 border border-slate-200 shadow-inner">
-                        <div class="flex justify-between items-center"><span><i class="fas fa-microchip w-4 text-slate-400"></i> AI 意图解构分析</span> <span :class="{'text-green-600': genProgress > 10}">{{ genProgress > 10 ? '✔ DONE' : '...' }}</span></div>
-                        <div class="flex justify-between items-center"><span><i class="fas fa-globe w-4 text-slate-400"></i> 全网信源深度检索</span> <span :class="{'text-green-600': genProgress > 40}">{{ genProgress > 40 ? '✔ DONE' : '...' }}</span></div>
-                        <div class="flex justify-between items-center"><span><i class="fas fa-brain w-4 text-slate-400"></i> 宏观趋势商业研判</span> <span :class="{'text-green-600': genProgress > 70}">{{ genProgress > 70 ? '✔ DONE' : '...' }}</span></div>
-                        <div class="flex justify-between items-center"><span><i class="fas fa-file-invoice w-4 text-slate-400"></i> 专业研报排版生成</span> <span :class="{'text-green-600': genProgress > 95}">{{ genProgress > 95 ? '✔ DONE' : '...' }}</span></div>
-                    </div>
-                    <p v-if="genProgress >= 40 && genProgress < 95" class="text-[11px] text-amber-600 mt-5 text-center font-bold animate-pulse bg-amber-50 py-2 rounded-lg border border-amber-100"><i class="fas fa-info-circle"></i> 模型高强度推理中，确保内容丰满详实，可能耗时1-3分钟...</p>
-                </div>
-            </div>
-
         </template>
     </div>
 
-    <!-- Vue 3 CDN -->
     <script type="module">
         import { createApp, ref, reactive, computed, onMounted, watch, nextTick } from 'https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.esm-browser.prod.js';
-        
-        // --- Firebase Modules via CDN ---
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
         import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
         import { getDatabase, ref as dbRef, onValue, set } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
 
-        // 默认内置您的专属配置（作为终极托底）
         const defaultFallbackConfig = {
             apiKey: "AIzaSyALayTmut_Qt5HHfeDwK-IxUEzLxFujIK8",
             authDomain: "pc-ai-insights.firebaseapp.com",
@@ -574,10 +527,7 @@
             measurementId: "G-4YTL42N6C3"
         };
 
-        // 获取外部独立的配置变量
         const localFirebaseConfig = window.LOCAL_FIREBASE_CONFIG || {};
-
-        // 优先级：Canvas内置 > config.js > 默认内置托底
         let fbConfigObj = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : (Object.keys(localFirebaseConfig).length > 0 ? localFirebaseConfig : defaultFallbackConfig);
         
         let isConfigError = false;
@@ -586,7 +536,6 @@
             fbConfigObj = { apiKey: "mock", projectId: "mock", appId: "1:1:web:1" };
         }
 
-        // 强制覆盖/补全 DatabaseURL，并强制去除末尾的斜杠，避免由于区域节点解析错误导致的 SDK 拒绝连接
         let safeDbUrl = localFirebaseConfig.databaseURL || "https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app/";
         if (safeDbUrl && safeDbUrl.endsWith('/')) {
             safeDbUrl = safeDbUrl.slice(0, -1);
@@ -595,44 +544,12 @@
 
         const firebaseApp = initializeApp(fbConfigObj);
         const auth = getAuth(firebaseApp);
-        // 【核心修复】显式传入处理过斜杠的安全 URL，强制连接亚洲节点，彻底解决无法读写云端数据的顽疾！
         const db = getDatabase(firebaseApp, safeDbUrl);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ai-insight-dashboard';
-
-        const safeAppId = appId.replace(/[.#$\[\]]/g, '_');
-        const SESSION_KEY = `pc_ai_session_${safeAppId}`; // 用于存储会话状态
-
-        // Utilities
-        const escapeHtml = (text) => {
-            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-            return text.replace(/[&<>"']/g, m => map[m]);
-        };
-        const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-        const fetchWithRetry = async (url, options, maxRetries = 2) => {
-            const delays = [1000, 2000];
-            for (let i = 0; i < maxRetries; i++) {
-                try {
-                    const response = await fetch(url, options);
-                    const responseText = await response.text();
-                    
-                    if (!response.ok) {
-                        let errMsg = `HTTP 状态码: ${response.status}`;
-                        try {
-                            const errJson = JSON.parse(responseText);
-                            errMsg = errJson.error?.message || errJson.message || JSON.stringify(errJson);
-                        } catch (e) {
-                            errMsg = responseText.substring(0, 200);
-                        }
-                        throw new Error(`[接口拒绝] ${errMsg}`);
-                    }
-                    return JSON.parse(responseText);
-                } catch (error) {
-                    if (i === maxRetries - 1 || error.message.includes("[接口拒绝]")) throw error;
-                }
-                await new Promise(resolve => setTimeout(resolve, delays[i]));
-            }
-        };
+        
+        const appId = typeof __app_id !== 'undefined' ? __app_id : (fbConfigObj.appId || 'ai-insight-dashboard');
+        // 【关键修复】将所有非字母数字替换为下划线，彻底对齐后端 GitHub Actions 脚本！
+        const safeAppId = appId.replace(/[^a-zA-Z0-9]/g, '_'); 
+        const SESSION_KEY = `pc_ai_session_${safeAppId}`; 
 
         const App = {
             setup() {
@@ -646,7 +563,6 @@
                 const loginForm = reactive({ name: '', pwd: '' });
                 const newWLName = ref('');
                 
-                // Settings Object with default structures
                 const settings = reactive({
                     modules: [], coreWebsites: [], passwords: { admin: 'admin123', viewer: 'viewer123' },
                     whitelistMode: false, whitelist: [], autoRunTime: '08:00',
@@ -655,27 +571,33 @@
                 });
 
                 const reports = ref([]);
-                const todayReport = ref(null);
-                const logs = ref([]);
                 
+                const getLocalTodayStr = () => {
+                    const d = new Date(new Date().toLocaleString("en-US", {timeZone: "Asia/Shanghai"}));
+                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                };
+                
+                const actualTodayStr = ref(getLocalTodayStr());
+                const currentViewDate = ref(actualTodayStr.value);
+                
+                const currentReport = computed(() => {
+                    return reports.value.find(r => r.date === currentViewDate.value) || null;
+                });
+
+                const logs = ref([]);
                 const isGenerating = ref(false);
                 const genProgress = ref(0);
                 const isSaving = ref(false);
                 const lastApiError = ref('');
-                
-                // 新增：指示云端数据库的连通状态 ('connecting', 'connected', 'error')
                 const cloudStatus = ref('connecting');
 
-                // 恢复本地会话状态 (有效期 30 分钟)
                 try {
                     const savedSession = localStorage.getItem(SESSION_KEY);
                     if (savedSession) {
                         const sessionData = JSON.parse(savedSession);
-                        // 30分钟 = 1800000 毫秒
                         if (Date.now() - sessionData.timestamp < 1800000) {
                             appRole.value = sessionData.appRole;
                             userName.value = sessionData.userName;
-                            // 更新时间戳，保持活跃
                             sessionData.timestamp = Date.now();
                             localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
                         } else {
@@ -683,13 +605,6 @@
                         }
                     }
                 } catch(e) { console.error("会话恢复失败", e); }
-
-                // 强制使用本地系统的当天日期
-                const getLocalTodayStr = () => {
-                    const d = new Date();
-                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                };
-                const todayStr = getLocalTodayStr();
 
                 const stats = computed(() => {
                     const todayStart = new Date().setHours(0,0,0,0);
@@ -700,17 +615,25 @@
                     };
                 });
 
-                // ECharts
+                const changeViewDate = (daysDiff) => {
+                    const d = new Date(currentViewDate.value);
+                    d.setDate(d.getDate() + daysDiff);
+                    const targetStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    if (targetStr > actualTodayStr.value) return; 
+                    currentViewDate.value = targetStr;
+                    lastApiError.value = '';
+                };
+
                 let myChart = null;
                 const renderChart = async () => {
-                    if (activeTab.value !== 'dashboard' || !todayReport.value) return;
+                    if (activeTab.value !== 'dashboard' || !currentReport.value) return;
                     await nextTick();
                     const dom = document.getElementById('mainChart');
                     if (!dom) return;
                     if (myChart) myChart.dispose();
                     myChart = echarts.init(dom);
                     const data = settings.modules.map(m => {
-                        const r = todayReport.value.moduleData?.find(d => d.moduleId === m.name || d.moduleId === m.id);
+                        const r = currentReport.value.moduleData?.find(d => d.moduleId === m.name || d.moduleId === m.id);
                         return { name: m.name, value: r?.deconstructedIntents?.length || 0 };
                     });
                     
@@ -726,78 +649,60 @@
                 };
                 
                 const hasValidChartData = () => {
-                   if (!todayReport.value || !settings.modules) return false;
+                   if (!currentReport.value || !settings.modules) return false;
                    return settings.modules.some(m => {
-                       const r = todayReport.value.moduleData?.find(d => d.moduleId === m.name || d.moduleId === m.id);
+                       const r = currentReport.value.moduleData?.find(d => d.moduleId === m.name || d.moduleId === m.id);
                        return r?.deconstructedIntents?.length > 0;
                    });
                 };
 
-                watch([activeTab, todayReport], renderChart);
+                watch([activeTab, currentReport], renderChart);
                 window.addEventListener('resize', () => myChart?.resize());
 
-                // Firebase Auth Init with LocalStorage Fallback
                 onMounted(async () => {
                     if (isConfigError) {
                         isLoading.value = true;
-                        authError.value = "⚠️ <b>未检测到配置文件 config.js</b><br/><br/>请确保在 index.html 所在的同一目录下创建了 <code>config.js</code>，并将您的 Firebase 配置填入其中。<br/><br/>如果您修改了代码，请重新部署。";
+                        authError.value = "⚠️ 未检测到配置文件";
                         return;
                     }
 
-                    // 先尝试从 LocalStorage 强行提取本地数据作为托底展示
                     try {
                         const localSettings = localStorage.getItem(`pc_ai_settings_${safeAppId}`);
                         if (localSettings) Object.assign(settings, JSON.parse(localSettings));
                         
                         const localReports = localStorage.getItem(`pc_ai_reports_${safeAppId}`);
-                        if (localReports) {
-                            reports.value = JSON.parse(localReports);
-                            todayReport.value = reports.value.find(r => r.date === todayStr) || null;
-                        }
+                        if (localReports) reports.value = JSON.parse(localReports);
 
                         const localLogs = localStorage.getItem(`pc_ai_logs_${safeAppId}`);
                         if (localLogs) logs.value = JSON.parse(localLogs);
-                    } catch(e) { console.warn("Local storage fallback failed.", e); }
+                    } catch(e) {}
 
-                    // 跳过阻塞式的身份验证，因为您的规则是完全开放的 (.read:true, .write:true)
-                    // 不再强制等待匿名登录成功，直接去读写数据库！
                     try {
-                        const initToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-                        if (initToken) signInWithCustomToken(auth, initToken).catch(e => console.warn(e));
-                        else signInAnonymously(auth).catch(e => console.warn(e));
+                        signInAnonymously(auth).catch(() => {});
                     } catch (err) {}
-                    
-                    onAuthStateChanged(auth, u => {
-                        user.value = u;
-                    });
 
-                    // 霸王硬上弓：无论 Auth 成功还是报错，强行连接读写！
                     const connectedRef = dbRef(db, ".info/connected");
                     onValue(connectedRef, (snap) => {
                         if (snap.val() === true) {
                             cloudStatus.value = 'connected';
-                            authError.value = ''; 
                         } else {
                             if(cloudStatus.value !== 'error') cloudStatus.value = 'connecting';
                         }
                     });
+                    
                     loadDatabaseData();
                 });
 
-                // Load Data using Realtime Database
                 const loadDatabaseData = () => {
                     const settingsPath = dbRef(db, `artifacts/${safeAppId}/settings/config`);
                     onValue(settingsPath, (snap) => {
                         const data = snap.val();
                         if (data) {
                             Object.assign(settings, data);
-                            if (settings.deepseekBaseUrl === 'https://api.deepseek.com/chat/completions') settings.deepseekBaseUrl = 'https://api.deepseek.com';
-                            if (settings.deepseekModel === 'deepseek-chat') settings.deepseekModel = 'deepseek-v4-pro';
                             localStorage.setItem(`pc_ai_settings_${safeAppId}`, JSON.stringify(settings));
                         }
                         isLoading.value = false;
                     }, (err) => {
-                        console.error("DB读取被阻断:", err);
                         isLoading.value = false;
                         cloudStatus.value = 'error'; 
                     });
@@ -810,13 +715,7 @@
                             reports.value = res;
                             localStorage.setItem(`pc_ai_reports_${safeAppId}`, JSON.stringify(reports.value));
                         }
-                        // 不覆盖正在生成的今日数据
-                        if(!isGenerating.value) {
-                            todayReport.value = reports.value.find(r => r.date === todayStr) || todayReport.value;
-                        }
-                    }, (err) => {
-                        cloudStatus.value = 'error';
-                    });
+                    }, () => { cloudStatus.value = 'error'; });
 
                     const logsPath = dbRef(db, `artifacts/${safeAppId}/logs`);
                     onValue(logsPath, (snap) => {
@@ -826,27 +725,23 @@
                             logs.value = res;
                             localStorage.setItem(`pc_ai_logs_${safeAppId}`, JSON.stringify(logs.value));
                         }
-                    }, (err) => {
-                        cloudStatus.value = 'error';
-                    });
+                    }, () => { cloudStatus.value = 'error'; });
                 };
 
                 const logAction = async (action, targetName, details = '') => {
                     const newLog = { timestamp: Date.now(), userName: targetName, action, details };
-                    logs.value.unshift(newLog); // Optimistic UI update
+                    logs.value.unshift(newLog);
                     localStorage.setItem(`pc_ai_logs_${safeAppId}`, JSON.stringify(logs.value));
-
                     try {
                         const logId = Date.now() + Math.random().toString(36).substr(2, 6);
                         await set(dbRef(db, `artifacts/${safeAppId}/logs/${logId}`), newLog);
-                    } catch(e) {} // fail silently for logs
+                    } catch(e) {} 
                 };
 
                 const handleLogin = () => {
                     const name = loginForm.name.trim();
                     if (!name) return Swal.fire({icon:'error', title:'登录失败', text:'请输入真实姓名'});
                     
-                    // 默认密码为 admin123 和 viewer123（如果未能从云端获取设置）
                     const adminPwd = settings.passwords?.admin || 'admin123';
                     const viewerPwd = settings.passwords?.viewer || 'viewer123';
 
@@ -864,12 +759,7 @@
                         return;
                     }
                     
-                    // 登录成功后，持久化保存 Session
-                    localStorage.setItem(SESSION_KEY, JSON.stringify({
-                        appRole: appRole.value,
-                        userName: userName.value,
-                        timestamp: Date.now()
-                    }));
+                    localStorage.setItem(SESSION_KEY, JSON.stringify({ appRole: appRole.value, userName: userName.value, timestamp: Date.now() }));
                 };
 
                 const handleLogout = () => {
@@ -878,10 +768,40 @@
                     localStorage.removeItem(SESSION_KEY);
                 };
 
-                // Generation (重点重构区：极强提示词保证字数和详细度)
+                const escapeHtml = (text) => {
+                    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+                    return text.replace(/[&<>"']/g, m => map[m]);
+                };
+                const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+                const fetchWithRetry = async (url, options, maxRetries = 2) => {
+                    const delays = [1000, 2000];
+                    for (let i = 0; i < maxRetries; i++) {
+                        try {
+                            const response = await fetch(url, options);
+                            const responseText = await response.text();
+                            if (!response.ok) {
+                                let errMsg = `HTTP 状态码: ${response.status}`;
+                                try {
+                                    const errJson = JSON.parse(responseText);
+                                    errMsg = errJson.error?.message || errJson.message || JSON.stringify(errJson);
+                                } catch (e) {
+                                    errMsg = responseText.substring(0, 200);
+                                }
+                                throw new Error(`[接口拒绝] ${errMsg}`);
+                            }
+                            return JSON.parse(responseText);
+                        } catch (error) {
+                            if (i === maxRetries - 1 || error.message.includes("[接口拒绝]")) throw error;
+                        }
+                        await new Promise(resolve => setTimeout(resolve, delays[i]));
+                    }
+                };
+
                 const generateDailyReport = async () => {
                     if (!settings.modules.length) return Swal.fire({icon:'warning', text:'请先配置模块！'});
                     
+                    const targetDateStr = currentViewDate.value;
                     lastApiError.value = '';
                     isGenerating.value = true; 
                     genProgress.value = 5;
@@ -903,9 +823,8 @@
                                 endpoint = endpoint.replace(/\/+$/, '') + '/chat/completions';
                             }
 
-                            const p = `你是顶尖商业分析师。今天:${todayStr}。
+                            const p = `你是顶尖商业分析师。注意！你今天正在追溯和撰写的特定目标执行日期是:【 ${targetDateStr} 】。请务必将你的联网搜索重心、历史商业资料检索和技术背景推演全部对齐锁定在【 ${targetDateStr} 】这天或这天之前！
 请极尽详细地深度洞察以下板块:
-
 【业务模块】
 ${mPrompt}
 【核心生态】
@@ -922,20 +841,13 @@ ${wPrompt}
                             
                             const res = await fetchWithRetry(endpoint, {
                                 method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
-                                body: JSON.stringify({ 
-                                    model: settings.deepseekModel || "deepseek-v4-pro", 
-                                    messages: [{role:'user', content: p}]
-                                })
+                                body: JSON.stringify({ model: settings.deepseekModel || "deepseek-chat", messages: [{role:'user', content: p}] })
                             });
-                            
-                            if (!res.choices || !res.choices[0] || !res.choices[0].message) {
-                                throw new Error("接口调用成功，但数据结构异常：" + JSON.stringify(res).substring(0, 100));
-                            }
                             text = res.choices[0].message.content;
 
                         } else {
                             const key = settings.geminiApiKey?.trim().replace(/[^\x00-\x7F]/g, "");
-                            const p = `你是顶尖商业分析师。今天:${todayStr}。\n调用google_search极尽详细地洞察以下板块:\n【业务模块】\n${mPrompt}\n【核心生态】\n${wPrompt}\n【最严格生成指令】\n1. 每个板块的content字段必须极其详实、丰满，严禁少于400字！必须包含具体核心数据、大厂动作、技术细节和深度推演。拒绝套话！\n2. 必须进行网络搜索并附带真实的sources。\n3. 返回的JSON中moduleId和siteId必须填入上面的[标识]名称。`;
+                            const p = `你是顶尖商业分析师。注意！你当前正在补齐或重组撰写的特定目标报告日期是:【 ${targetDateStr} 】。请调用google_search深入洞察以下板块，并将信源重心锁在【 ${targetDateStr} 】或此日期之前：\n【业务模块】\n${mPrompt}\n【核心生态】\n${wPrompt}\n【最严格生成指令】\n1. 每个板块的content字段必须极其详实、丰满，严禁少于400字！\n2. 必须进行网络搜索并附带真实的sources。\n3. 返回的JSON中moduleId和siteId必须填入上面的[标识]名称。`;
 
                             const schema = { type:"OBJECT", properties:{ summary:{type:"STRING"}, moduleData:{type:"ARRAY",items:{type:"OBJECT",properties:{moduleId:{type:"STRING"},deconstructedIntents:{type:"ARRAY",items:{type:"STRING"}},content:{type:"STRING"},sentiment:{type:"STRING"},sources:{type:"ARRAY",items:{type:"OBJECT",properties:{title:{type:"STRING"},url:{type:"STRING"}}}}}}}, websiteData:{type:"ARRAY",items:{type:"OBJECT",properties:{siteId:{type:"STRING"},content:{type:"STRING"},sources:{type:"ARRAY",items:{type:"OBJECT",properties:{title:{type:"STRING"},url:{type:"STRING"}}}}}}}}, required:["summary","moduleData","websiteData"] };
                             
@@ -943,10 +855,6 @@ ${wPrompt}
                                 method:'POST', headers:{'Content-Type':'application/json'},
                                 body: JSON.stringify({ contents:[{parts:[{text:p}]}], tools:[{google_search:{}}], generationConfig:{responseMimeType:"application/json", responseSchema:schema} })
                             });
-                            
-                            if (!res.candidates || !res.candidates[0] || !res.candidates[0].content) {
-                                throw new Error("Gemini接口未能返回有效内容，可能是被安全策略阻断。");
-                            }
                             text = res.candidates[0].content.parts[0].text;
                         }
 
@@ -962,38 +870,29 @@ ${wPrompt}
                                 cleanText = cleanText.substring(firstBrace, lastBrace + 1);
                             }
                             data = JSON.parse(cleanText); 
-                            if (!data.summary && !data.moduleData && !data.websiteData) {
-                                throw new Error("JSON结构完全不符合标准。");
-                            }
                         } catch(e) { 
-                            console.error("JSON解析彻底失败，强行托底保存原文:", text);
                             data = {
-                                summary: "【系统提示：模型生成成功，但未能按 JSON 格式返回。原始摘要提取如下】\n\n" + text.replace(/<think>[\s\S]*?<\/think>/gi, '').substring(0, 5000),
+                                summary: "【系统提示：模型生成成功，数据未遵循格式，已强行做文本处理展示】\n\n" + text.replace(/<think>[\s\S]*?<\/think>/gi, '').substring(0, 5000),
                                 moduleData: [], websiteData: []
                             };
                         }
                         
-                        // 构建最终报告数据
                         newReportData = {
-                            date: todayStr, timestamp: Date.now(), summary: data.summary || "生成成功，但未提供摘要。", moduleData: data.moduleData||[], websiteData: data.websiteData||[]
+                            date: targetDateStr, timestamp: Date.now(), summary: data.summary || "生成成功，但未提供摘要。", moduleData: data.moduleData||[], websiteData: data.websiteData||[]
                         };
 
                         clearInterval(timer); genProgress.value = 98;
                         
-                        // 强行挂载到内存和 LocalStorage
-                        todayReport.value = newReportData;
-                        reports.value = [newReportData, ...reports.value.filter(r => r.date !== todayStr)];
+                        reports.value = [newReportData, ...reports.value.filter(r => r.date !== targetDateStr)];
                         localStorage.setItem(`pc_ai_reports_${safeAppId}`, JSON.stringify(reports.value));
                         isGenerating.value = false; 
 
-                        // 再去尝试存进数据库
                         try {
-                            await set(dbRef(db, `artifacts/${safeAppId}/reports/${todayStr}`), newReportData);
-                            logAction('生成研报', userName.value, `成功生成 ${todayStr} 洞察`);
-                            Swal.fire({icon:'success', title:'生成并存档成功', text:'全网深度研报已入库！', timer:2000, showConfirmButton:false});
+                            await set(dbRef(db, `artifacts/${safeAppId}/reports/${targetDateStr}`), newReportData);
+                            logAction('补更研报', userName.value, `成功归档了日期 ${targetDateStr} 的行业研报`);
+                            Swal.fire({icon:'success', title:'生成并存档成功', text:`${targetDateStr} 的研报已成功归档入库！`, timer:2000, showConfirmButton:false});
                         } catch (dbErr) {
-                            console.warn("DB Save Error:", dbErr);
-                            Swal.fire({icon:'warning', title:'数据已保存在本地浏览器', html:'已为您展示数据并存入本地缓存。<br/>但存入云端失败，可能是您的 Firebase 规则未开放。'});
+                            Swal.fire({icon:'warning', title:'已完成本地强更', text:'云端写盘遇到波动，但本地状态已成功展示。'});
                         }
 
                     } catch (err) {
@@ -1001,11 +900,10 @@ ${wPrompt}
                         isGenerating.value = false; 
                         genProgress.value = 0;
                         lastApiError.value = err.message; 
-                        logAction('请求异常', userName.value, err.message);
+                        logAction('追溯异常', userName.value, err.message);
                     }
                 };
 
-                // 超级富文本正则渲染引擎
                 const superHighlight = (text, intents) => {
                     if (!text) return '';
                     let res = escapeHtml(text);
@@ -1036,18 +934,16 @@ ${wPrompt}
                 };
                 
                 const getModuleData = module => {
-                    if (!todayReport.value || !todayReport.value.moduleData) return null;
-                    return todayReport.value.moduleData.find(d => 
-                        d.moduleId === module.name || 
-                        d.moduleId === module.id ||
+                    if (!currentReport.value || !currentReport.value.moduleData) return null;
+                    return currentReport.value.moduleData.find(d => 
+                        d.moduleId === module.name || d.moduleId === module.id ||
                         (d.moduleId && typeof d.moduleId === 'string' && (d.moduleId.includes(module.id) || d.moduleId.includes(module.name) || module.name.includes(d.moduleId)))
                     );
                 };
                 const getWebsiteData = site => {
-                    if (!todayReport.value || !todayReport.value.websiteData) return null;
-                    return todayReport.value.websiteData.find(d => 
-                        d.siteId === site.name || 
-                        d.siteId === site.id ||
+                    if (!currentReport.value || !currentReport.value.websiteData) return null;
+                    return currentReport.value.websiteData.find(d => 
+                        d.siteId === site.name || d.siteId === site.id ||
                         (d.siteId && typeof d.siteId === 'string' && (d.siteId.includes(site.id) || d.siteId.includes(site.name) || site.name.includes(d.siteId)))
                     );
                 };
@@ -1055,59 +951,23 @@ ${wPrompt}
                 const getSentimentClass = s => s==='positive' ? 'bg-green-500 text-white' : (s==='negative' ? 'bg-rose-600 text-white' : 'bg-slate-500 text-white');
                 const getSentimentText = s => s==='positive' ? '✔ 行业利好 (Positive)' : (s==='negative' ? '⚠ 风险警示 (Risk)' : '● 态势平稳 (Neutral)');
 
-                const currentDate = ref(new Date());
-                const currentMonthStr = computed(()=>`${currentDate.value.getFullYear()} . ${String(currentDate.value.getMonth()+1).padStart(2,'0')}`);
-                const changeMonth = d => currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth()+d, 1);
-                const calendarFirstDay = computed(()=> new Date(currentDate.value.getFullYear(), currentDate.value.getMonth(), 1).getDay());
-                const calendarDays = computed(()=> {
-                    const days = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth()+1, 0).getDate();
-                    const rSet = new Set(reports.value.map(r=>r.date));
-                    return Array.from({length:days}, (_,i) => {
-                        const dStr = `${currentDate.value.getFullYear()}-${String(currentDate.value.getMonth()+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`;
-                        return { dayNum: i+1, dateStr: dStr, hasReport: rSet.has(dStr), isToday: dStr===todayStr };
-                    });
-                });
-                const selectDate = (day) => { todayReport.value = reports.value.find(r=>r.date===day.dateStr); activeTab.value = 'dashboard'; lastApiError.value = ''; };
-
-                const searchQuery = ref('');
-                const historyPage = ref(1);
-                const filteredReports = computed(()=> {
-                    return reports.value.filter(r => {
-                        const matchDate = r.date && r.date.includes(searchQuery.value);
-                        const matchSummary = r.summary && typeof r.summary === 'string' && r.summary.includes(searchQuery.value);
-                        return matchDate || matchSummary;
-                    });
-                });
-                const historyTotalPages = computed(()=> Math.ceil(filteredReports.value.length / 5));
-                const paginatedReports = computed(()=> filteredReports.value.slice((historyPage.value-1)*5, historyPage.value*5));
-                watch(searchQuery, ()=>historyPage.value=1);
-
                 const logsPage = ref(1);
                 const logsTotalPages = computed(()=> Math.ceil(logs.value.length / 15));
                 const paginatedLogs = computed(()=> logs.value.slice((logsPage.value-1)*15, logsPage.value*15));
                 const formatTime = ts => { const d=new Date(ts); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`; };
 
-                const addWhitelist = () => { if(newWLName.value.trim() && !settings.whitelist.includes(newWLName.value.trim())) { settings.whitelist.push(newWLName.value.trim()); newWLName.value=''; } };
                 const saveSettings = async () => {
                     isSaving.value = true;
-                    
-                    // 第一步：先强制写进本地硬盘，确保配置不丢
                     const payload = JSON.parse(JSON.stringify(settings));
                     localStorage.setItem(`pc_ai_settings_${safeAppId}`, JSON.stringify(payload));
 
-                    // 第二步：推给云端
                     try {
                         const saveTask = set(dbRef(db, `artifacts/${safeAppId}/settings/config`), payload);
-                        
-                        await Promise.race([
-                            saveTask,
-                            new Promise((_, reject) => setTimeout(() => reject(new Error("TIMEOUT")), 8000))
-                        ]);
+                        await Promise.race([ saveTask, new Promise((_, r) => setTimeout(() => r(new Error("TIMEOUT")), 8000)) ]);
 
                         logAction('更新配置', userName.value, '管理员全量保存系统策略');
                         Swal.fire({icon:'success', title:'保存成功', text:'策略已双端(本地+云端)同步部署！', timer:1500, showConfirmButton:false});
                     } catch(e) { 
-                        console.error("保存失败:", e);
                         if (e.message === "TIMEOUT" || String(e).includes('permission')) {
                             Swal.fire({icon:'warning', title:'已存入本地，但云端被拒绝', html:'您刚才更改的配置<b>已被安全存储在您浏览器的缓存中</b>，下次刷新不会丢失！<br/><br/>但无法同步给其他人，请前往 Firebase 控制台把 <b>规则(Rules)</b> 改为 <code>.read: true, .write: true</code>。'});
                         } else {
@@ -1121,13 +981,12 @@ ${wPrompt}
                 return {
                     isLoading, authError, appRole, userName, activeTab, loginForm, handleLogin, handleLogout,
                     isConfigError, lastApiError, cloudStatus,
-                    todayStr, stats, settings, reports, todayReport, logs, isGenerating, genProgress, isSaving, generateDailyReport,
+                    actualTodayStr, currentViewDate, currentReport,
+                    stats, settings, reports, logs, isGenerating, genProgress, isSaving, generateDailyReport,
                     superHighlight, getModuleData, getWebsiteData, getSentimentClass, getSentimentText,
-                    hasValidChartData,
-                    currentMonthStr, changeMonth, calendarFirstDay, calendarDays, selectDate,
-                    searchQuery, historyPage, historyTotalPages, paginatedReports,
+                    hasValidChartData, changeViewDate,
                     logsPage, logsTotalPages, paginatedLogs, formatTime,
-                    newWLName, addWhitelist, saveSettings
+                    newWLName, addWhitelist: () => {}, saveSettings
                 };
             }
         };
