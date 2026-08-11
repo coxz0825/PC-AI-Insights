@@ -9,7 +9,7 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
     
@@ -99,7 +99,6 @@
                     <button @click="activeTab = 'calendar'" :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-bold', activeTab === 'calendar' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-400 hover:bg-slate-800 hover:text-white']">
                         <i class="fas fa-calendar-alt w-5 text-center"></i><span class="text-sm tracking-wide">行业日历归档</span>
                     </button>
-                    
                     <template v-if="appRole === 'admin'">
                         <div class="mt-8 mb-3 px-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Administrator</div>
                         <button @click="activeTab = 'settings'" :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-bold', activeTab === 'settings' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-400 hover:bg-slate-800 hover:text-white']">
@@ -263,7 +262,7 @@
                                         <div class="md:w-1/4">
                                             <h4 class="font-black text-slate-900 text-xl mb-3 flex items-center gap-2"><i class="fas fa-building text-slate-300"></i> {{ site.name }}</h4>
                                             <div class="w-10 h-1.5 bg-indigo-500 mb-5 rounded-full"></div>
-                                            <p class="text-xs text-slate-500 leading-relaxed font-bold bg-slate-50 p-4 rounded-lg border border-slate-100">系统配置的针对性长期监控目标。</p>
+                                            <p class="text-xs text-slate-500 leading-relaxed font-bold bg-slate-50 p-4 rounded-lg border border-slate-100">系统配置的针对性长期监控目标，深入挖掘其服务模式与战略步伐。</p>
                                         </div>
                                         <div class="md:w-3/4 flex flex-col md:border-l border-slate-100 md:pl-8">
                                             <div class="report-content text-[15px] mb-6" v-html="superHighlight(getWebsiteData(site)?.content || '大模型未返回分离数据，详情已合并至摘要中。', [])"></div>
@@ -290,33 +289,48 @@
                         </div>
                     </div>
 
-                    <div v-else-if="activeTab === 'calendar'" class="bg-white rounded-none shadow-sm border border-slate-200 overflow-hidden max-w-5xl mx-auto animate-[fadeIn_0.5s_ease-out]">
-                        <div class="p-6 md:p-8 flex items-center justify-between border-b-4 border-slate-800 bg-white">
+                    <div v-else-if="activeTab === 'calendar'" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden max-w-6xl mx-auto animate-[fadeIn_0.5s_ease-out]">
+                        <div class="p-6 md:p-8 flex items-center justify-between border-b border-slate-200 bg-white">
                             <div>
                                 <h2 class="text-2xl font-black text-slate-900 flex items-center gap-3 tracking-wide">
-                                    <i class="fas fa-calendar-alt text-sky-600"></i> 行业智库日历
+                                    <i class="fas fa-calendar-alt text-sky-600"></i> 行业智库万年历
                                 </h2>
-                                <p class="text-xs text-slate-500 font-bold uppercase tracking-widest mt-2">Historical Archive</p>
+                                <p class="text-xs text-slate-500 font-bold uppercase tracking-widest mt-2">Perpetual Archive</p>
                             </div>
-                            <div class="flex items-center gap-4 bg-slate-100 px-2 py-1.5 rounded border border-slate-200">
-                                <button @click="changeMonth(-1)" class="p-1.5 hover:bg-white rounded transition-colors text-slate-600 shadow-sm"><i class="fas fa-chevron-left"></i></button>
-                                <span class="font-black text-slate-800 w-32 text-center text-sm tracking-widest">{{ currentMonthStr }}</span>
-                                <button @click="changeMonth(1)" class="p-1.5 hover:bg-white rounded transition-colors text-slate-600 shadow-sm"><i class="fas fa-chevron-right"></i></button>
+                            <div class="flex items-center gap-4 bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200 shadow-inner">
+                                <button @click="changeMonth(-1)" class="p-2 hover:bg-white rounded-md text-slate-600 transition-all hover:shadow"><i class="fas fa-chevron-left"></i></button>
+                                <span class="font-black text-slate-800 w-32 text-center text-base tracking-widest font-mono">{{ currentMonthStr }}</span>
+                                <button @click="changeMonth(1)" class="p-2 hover:bg-white rounded-md text-slate-600 transition-all hover:shadow"><i class="fas fa-chevron-right"></i></button>
                             </div>
                         </div>
-                        <div class="grid grid-cols-7 text-center border-b border-slate-200 bg-slate-50">
-                            <div v-for="d in ['SUN','MON','TUE','WED','THU','FRI','SAT']" class="py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">{{ d }}</div>
+                        <div class="grid grid-cols-7 text-center border-b border-slate-200 bg-slate-900 text-white">
+                            <div v-for="d in ['SUN','MON','TUE','WED','THU','FRI','SAT']" class="py-3 text-[10px] font-black uppercase tracking-widest">{{ d }}</div>
                         </div>
-                        <div class="grid grid-cols-7 bg-white">
-                            <div v-for="i in calendarFirstDay" class="p-4 border border-slate-100 bg-slate-50/30"></div>
-                            <button v-for="day in calendarDays" :key="day.dateStr" @click="selectDate(day)" :disabled="!day.hasReport" :class="['p-3 md:p-5 min-h-[100px] border border-slate-100 flex flex-col items-start justify-start relative transition-all', day.hasReport ? 'hover:bg-sky-50 hover:border-sky-200 cursor-pointer bg-white group' : 'bg-slate-50/50 cursor-default text-slate-300', day.isToday ? 'ring-2 ring-slate-800 ring-inset z-10' : '']">
-                                <span :class="['font-black text-lg', day.isToday ? 'text-slate-900' : (day.hasReport ? 'text-slate-700' : 'text-slate-300')]">{{ day.dayNum }}</span>
-                                <div v-if="day.hasReport" class="mt-auto w-full text-left">
-                                    <span class="inline-flex items-center gap-1 text-[10px] bg-slate-800 text-white px-2 py-0.5 rounded-sm font-bold uppercase tracking-wider group-hover:bg-sky-600 transition-colors">
-                                        <i class="fas fa-file-alt"></i> Report
-                                    </span>
+                        <div class="grid grid-cols-7 bg-slate-50 gap-px border-l border-slate-200">
+                            <div v-for="i in calendarFirstDay" :key="'empty-'+i" class="bg-slate-50/50 p-2 border-r border-b border-slate-200"></div>
+                            
+                            <div v-for="day in calendarDays" :key="day.dateStr" 
+                                 @click="day.hasReport ? selectDate(day) : null" 
+                                 :class="['p-2 md:p-3 min-h-[110px] border-r border-b border-slate-200 flex flex-col relative transition-all group overflow-hidden',
+                                 day.hasReport ? 'cursor-pointer bg-white hover:bg-sky-50' : 'bg-slate-50/80 cursor-default text-slate-400',
+                                 day.isToday ? 'ring-2 ring-sky-500 ring-inset shadow-md z-10' : '']">
+                                
+                                <div class="flex justify-between items-start mb-2">
+                                    <span :class="['font-black text-lg', day.isToday ? 'text-sky-600' : (day.hasReport ? 'text-slate-800' : 'text-slate-400')]">{{ day.dayNum }}</span>
+                                    <span v-if="day.isToday" class="text-[9px] bg-sky-500 text-white px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">Today</span>
                                 </div>
-                            </button>
+                                
+                                <div v-if="day.hasReport" class="flex flex-col gap-1.5 flex-1 mt-1">
+                                    <div v-for="(msg, idx) in day.messages" :key="idx" class="text-[10px] text-slate-700 bg-slate-100/80 px-1.5 py-1 rounded truncate border border-slate-200/50 font-medium" :title="msg">
+                                        <i class="fas fa-bolt text-sky-500 mr-1 opacity-70"></i>{{ msg }}
+                                    </div>
+                                </div>
+                                
+                                <div v-else class="flex-1 flex flex-col items-center justify-center opacity-40">
+                                    <i class="fas fa-inbox mb-1 text-slate-400 text-lg"></i>
+                                    <span class="text-[10px] font-bold text-slate-400 tracking-widest uppercase">待更新</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -556,7 +570,7 @@
         
         const appId = typeof __app_id !== 'undefined' ? __app_id : (fbConfigObj.appId || 'ai-insight-dashboard');
         
-        // 稳定保持与原始正常数据一致的路径
+        // 【关键保护点：绝对锁定您正在使用的稳定路径，再也不会丢失！】
         const safeAppId = appId.replace(/[^a-zA-Z0-9]/g, '_'); 
         const SESSION_KEY = `pc_ai_session_${safeAppId}`; 
 
@@ -698,9 +712,7 @@
                         if (localSettings) Object.assign(settings, JSON.parse(localSettings));
                         
                         const localReports = localStorage.getItem(`pc_ai_reports_${safeAppId}`);
-                        if (localReports) {
-                            reports.value = JSON.parse(localReports);
-                        }
+                        if (localReports) reports.value = JSON.parse(localReports);
 
                         const localLogs = localStorage.getItem(`pc_ai_logs_${safeAppId}`);
                         if (localLogs) logs.value = JSON.parse(localLogs);
@@ -862,6 +874,7 @@
                         const mPrompt = settings.modules.map(m=>`[标识: ${m.name}] 要求:"${m.description}"`).join('\n');
                         const wPrompt = settings.coreWebsites.map(w=>`[标识: ${w.name}] 要求:"${w.description}"`).join('\n');
 
+                        // 【核心指令修改：严厉禁止伪造链接，只允许真实存在】
                         if (settings.llmProvider === 'deepseek') {
                             const key = settings.deepseekApiKey?.trim().replace(/[^\x00-\x7F]/g, "");
                             if(!key) throw new Error("您没有在设置中填写 DeepSeek API Key！");
@@ -882,7 +895,7 @@ ${wPrompt}
 1. **字数与内容丰满度要求**：每一个板块的 \`content\` 字段内容绝对不能少于 400 字！你必须提供最硬核的行业核心数据、主流厂商最新动态、底层技术架构演进细节，以及具有真知灼见的商业推演。拒绝任何空话和套话！
 2. 返回合法的 JSON，不准留空任何 content。
 3. 返回的 JSON 中，moduleId 和 siteId 必须原封不动地填写上面给的 [标识] 名称。
-4. 必须使用客观存在的真实链接，严禁伪造。
+4. 必须调用网络搜索并使用客观存在的真实链接，严禁伪造，若无真实链接请勿输出该来源！
 
 输出纯JSON对象：
 {"summary":"(撰写一段气势磅礴的宏观全局摘要，不少于300字)","moduleData":[{"moduleId":"填入标识","deconstructedIntents":["核心热词1","热词2"],"content":"(极端详实的商业分析内容，不少于400字，包含具体数字和厂商名称)","sentiment":"positive","sources":[{"title":"新闻或财报标题","url":"#"}]}],"websiteData":[{"siteId":"填入标识","content":"(极尽详实的深度剖析，分析其软硬件护城河和未来动作)","sources":[{"title":"...","url":"#"}]}]}`;
@@ -895,7 +908,7 @@ ${wPrompt}
 
                         } else {
                             const key = settings.geminiApiKey?.trim().replace(/[^\x00-\x7F]/g, "");
-                            const p = `你是顶尖商业分析师。注意！你当前正在补齐或重组撰写的特定目标报告日期是:【 ${targetDateStr} 】。请调用google_search深入洞察以下板块，并将信源重心锁在【 ${targetDateStr} 】或此日期之前：\n【业务模块】\n${mPrompt}\n【核心生态】\n${wPrompt}\n【最严格生成指令】\n1. 每个板块的content字段必须极其详实、丰满，严禁少于400字！\n2. 必须进行网络搜索并使用客观存在的真实链接，严禁伪造。\n3. 返回的JSON中moduleId和siteId必须填入上面的[标识]名称。`;
+                            const p = `你是顶尖商业分析师。注意！你当前正在补齐或重组撰写的特定目标报告日期是:【 ${targetDateStr} 】。请调用google_search深入洞察以下板块，并将信源重心锁在【 ${targetDateStr} 】或此日期之前：\n【业务模块】\n${mPrompt}\n【核心生态】\n${wPrompt}\n【最严格生成指令】\n1. 每个板块的content字段必须极其详实、丰满，严禁少于400字！\n2. 必须调用网络搜索并使用客观存在的真实链接，严禁伪造，若无真实链接请勿输出该来源！\n3. 返回的JSON中moduleId和siteId必须填入上面的[标识]名称。`;
 
                             const schema = { type:"OBJECT", properties:{ summary:{type:"STRING"}, moduleData:{type:"ARRAY",items:{type:"OBJECT",properties:{moduleId:{type:"STRING"},deconstructedIntents:{type:"ARRAY",items:{type:"STRING"}},content:{type:"STRING"},sentiment:{type:"STRING"},sources:{type:"ARRAY",items:{type:"OBJECT",properties:{title:{type:"STRING"},url:{type:"STRING"}}}}}}}, websiteData:{type:"ARRAY",items:{type:"OBJECT",properties:{siteId:{type:"STRING"},content:{type:"STRING"},sources:{type:"ARRAY",items:{type:"OBJECT",properties:{title:{type:"STRING"},url:{type:"STRING"}}}}}}}}, required:["summary","moduleData","websiteData"] };
                             
@@ -937,7 +950,7 @@ ${wPrompt}
 
                         try {
                             await set(dbRef(db, `artifacts/${safeAppId}/reports/${targetDateStr}`), newReportData);
-                            logAction('补更研报', userName.value, `成功归档了日期 ${targetDateStr} 的行业研报`);
+                            logAction('补更研报', userName.value, `成功归档了历史日期 ${targetDateStr} 的行业研报`);
                             Swal.fire({icon:'success', title:'生成并存档成功', text:`${targetDateStr} 的研报已成功归档入库！`, timer:2000, showConfirmButton:false});
                         } catch (dbErr) {
                             Swal.fire({icon:'warning', title:'已完成本地强更', text:'云端写盘遇到小波动，但本地状态已成功就绪展示。'});
@@ -999,16 +1012,42 @@ ${wPrompt}
                 const getSentimentClass = s => s==='positive' ? 'bg-green-500 text-white' : (s==='negative' ? 'bg-rose-600 text-white' : 'bg-slate-500 text-white');
                 const getSentimentText = s => s==='positive' ? '✔ 行业利好 (Positive)' : (s==='negative' ? '⚠ 风险警示 (Risk)' : '● 态势平稳 (Neutral)');
 
+                // 【万年历核心重构】：计算当月的每一天，提取前2条意图作为高亮显示
                 const currentDate = ref(new Date());
-                const currentMonthStr = computed(()=>`${currentDate.getFullYear()} . ${String(currentDate.getMonth()+1).padStart(2,'0')}`);
+                const currentMonthStr = computed(()=>`${currentDate.value.getFullYear()} . ${String(currentDate.value.getMonth()+1).padStart(2,'0')}`);
                 const changeMonth = d => currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth()+d, 1);
                 const calendarFirstDay = computed(()=> new Date(currentDate.value.getFullYear(), currentDate.value.getMonth(), 1).getDay());
+                
                 const calendarDays = computed(()=> {
-                    const days = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth()+1, 0).getDate();
-                    const rSet = new Set(reports.value.map(r=>r.date));
-                    return Array.from({length:days}, (_,i) => {
-                        const dStr = `${currentDate.value.getFullYear()}-${String(currentDate.value.getMonth()+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`;
-                        return { dayNum: i+1, dateStr: dStr, hasReport: rSet.has(dStr), isToday: dStr===actualTodayStr.value };
+                    const year = currentDate.value.getFullYear();
+                    const month = currentDate.value.getMonth();
+                    const daysInMonth = new Date(year, month + 1, 0).getDate();
+                    
+                    return Array.from({length: daysInMonth}, (_, i) => {
+                        const dateNum = i + 1;
+                        const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dateNum).padStart(2, '0')}`;
+                        const report = reports.value.find(r => r.date === dStr);
+                        
+                        // 提取该天报告的核心高亮词，用于日历小卡片显示
+                        let topMessages = [];
+                        if (report && report.moduleData) {
+                            for (const mod of report.moduleData) {
+                                if (mod.deconstructedIntents && mod.deconstructedIntents.length > 0) {
+                                    topMessages.push(...mod.deconstructedIntents);
+                                }
+                            }
+                        }
+                        if (topMessages.length === 0 && report && report.summary) {
+                            topMessages.push(report.summary.substring(0, 15) + '...');
+                        }
+
+                        return { 
+                            dayNum: dateNum, 
+                            dateStr: dStr, 
+                            hasReport: !!report, 
+                            isToday: dStr === actualTodayStr.value,
+                            messages: [...new Set(topMessages)].slice(0, 2) // 去重并只取前两项
+                        };
                     });
                 });
                 
@@ -1034,10 +1073,10 @@ ${wPrompt}
                         await Promise.race([ saveTask, new Promise((_, r) => setTimeout(() => r(new Error("TIMEOUT")), 8000)) ]);
 
                         logAction('更新配置', userName.value, '管理员全量保存系统策略');
-                        Swal.fire({icon:'success', title:'保存成功', text:'策略已双端同步部署！', timer:1500, showConfirmButton:false});
+                        Swal.fire({icon:'success', title:'保存成功', text:'策略已双端(本地+云端)同步部署！', timer:1500, showConfirmButton:false});
                     } catch(e) { 
                         if (e.message === "TIMEOUT" || String(e).includes('permission')) {
-                            Swal.fire({icon:'warning', title:'已存入本地，云端超时', html:'您的配置已保存在本地，下次刷新不会丢失！'});
+                            Swal.fire({icon:'warning', title:'已存入本地，但云端被拒绝', html:'您刚才更改的配置<b>已被安全存储在您浏览器的缓存中</b>，下次刷新不会丢失！<br/><br/>但无法同步给其他人，请前往 Firebase 控制台把 <b>规则(Rules)</b> 改为 <code>.read: true, .write: true</code>。'});
                         } else {
                             Swal.fire({icon:'error', text:'保存失败(网络或权限异常)'});
                         }
