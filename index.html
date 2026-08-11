@@ -117,6 +117,18 @@
                         <i class="fas" :class="cloudStatus === 'connected' ? 'fa-cloud-upload-alt' : (cloudStatus === 'connecting' ? 'fa-sync fa-spin' : 'fa-cloud-download-alt')"></i>
                         {{ cloudStatus === 'connected' ? 'DB: 云端同步正常' : (cloudStatus === 'connecting' ? 'DB: 尝试连接中...' : 'DB: 权限阻断(仅本地)') }}
                     </div>
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex flex-col">
+                            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-0.5">Authorized User</span>
+                            <div class="flex items-center gap-1.5 text-sm font-bold text-slate-200">
+                                <i class="fas fa-user text-sky-400 text-xs"></i> {{ userName }}
+                            </div>
+                        </div>
+                        <button @click="handleLogout" class="text-slate-500 hover:text-red-400 transition-colors bg-slate-800/50 p-2 rounded-lg" title="退出系统">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
                 </div>
             </aside>
 
@@ -162,8 +174,7 @@
                                     </div>
 
                                     <p class="text-slate-500 font-medium mt-4 flex items-center gap-4 text-sm">
-                                        <span>发行基准日: <strong class="text-slate-800 hl-date">{{ todayStr }}</strong></span>
-                                        <span class="text-slate-400">| 自动运行或Actions: <strong class="text-slate-700">{{ settings.autoRunTime }}</strong></span>
+                                        <span class="text-slate-400"><i class="fas fa-clock"></i> 自动运行或Actions: <strong class="text-slate-700">{{ settings.autoRunTime }}</strong></span>
                                         <span v-if="currentReport" class="flex items-center gap-1 text-green-700 bg-green-50 px-2.5 py-0.5 rounded text-xs font-bold border border-green-200"><i class="fas fa-check-circle"></i> 报告已建立并载入</span>
                                         <span v-else class="flex items-center gap-1 text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded text-xs font-bold border border-amber-200"><i class="fas fa-exclamation-circle"></i> 暂无分析记录</span>
                                     </p>
@@ -323,7 +334,7 @@
 
                         <section class="bg-white border-t-4 border-t-sky-500 border-x border-b border-slate-200 rounded-xl p-8 shadow-sm">
                             <h3 class="text-lg font-black text-slate-900 flex items-center gap-2 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
-                                <i class="fas fa-cubes text-sky-500"></i> 第一部分：行业宏观模块 definition
+                                <i class="fas fa-cubes text-sky-500"></i> 第一部分：行业宏观模块定义
                             </h3>
                             <div class="space-y-6">
                                 <div v-for="(mod, idx) in settings.modules" :key="mod.id" class="p-6 border border-slate-200 rounded-xl bg-slate-50 relative group hover:shadow-md transition-shadow">
@@ -335,7 +346,7 @@
                                     </div>
                                     <div class="mt-4 text-[10px] text-slate-400 font-mono font-bold bg-slate-100 inline-block px-2 py-1 rounded">SYS_ID: {{ mod.id }}</div>
                                 </div>
-                                <button @click="settings.modules.push({id: 'm'+Date.now(), name:'新模块', description:''})" class="w-full py-5 border-2 border-dashed border-slate-300 rounded-xl text-slate-500 font-black hover:bg-slate-50 hover:text-sky-600 hover:border-sky-300 transition-all flex items-center justify-center gap-2"><i class="fas fa-plus-circle text-lg"></i> 新增行业 analysis 模块</button>
+                                <button @click="settings.modules.push({id: 'm'+Date.now(), name:'新模块', description:''})" class="w-full py-5 border-2 border-dashed border-slate-300 rounded-xl text-slate-500 font-black hover:bg-slate-50 hover:text-sky-600 hover:border-sky-300 transition-all flex items-center justify-center gap-2"><i class="fas fa-plus-circle text-lg"></i> 新增行业分析模块</button>
                             </div>
                         </section>
 
@@ -371,6 +382,69 @@
                                     <input type="text" v-model="settings.passwords.viewer" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg focus:border-sky-500 outline-none font-bold shadow-inner">
                                 </div>
                             </div>
+                            <div class="border-t border-slate-200 pt-8">
+                                <div class="flex items-center gap-4 mb-4">
+                                    <input type="checkbox" v-model="settings.whitelistMode" id="wlMode" class="w-5 h-5 accent-slate-900">
+                                    <label for="wlMode" class="font-black text-slate-900 text-lg cursor-pointer">开启强实名白名单拦截策略</label>
+                                </div>
+                                <div v-if="settings.whitelistMode" class="p-6 bg-slate-50 rounded-xl border border-slate-200">
+                                    <div class="flex gap-3 mb-4">
+                                        <input type="text" v-model="newWLName" placeholder="录入授权中文名..." class="flex-1 px-4 py-3 border border-slate-200 rounded-lg text-sm font-bold shadow-inner outline-none focus:border-slate-800">
+                                        <button @click="addWhitelist" class="bg-slate-800 hover:bg-black transition-colors text-white px-8 rounded-lg font-black uppercase text-sm shadow-md">Add</button>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        <div v-for="(name, idx) in settings.whitelist" :key="idx" class="bg-white border border-slate-300 text-slate-800 px-4 py-2 rounded-lg font-bold text-sm flex gap-3 shadow-sm items-center">
+                                            <i class="fas fa-user-check text-green-500"></i> {{ name }} <button @click="settings.whitelist.splice(idx, 1)" class="text-slate-400 hover:text-red-500 ml-1"><i class="fas fa-times-circle"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <section class="bg-white border-t-4 border-t-emerald-500 border-x border-b border-slate-200 rounded-xl p-8 shadow-sm">
+                            <h3 class="text-lg font-black text-slate-900 flex items-center gap-2 mb-6 uppercase tracking-wide border-b-2 border-slate-100 pb-4">
+                                <i class="fas fa-microchip text-emerald-500"></i> 第四部分：大模型引擎配置
+                            </h3>
+                            <div class="space-y-6">
+                                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 flex flex-col md:flex-row gap-6 items-center">
+                                    <div class="md:w-1/3">
+                                        <span class="font-black text-slate-900 text-base mb-1 block">选择核心驱动模型</span>
+                                    </div>
+                                    <div class="md:w-2/3 flex flex-col sm:flex-row gap-4 w-full">
+                                        <label :class="['flex-1 p-5 rounded-xl border-2 cursor-pointer transition-all shadow-sm', settings.llmProvider === 'gemini' ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white hover:border-slate-300']">
+                                            <input type="radio" v-model="settings.llmProvider" value="gemini" class="hidden">
+                                            <div class="font-black text-slate-800 text-lg flex items-center gap-2"><i class="fas fa-globe text-emerald-600"></i> Google Gemini</div>
+                                        </label>
+                                        <label :class="['flex-1 p-5 rounded-xl border-2 cursor-pointer transition-all shadow-sm', settings.llmProvider === 'deepseek' ? 'border-sky-500 bg-sky-50' : 'border-slate-200 bg-white hover:border-slate-300']">
+                                            <input type="radio" v-model="settings.llmProvider" value="deepseek" class="hidden">
+                                            <div class="font-black text-slate-800 text-lg flex items-center gap-2"><i class="fas fa-brain text-sky-600"></i> DeepSeek</div>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div v-if="settings.llmProvider === 'gemini'" class="bg-emerald-50/50 p-6 rounded-xl border border-emerald-100 shadow-inner">
+                                    <label class="block font-black text-sm mb-3 uppercase tracking-widest text-emerald-800">Gemini API Key (留空使用默认)</label>
+                                    <input type="password" v-model="settings.geminiApiKey" placeholder="AIzaSy..." class="w-full px-4 py-3 border border-emerald-200 rounded-lg font-bold outline-none focus:ring-2 focus:ring-emerald-200">
+                                </div>
+                                
+                                <div v-if="settings.llmProvider === 'deepseek'" class="bg-sky-50/50 p-6 rounded-xl border border-sky-100 space-y-5 shadow-inner">
+                                    <div class="grid grid-cols-2 gap-6">
+                                        <div>
+                                            <label class="block font-black text-sm mb-3 uppercase tracking-widest text-sky-800">Base URL (OpenAI 兼容)</label>
+                                            <input type="text" v-model="settings.deepseekBaseUrl" placeholder="https://api.deepseek.com" class="w-full px-4 py-3 border border-sky-200 rounded-lg font-mono text-sm outline-none focus:ring-2 focus:ring-sky-200">
+                                        </div>
+                                        <div>
+                                            <label class="block font-black text-sm mb-3 uppercase tracking-widest text-sky-800">Model Name</label>
+                                            <input type="text" v-model="settings.deepseekModel" placeholder="deepseek-v4-pro" class="w-full px-4 py-3 border border-sky-200 rounded-lg font-mono text-sm outline-none focus:ring-2 focus:ring-sky-200">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold text-sm mb-3 uppercase tracking-widest text-sky-800">DeepSeek API Key (必填)</label>
+                                        <input type="password" v-model="settings.deepseekApiKey" placeholder="sk-..." class="w-full px-4 py-3 border border-sky-200 rounded-lg font-bold outline-none focus:ring-2 focus:ring-sky-200">
+                                    </div>
+                                    <p class="text-xs text-sky-700 mt-2"><i class="fas fa-info-circle"></i> 系统会自动拼接端点。支持填写官方 URL 及最新模型 (如 deepseek-v4-pro)。</p>
+                                </div>
+                            </div>
                         </section>
                     </div>
 
@@ -396,11 +470,27 @@
                                         <td class="p-5"><span class="px-3 py-1.5 rounded text-[10px] font-black bg-slate-200 text-slate-700 shadow-sm">{{ log.action }}</span></td>
                                         <td class="p-5 text-slate-600 font-medium">{{ log.details }}</td>
                                     </tr>
+                                    <tr v-if="logs.length === 0"><td colspan="4" class="p-12 text-center text-slate-400 font-bold">暂无审计日志记录</td></tr>
                                 </tbody>
                             </table>
                         </div>
+                        <div v-if="logsTotalPages > 1" class="flex justify-between p-6 bg-slate-50 border-t border-slate-200">
+                            <button @click="logsPage--" :disabled="logsPage===1" class="px-5 py-2.5 bg-white border border-slate-200 rounded-lg font-black text-xs disabled:opacity-50 shadow-sm hover:bg-slate-100 transition-colors">PREV</button>
+                            <span class="text-xs font-black text-slate-500 tracking-widest">PAGE {{ logsPage }} OF {{ logsTotalPages }}</span>
+                            <button @click="logsPage++" :disabled="logsPage===logsTotalPages" class="px-5 py-2.5 bg-white border border-slate-200 rounded-lg font-black text-xs disabled:opacity-50 shadow-sm hover:bg-slate-100 transition-colors">NEXT</button>
+                        </div>
                     </div>
 
+                </div>
+                
+                <div class="fixed bottom-6 right-6 z-40 opacity-70 hover:opacity-100 transition-opacity">
+                    <div class="bg-white/90 backdrop-blur-md px-5 py-2.5 rounded-l-full shadow-lg border border-sky-100 flex items-center gap-3">
+                        <div class="w-2.5 h-2.5 bg-sky-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(14,165,233,0.6)]"></div>
+                        <div class="flex flex-col">
+                            <span class="text-slate-800 font-bold text-xs tracking-wide">平板与PC AI先锋队</span>
+                            <span class="text-slate-400 text-[9px] uppercase tracking-widest">Professional Intelligence</span>
+                        </div>
+                    </div>
                 </div>
             </main>
 
@@ -466,8 +556,7 @@
         
         const appId = typeof __app_id !== 'undefined' ? __app_id : (fbConfigObj.appId || 'ai-insight-dashboard');
         
-        // 【核心大修复：彻底固定为带下划线的原始标识！】
-        // 这将稳定咬死您过去几天积攒了配置和数据的路径，不达目的誓不罢休！
+        // 稳定保持与原始正常数据一致的路径
         const safeAppId = appId.replace(/[^a-zA-Z0-9]/g, '_'); 
         const SESSION_KEY = `pc_ai_session_${safeAppId}`; 
 
@@ -609,7 +698,9 @@
                         if (localSettings) Object.assign(settings, JSON.parse(localSettings));
                         
                         const localReports = localStorage.getItem(`pc_ai_reports_${safeAppId}`);
-                        if (localReports) reports.value = JSON.parse(localReports);
+                        if (localReports) {
+                            reports.value = JSON.parse(localReports);
+                        }
 
                         const localLogs = localStorage.getItem(`pc_ai_logs_${safeAppId}`);
                         if (localLogs) logs.value = JSON.parse(localLogs);
@@ -650,7 +741,6 @@
                     onValue(reportsPath, (snap) => {
                         const data = snap.val() || {};
                         const res = [];
-                        // 【终极防护：完美过滤并抹除 null 数组 bug 导致的白屏】
                         if (data && typeof data === 'object') {
                             Object.keys(data).forEach(k => {
                                 if (data[k] && typeof data[k] === 'object' && data[k].date) {
@@ -781,7 +871,7 @@
                                 endpoint = endpoint.replace(/\/+$/, '') + '/chat/completions';
                             }
 
-                            const p = `你是顶尖商业分析师。今天:${targetDateStr}。请将你的联网搜索重心锁定在【 ${targetDateStr} 】这天或这天之前。
+                            const p = `你是顶尖商业分析师。注意！你今天正在追溯和撰写的特定目标执行日期是:【 ${targetDateStr} 】。请务必将你的联网搜索重心、历史商业资料检索和技术背景推演全部对齐锁定在【 ${targetDateStr} 】这天或这天之前！
 请极尽详细地深度洞察以下板块:
 【业务模块】
 ${mPrompt}
@@ -805,7 +895,7 @@ ${wPrompt}
 
                         } else {
                             const key = settings.geminiApiKey?.trim().replace(/[^\x00-\x7F]/g, "");
-                            const p = `你是顶尖商业分析师。注意！你当前正在补齐或重组撰写的特定目标报告日期是:【 ${targetDateStr} 】。请调用google_search深入洞察以下板块，并将信源重心锁在【 ${targetDateStr} 】或此日期之前：\n【业务模块】\n${mPrompt}\n【核心生态】\n${wPrompt}\n【最严格生成指令】\n1. 每个板块的content字段必须极其详实、丰满，严禁少于400字！\n2. 必须进行网络搜索并使用客观存在的真实链接。\n3. 返回的JSON中moduleId和siteId必须填入上面的[标识]名称。`;
+                            const p = `你是顶尖商业分析师。注意！你当前正在补齐或重组撰写的特定目标报告日期是:【 ${targetDateStr} 】。请调用google_search深入洞察以下板块，并将信源重心锁在【 ${targetDateStr} 】或此日期之前：\n【业务模块】\n${mPrompt}\n【核心生态】\n${wPrompt}\n【最严格生成指令】\n1. 每个板块的content字段必须极其详实、丰满，严禁少于400字！\n2. 必须进行网络搜索并使用客观存在的真实链接，严禁伪造。\n3. 返回的JSON中moduleId和siteId必须填入上面的[标识]名称。`;
 
                             const schema = { type:"OBJECT", properties:{ summary:{type:"STRING"}, moduleData:{type:"ARRAY",items:{type:"OBJECT",properties:{moduleId:{type:"STRING"},deconstructedIntents:{type:"ARRAY",items:{type:"STRING"}},content:{type:"STRING"},sentiment:{type:"STRING"},sources:{type:"ARRAY",items:{type:"OBJECT",properties:{title:{type:"STRING"},url:{type:"STRING"}}}}}}}, websiteData:{type:"ARRAY",items:{type:"OBJECT",properties:{siteId:{type:"STRING"},content:{type:"STRING"},sources:{type:"ARRAY",items:{type:"OBJECT",properties:{title:{type:"STRING"},url:{type:"STRING"}}}}}}}}, required:["summary","moduleData","websiteData"] };
                             
@@ -910,7 +1000,7 @@ ${wPrompt}
                 const getSentimentText = s => s==='positive' ? '✔ 行业利好 (Positive)' : (s==='negative' ? '⚠ 风险警示 (Risk)' : '● 态势平稳 (Neutral)');
 
                 const currentDate = ref(new Date());
-                const currentMonthStr = computed(()=>`${currentDate.value.getFullYear()} . ${String(currentDate.value.getMonth()+1).padStart(2,'0')}`);
+                const currentMonthStr = computed(()=>`${currentDate.getFullYear()} . ${String(currentDate.getMonth()+1).padStart(2,'0')}`);
                 const changeMonth = d => currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth()+d, 1);
                 const calendarFirstDay = computed(()=> new Date(currentDate.value.getFullYear(), currentDate.value.getMonth(), 1).getDay());
                 const calendarDays = computed(()=> {
@@ -928,20 +1018,6 @@ ${wPrompt}
                     lastApiError.value = ''; 
                 };
 
-                const searchQuery = ref('');
-                const historyPage = ref(1);
-                const filteredReports = computed(()=> {
-                    if (!reports.value) return [];
-                    return reports.value.filter(r => {
-                        const matchDate = r.date && String(r.date).includes(searchQuery.value);
-                        const matchSummary = r.summary && typeof r.summary === 'string' && String(r.summary).includes(searchQuery.value);
-                        return matchDate || matchSummary;
-                    });
-                });
-                const historyTotalPages = computed(()=> Math.ceil(filteredReports.value.length / 5));
-                const paginatedReports = computed(()=> filteredReports.value.slice((historyPage.value-1)*5, historyPage.value*5));
-                watch(searchQuery, ()=>historyPage.value=1);
-
                 const logsPage = ref(1);
                 const logsTotalPages = computed(()=> Math.ceil(logs.value.length / 15));
                 const paginatedLogs = computed(()=> logs.value.slice((logsPage.value-1)*15, logsPage.value*15));
@@ -958,10 +1034,10 @@ ${wPrompt}
                         await Promise.race([ saveTask, new Promise((_, r) => setTimeout(() => r(new Error("TIMEOUT")), 8000)) ]);
 
                         logAction('更新配置', userName.value, '管理员全量保存系统策略');
-                        Swal.fire({icon:'success', title:'保存成功', text:'策略已双端(本地+云端)同步部署！', timer:1500, showConfirmButton:false});
+                        Swal.fire({icon:'success', title:'保存成功', text:'策略已双端同步部署！', timer:1500, showConfirmButton:false});
                     } catch(e) { 
                         if (e.message === "TIMEOUT" || String(e).includes('permission')) {
-                            Swal.fire({icon:'warning', title:'已存入本地，但云端被拒绝', html:'您刚才更改的配置<b>已被安全存储在您浏览器的缓存中</b>，下次刷新不会丢失！<br/><br/>但无法同步给其他人，请前往 Firebase 控制台把 <b>规则(Rules)</b> 改为 <code>.read: true, .write: true</code>。'});
+                            Swal.fire({icon:'warning', title:'已存入本地，云端超时', html:'您的配置已保存在本地，下次刷新不会丢失！'});
                         } else {
                             Swal.fire({icon:'error', text:'保存失败(网络或权限异常)'});
                         }
@@ -978,7 +1054,6 @@ ${wPrompt}
                     superHighlight, getModuleData, getWebsiteData, getSentimentClass, getSentimentText,
                     hasValidChartData, changeViewDate,
                     currentMonthStr, changeMonth, calendarFirstDay, calendarDays, selectDate,
-                    searchQuery, historyPage, historyTotalPages, paginatedReports,
                     logsPage, logsTotalPages, paginatedLogs, formatTime,
                     newWLName, addWhitelist, saveSettings
                 };
