@@ -10,7 +10,60 @@
 const { chromium } = require('playwright');
 
 // ==========================================
-// 2. 全厂商多国遍历目标清单 (涵盖 12 厂商 × 13 国官网，支持与云端新增机型合并遍历)
+// 1. 环境变量、北京时间与 Firebase REST 工具
+// ==========================================
+const FIREBASE_DB_URL = (
+  process.env.FIREBASE_DB_URL ||
+  'https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app'
+).replace(/\/+$/, '');
+
+const SAFE_APP_ID = (
+  process.env.SAFE_APP_ID ||
+  '1_676319801033_web_fe725fd11529ebef886718'
+).replace(/[^a-zA-Z0-9]/g, '_');
+
+const RAW_MODE = (process.env.SCRAPE_MODE || 'auto').trim();
+
+function getBeijingDateInfo() {
+  const now = new Date();
+  const bj = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Shanghai' }));
+  const year = bj.getFullYear();
+  const month = bj.getMonth() + 1;
+  const day = bj.getDate();
+  const quarter = `${year}Q${Math.ceil(month / 3)}`;
+  const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const timeStr = `${String(bj.getHours()).padStart(2, '0')}:${String(bj.getMinutes()).padStart(2, '0')}:${String(bj.getSeconds()).padStart(2, '0')}`;
+  return { year, month, day, quarter, dateStr, timeStr, timestamp: Date.now() };
+}
+
+async function fbGet(path) {
+  const url = `${FIREBASE_DB_URL}/${path}.json`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Firebase GET ${path} 失败: HTTP ${res.status}`);
+  return await res.json();
+}
+
+async function fbPut(path, payload) {
+  const url = `${FIREBASE_DB_URL}/${path}.json`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Firebase PUT ${path} 失败: HTTP ${res.status} ${errText.slice(0, 120)}`);
+  }
+  return await res.json();
+}
+
+// 生成统一主键，确保与前端 index.html 完全一致
+function makeRowKey(brand, model, country, part) {
+  return `${brand}__${model}__${country}__${part}`.replace(/[.#$\[\]\/]/g, '_');
+}
+
+// ==========================================
+// 2. 全厂商多国遍历默认目标清单 (12 厂商 × 多国官网，支持与云端新增机型/纠错网址合并)
 // ==========================================
 const OFFICIAL_PORTALS = {
   '华为': 'https://consumer.huawei.com/cn/support/sparepart-price/',
@@ -30,12 +83,12 @@ const OFFICIAL_PORTALS = {
 const PRIORITY_API_TARGETS = [
   { brand: '华为', country: '中国', category: '平板', model: 'MatePad Pro 13.2英寸 2025 [12GB+256GB / 曜金黑 / Wi-Fi]', part: '屏幕总成', portal: 'https://consumer.huawei.com/cn/support/sparepart-price/' },
   { brand: '华为', country: '马来西亚', category: '平板', model: 'MatePad Pro 13.2英寸 2025 [12GB+256GB / 曜金黑 / Wi-Fi]', part: '屏幕总成', portal: 'https://consumer.huawei.com/my/support/sparepart-price/' },
-  { brand: '华为', country: '中国', category: '笔记本', model: 'MateBook X Pro 2024 酷睿Ultra9 [32GB+2TB]', part: '屏幕总成', portal: 'https://consumer.huawei.com/cn/support/sparepart-price/' },
-  { brand: '联想', country: '中国', category: '笔记本', model: 'ThinkPad X1 Carbon Gen 12 [Ultra7/32GB/1TB]', part: '屏幕总成', portal: 'https://newsupport.lenovo.com.cn/' },
-  { brand: '联想', country: '德国', category: '笔记本', model: 'ThinkPad X1 Carbon Gen 12 [Ultra7/32GB/1TB]', part: '电池', portal: 'https://pcsupport.lenovo.com/' },
+  { brand: '华为', country: '中国', category: '笔记本', model: 'MateBook X Pro 2024 酷睿Ultra9 [32GB+2TB / 拂晓粉]', part: '屏幕总成', portal: 'https://consumer.huawei.com/cn/support/sparepart-price/' },
+  { brand: '联想', country: '中国', category: '笔记本', model: 'ThinkPad X1 Carbon Gen 12 [Ultra7 / 32GB+1TB]', part: '屏幕总成', portal: 'https://newsupport.lenovo.com.cn/' },
+  { brand: '联想', country: '德国', category: '笔记本', model: 'ThinkPad X1 Carbon Gen 12 [Ultra7 / 32GB+1TB]', part: '电池', portal: 'https://pcsupport.lenovo.com/' },
   { brand: '联想', country: '中国', category: '平板', model: '拯救者 Y700 2025 [16GB+512GB / 碳晶黑]', part: '屏幕总成', portal: 'https://newsupport.lenovo.com.cn/' },
   { brand: '惠普', country: '中国', category: '笔记本', model: '战66 七代 14英寸 锐龙版 [16GB+1TB]', part: '电池', portal: 'https://support.hp.com/cn-zh' },
-  { brand: '戴尔', country: '中国', category: '笔记本', model: 'XPS 13 9340 [Ultra7/16GB/1TB]', part: '屏幕总成', portal: 'https://www.dell.com/support/home/zh-cn' },
+  { brand: '戴尔', country: '中国', category: '笔记本', model: 'XPS 13 9340 [Ultra7 / 16GB+1TB / 石墨灰]', part: '屏幕总成', portal: 'https://www.dell.com/support/home/zh-cn' },
   { brand: 'Apple', country: '中国', category: '平板', model: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', part: '屏幕总成', portal: 'https://support.apple.com/zh-cn/ipad/repair' },
   { brand: 'Apple', country: '日本', category: '平板', model: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', part: '屏幕总成', portal: 'https://support.apple.com/ja-jp/ipad/repair' },
   { brand: 'Apple', country: '德国', category: '平板', model: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', part: '电池', portal: 'https://support.apple.com/de-de/ipad/repair' },
@@ -45,37 +98,35 @@ const PRIORITY_API_TARGETS = [
   { brand: 'OPPO', country: '中国', category: '平板', model: 'OPPO Pad 3 Pro [12GB+256GB / 夜幕蓝]', part: '屏幕总成', portal: 'https://support.oppo.com/cn/spare-parts-price/' },
   { brand: 'vivo', country: '中国', category: '平板', model: 'vivo Pad3 Pro [12GB+256GB / 春潮蓝]', part: '屏幕总成', portal: 'https://www.vivo.com.cn/service/accessory' },
   { brand: 'Google', country: '日本', category: '平板', model: 'Pixel Tablet [128GB / Porcelain]', part: '屏幕总成', portal: 'https://store.google.com/jp/repair' },
-  { brand: '华硕', country: '中国', category: '笔记本', model: '灵耀14 2024 [Ultra7/32GB/1TB]', part: '屏幕总成', portal: 'https://www.asus.com.cn/support/' },
+  { brand: '华硕', country: '中国', category: '笔记本', model: '灵耀14 2024 [Ultra7 / 32GB+1TB / 冰川银]', part: '屏幕总成', portal: 'https://www.asus.com.cn/support/' },
   { brand: 'AOC', country: '中国', category: '显示器', model: 'AOC U27U3D 27英寸 4K 专业设计显示器', part: '屏幕面板', portal: 'https://www.aocmonitor.com.cn/service/' }
 ];
-
-// 生成统一主键，确保与前端 index.html 完全一致
-function makeRowKey(brand, model, country, part) {
-  return `${brand}__${model}__${country}__${part}`.replace(/[.#$\[\]\/]/g, '_');
-}
 
 // ==========================================
 // 3. 引擎一：Playwright 无头浏览器抓取华为中国官网
 // ==========================================
-async function scrapeHuaweiCnOfficial(dateInfo) {
+async function scrapeHuaweiCnOfficial(dateInfo, targetUrl) {
   const results = [];
   const discoveredModels = new Set();
   const logs = [];
   let status = 'ok';
   let errorReason = '';
 
-  const targetUrl = 'https://consumer.huawei.com/cn/support/sparepart-price/';
+  const urlToVisit = targetUrl || 'https://consumer.huawei.com/cn/support/sparepart-price/';
   let browser;
   try {
-    console.log('[Playwright] 正在启动 Chromium 访问华为中国官方备件价格页...');
-    browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+    console.log(`[Playwright] 正在启动 Chromium 访问华为官方备件页: ${urlToVisit}`);
+    browser = await chromium.launch({
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox']
+    });
     const context = await browser.newContext({
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
       locale: 'zh-CN'
     });
     const page = await context.newPage();
 
-    // 监听华为官网内部备件接口响应（XHR 拦截，最准确）
+    // 监听官网内部备件接口响应（XHR 拦截）
     const capturedApiPayloads = [];
     page.on('response', async (response) => {
       const url = response.url();
@@ -90,7 +141,7 @@ async function scrapeHuaweiCnOfficial(dateInfo) {
       }
     });
 
-    await page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 45000 });
+    await page.goto(urlToVisit, { waitUntil: 'networkidle', timeout: 45000 });
     await page.waitForTimeout(3000);
 
     // 尝试点击左侧品类：平板、笔记本、台式机、显示器、打印机、配件
@@ -102,7 +153,7 @@ async function scrapeHuaweiCnOfficial(dateInfo) {
           await catEl.click();
           await page.waitForTimeout(1500);
 
-          // 抽取该品类下前 6 个机型卡片（防止超时，月度全量可适当扩大）
+          // 抽取该品类下前 6 个机型卡片（防止运行超时）
           const modelItems = page.locator('.product-item, .model-item, li[data-model], .sparepart-model-item');
           const count = Math.min(await modelItems.count(), 6);
           for (let i = 0; i < count; i++) {
@@ -125,7 +176,7 @@ async function scrapeHuaweiCnOfficial(dateInfo) {
                   results.push({
                     brand: '华为',
                     country: '中国',
-                    category: catName,
+                    category: catName === '配件' ? '配件类' : catName,
                     model: mText,
                     part: partName,
                     priceCny,
@@ -133,10 +184,10 @@ async function scrapeHuaweiCnOfficial(dateInfo) {
                     currency: 'CNY',
                     taxIncluded: true,
                     laborFee: null,
-                    laborFeeNote: '官网总价口径(以页面单列为准)',
                     doorFee: 99,
-                    sourceUrl: targetUrl,
+                    sourceUrl: urlToVisit,
                     sourceLevel: 'official',
+                    note: 'Playwright 华为官网真实采集',
                     verifiedAt: dateInfo.dateStr
                   });
                 }
@@ -149,7 +200,6 @@ async function scrapeHuaweiCnOfficial(dateInfo) {
       }
     }
 
-    // 解析拦截到的 JSON 载荷作为补充
     if (capturedApiPayloads.length > 0) {
       logs.push(`华为官网共拦截到 ${capturedApiPayloads.length} 个内部 JSON 接口响应`);
     }
@@ -175,7 +225,10 @@ async function scrapeHuaweiCnOfficial(dateInfo) {
 // ==========================================
 // 4. 引擎二：调用已配置大模型 (Gemini Search / DeepSeek) 联网核验缺失项
 // ==========================================
-async function queryPriceViaLlm(target, apiConfig, dateInfo) {
+async function queryPriceViaLlm(target, apiConfig, dateInfo, extraRequirement, portalMeta) {
+  const snHint = portalMeta?.testSn ? `\n- 可用测试 SN / MTM 参考：${portalMeta.testSn}` : '';
+  const extraHint = extraRequirement ? `\n- 管理员补充需求说明：${extraRequirement}` : '';
+
   const prompt = `你是严谨的跨国3C维修备件核价员。今天是 ${dateInfo.dateStr}。
 请核查以下备件在目标国家的【官方公开维修/备件指导价】：
 - 厂商：${target.brand}
@@ -183,17 +236,17 @@ async function queryPriceViaLlm(target, apiConfig, dateInfo) {
 - 品类：${target.category}
 - 最小机型：${target.model}
 - 备件：${target.part}
-- 官方入口参考：${target.portal}
+- 官方入口参考：${target.portal}${snHint}${extraHint}
 
 【铁律 - 严禁违反】：
 1. 必须先核实该机型是否在「${target.country}」正式上市销售。如果未上市，返回 isSoldInCountry: false。
-2. 严禁编造任何价格或虚构链接！找不到官网或权威授权公开价时，priceCny 返回 null。
+2. 严禁编造任何价格或虚构链接！找不到官网或权威授权公开价时，priceCny 返回 null，并在 missingType 中说明原因（missing_url / missing_sn / dynamic_spa / not_public）。
 3. sourceUrl 必须是 http:// 或 https:// 开头的真实存在参考页（官网第一优先级）。
 4. 人工费/服务费/远距离上门费/检测费必须分开字段返回；官网未单列人工费时 laborFee 返回 null。
 5. 如有上市首发价或近期整机促销降价信息，一并填入 launchPriceCny 与 devicePromoPriceCny。
 
 仅输出纯 JSON：
-{"isSoldInCountry":true,"priceCny":null,"origPrice":null,"currency":"CNY","taxIncluded":true,"launchPriceCny":null,"devicePromoPriceCny":null,"laborFee":null,"serviceFee":null,"doorFee":null,"inspectFee":null,"sourceUrl":"${target.portal}","sourceLevel":"official","note":"核验说明"}`;
+{"isSoldInCountry":true,"priceCny":null,"origPrice":null,"currency":"CNY","taxIncluded":true,"launchPriceCny":null,"devicePromoPriceCny":null,"laborFee":null,"serviceFee":null,"doorFee":null,"inspectFee":null,"sourceUrl":"${target.portal}","sourceLevel":"official","missingType":"","note":"核验说明"}`;
 
   let rawText = '';
   if (apiConfig.geminiKey) {
@@ -203,8 +256,7 @@ async function queryPriceViaLlm(target, apiConfig, dateInfo) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        tools: [{ google_search: {} }],
-        generationConfig: { responseMimeType: 'application/json' }
+        tools: [{ google_search: {} }]
       })
     });
     if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
@@ -215,7 +267,10 @@ async function queryPriceViaLlm(target, apiConfig, dateInfo) {
     if (!endpoint.endsWith('/chat/completions')) endpoint += '/chat/completions';
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiConfig.deepseekKey}` },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiConfig.deepseekKey}`
+      },
       body: JSON.stringify({
         model: apiConfig.deepseekModel || 'deepseek-chat',
         messages: [{ role: 'user', content: prompt }]
@@ -236,14 +291,13 @@ async function queryPriceViaLlm(target, apiConfig, dateInfo) {
 }
 
 // ==========================================
-// 5. 主流程：云端增量差分校准 + 下线机型归档
+// 5. 主流程：云端增量差分校准 + 下线机型永久归档 + 诊断/遗留回写
 // ==========================================
 async function main() {
   const dateInfo = getBeijingDateInfo();
   const effectiveMode = RAW_MODE === 'auto' ? (dateInfo.day === 1 ? 'monthly_full' : 'daily_missing') : RAW_MODE;
   console.log(`=== 启动跨国备件价格采集引擎 | 北京时间: ${dateInfo.dateStr} (${dateInfo.quarter}) | 模式: ${effectiveMode} ===`);
 
-  // 读取云端现有设置与价格库
   const [cloudSettings, existingPm] = await Promise.all([
     fbGet(`artifacts/${SAFE_APP_ID}/settings/config`).catch(() => ({})),
     fbGet(`artifacts/${SAFE_APP_ID}/priceMonitor`).catch(() => ({}))
@@ -262,16 +316,40 @@ async function main() {
   const offlineModels = Array.isArray(pmState.offlineModels) ? [...pmState.offlineModels] : [];
   const healthOverrides = pmState.healthOverrides && typeof pmState.healthOverrides === 'object' ? { ...pmState.healthOverrides } : {};
   const dailyChecks = pmState.dailyChecks && typeof pmState.dailyChecks === 'object' ? { ...pmState.dailyChecks } : {};
+  const portalRegistry = pmState.portalRegistry && typeof pmState.portalRegistry === 'object' ? pmState.portalRegistry : {};
+  const traverseLogs = Array.isArray(pmState.traverseLogs) ? [...pmState.traverseLogs] : [];
+  const unresolvedIssues = Array.isArray(pmState.unresolvedIssues) ? [...pmState.unresolvedIssues] : [];
   const logs = Array.isArray(pmState.logs) ? [...pmState.logs] : [];
+  const extraRequirement = pmState.crawlRequirementPrompt || '';
+
+  const getPortalMeta = (brand, country) => portalRegistry[`${brand}__${country}`] || null;
+  const getPortalUrl = (brand, country, fallback) => {
+    const ov = getPortalMeta(brand, country);
+    return (ov && ov.url) ? ov.url : (fallback || OFFICIAL_PORTALS[brand] || 'https://www.google.com');
+  };
 
   let changedCount = 0;
   let unchangedSkipped = 0;
   let failedCount = 0;
 
   const pushLog = (msg, level = 'info') => {
-    const entry = { time: `${dateInfo.dateStr} ${new Date().toTimeString().slice(0, 8)}`, level, message: msg };
+    const entry = { time: `${dateInfo.dateStr} ${dateInfo.timeStr}`, level, message: msg };
     logs.unshift(entry);
     console.log(`[${level.toUpperCase()}] ${msg}`);
+  };
+
+  const pushTraverseLog = (entry) => {
+    traverseLogs.unshift({
+      time: `${dateInfo.dateStr} ${dateInfo.timeStr}`,
+      ...entry
+    });
+  };
+
+  const recordUnresolved = (issue) => {
+    const existsIdx = unresolvedIssues.findIndex(x => x.rowKey === issue.rowKey);
+    const item = { ...issue, updatedAt: `${dateInfo.dateStr} ${dateInfo.timeStr}`, status: 'open' };
+    if (existsIdx >= 0) unresolvedIssues[existsIdx] = item;
+    else unresolvedIssues.unshift(item);
   };
 
   // 通用增量比对并写入 calibratedMap（价格一致不重复变动，有变动记录时间锚点）
@@ -279,21 +357,19 @@ async function main() {
     const key = makeRowKey(item.brand, item.model, item.country, item.part);
     const prev = calibratedMap[key];
 
-    if (prev && prev.priceCny === item.priceCny && prev.devicePromoPriceCny === item.devicePromoPriceCny) {
-      // 价格一模一样：仅更新核验时间，不重复生成趋势锚点
+    if (prev && Number(prev.priceCny) === Number(item.priceCny) && (prev.devicePromoPriceCny || null) === (item.devicePromoPriceCny || null)) {
       calibratedMap[key] = { ...prev, lastCheckedAt: dateInfo.dateStr };
       unchangedSkipped++;
       return 'unchanged';
     }
 
     const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
-    // 若首次记录且有上市首发价，自动写入起始锚点
-    if (anchors.length === 0 && item.launchPriceCny && item.launchPriceCny !== item.priceCny) {
+    if (anchors.length === 0 && item.launchPriceCny && Number(item.launchPriceCny) !== Number(item.priceCny)) {
       anchors.push({
         date: '上市首发',
         quarter: '首发基准',
-        priceCny: item.launchPriceCny,
-        origPrice: item.launchPriceCny,
+        priceCny: Number(item.launchPriceCny),
+        origPrice: Number(item.launchPriceCny),
         currency: item.currency || 'CNY',
         devicePromoPriceCny: null,
         note: '产品上市起始基准价'
@@ -302,21 +378,21 @@ async function main() {
     anchors.push({
       date: dateInfo.dateStr,
       quarter: dateInfo.quarter,
-      priceCny: item.priceCny,
-      origPrice: item.origPrice ?? item.priceCny,
+      priceCny: Number(item.priceCny),
+      origPrice: Number(item.origPrice ?? item.priceCny),
       currency: item.currency || 'CNY',
-      devicePromoPriceCny: item.devicePromoPriceCny ?? null,
-      note: prev ? `价格变动 (${prev.priceCny} -> ${item.priceCny})` : '首次官网核验归档'
+      devicePromoPriceCny: item.devicePromoPriceCny ? Number(item.devicePromoPriceCny) : null,
+      note: prev ? `价格变动 (${prev.priceCny} -> ${item.priceCny})` : (item.note || '首次官网核验归档')
     });
 
-    // 同步维护历史价格波动区间（minPriceCny ~ maxPriceCny）
     const allPrices = anchors.map(a => Number(a.priceCny)).filter(v => v > 0);
-    const minPriceCny = allPrices.length ? Math.min(...allPrices) : item.priceCny;
-    const maxPriceCny = allPrices.length ? Math.max(...allPrices) : item.priceCny;
+    const minPriceCny = allPrices.length ? Math.min(...allPrices) : Number(item.priceCny);
+    const maxPriceCny = allPrices.length ? Math.max(...allPrices) : Number(item.priceCny);
 
     calibratedMap[key] = {
       ...prev,
       ...item,
+      priceCny: Number(item.priceCny),
       minPriceCny,
       maxPriceCny,
       lastCheckedAt: dateInfo.dateStr,
@@ -330,36 +406,74 @@ async function main() {
   const hwHealthKey = '华为__中国';
   const shouldRunPlaywright = effectiveMode === 'monthly_full' || healthOverrides[hwHealthKey]?.status !== 'ok';
   if (shouldRunPlaywright) {
-    const hwRes = await scrapeHuaweiCnOfficial(dateInfo);
+    const hwUrl = getPortalUrl('华为', '中国', 'https://consumer.huawei.com/cn/support/sparepart-price/');
+    const hwRes = await scrapeHuaweiCnOfficial(dateInfo, hwUrl);
     hwRes.logs.forEach(m => pushLog(m, hwRes.status === 'ok' ? 'info' : 'warn'));
 
-    for (const row of hwRes.results) {
-      mergeVerifiedPrice(row);
-      // 自动收录官网新发现机型
-      if (!customModels.some(m => m.brand === '华为' && m.name === row.model)) {
-        customModels.push({
-          id: `hw_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          brand: '华为',
-          category: row.category,
-          name: row.model,
-          availableCountries: ['中国'],
-          isOffline: false,
-          source: 'playwright_official'
-        });
-      }
+    pushTraverseLog({
+      brand: '华为',
+      country: '中国',
+      part: '全品类遍历',
+      url: hwUrl,
+      engine: 'GitHub Actions',
+      usedPlaywright: true,
+      status: hwRes.status === 'ok' ? 'ok' : 'error',
+      reason: hwRes.status === 'ok'
+        ? `Playwright 抓取成功 ${hwRes.results.length} 条，发现 ${hwRes.discoveredModels.length} 款机型`
+        : hwRes.errorReason,
+      savedToCloud: hwRes.results.length > 0
+    });
+
+    if (hwRes.results.length > 0) {
+      hwRes.results.forEach(item => {
+        mergeVerifiedPrice(item);
+        const exists = customModels.some(m => m.brand === item.brand && m.name === item.model);
+        if (!exists) {
+          customModels.push({
+            id: `pw_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            brand: item.brand,
+            category: item.category,
+            name: item.model,
+            availableCountries: ['中国'],
+            source: 'playwright_official',
+            isOffline: false
+          });
+        }
+      });
+      healthOverrides[hwHealthKey] = {
+        status: 'ok',
+        reason: `Playwright 抓取成功 ${hwRes.results.length} 条 (${dateInfo.dateStr})`,
+        updatedAt: dateInfo.dateStr
+      };
+    } else {
+      failedCount++;
+      healthOverrides[hwHealthKey] = {
+        status: 'failed',
+        reason: hwRes.errorReason,
+        updatedAt: dateInfo.dateStr
+      };
     }
 
-    // 月度全量时检测已下线机型并保留在云端 offlineModels 备用
+    // 月度全量时检测已下线机型并保留在云端 offlineModels 永久备用
     if (effectiveMode === 'monthly_full' && hwRes.discoveredModels.length > 0) {
       const activeNames = new Set(hwRes.discoveredModels.map(x => x.split('::')[1]));
       customModels.forEach(m => {
         if (m.brand === '华为' && m.source === 'playwright_official' && !activeNames.has(m.name) && !m.isOffline) {
           m.isOffline = true;
           m.offlineSince = dateInfo.dateStr;
+          if (!offlineModels.some(om => om.brand === m.brand && om.name === m.name)) {
+            offlineModels.push({ ...m });
+          }
+          pushLog(`[下线归档] 华为 ${m.name} 已在官网下架，历史价格永久保留云端`, 'warn');
+        }
+      });
+    }
+  }
+
   // 步骤 B：对云端自定义新机型 + 内置全厂商多国目标清单执行联网遍历核验
   if (apiConfig.geminiKey || apiConfig.deepseekKey) {
     const dynamicTargets = [...PRIORITY_API_TARGETS];
-    // 把前端新增的在售机型自动纳入多国遍历队列（已下线机型保留历史数据不再重复抓取）
+
     for (const cm of customModels) {
       if (cm.isOffline) continue;
       const countries = Array.isArray(cm.availableCountries) && cm.availableCountries.length ? cm.availableCountries : ['中国'];
@@ -390,13 +504,28 @@ async function main() {
       }
 
       apiAttempted++;
+      const portalMeta = getPortalMeta(target.brand, target.country);
+      const resolvedPortal = getPortalUrl(target.brand, target.country, target.portal);
+      const engineName = apiConfig.geminiKey ? 'Gemini联网API' : 'DeepSeek API';
+
       try {
-        const res = await queryPriceViaLlm(target, apiConfig, dateInfo);
+        const res = await queryPriceViaLlm({ ...target, portal: resolvedPortal }, apiConfig, dateInfo, extraRequirement, portalMeta);
         const healthKey = `${target.brand}__${target.country}`;
 
         if (res.isSoldInCountry === false) {
           calibratedMap[key] = { notSold: true, note: '经核实该国未上市', lastCheckedAt: dateInfo.dateStr };
           pushLog(`[未上市确认] ${target.brand} ${target.model} (${target.country})`, 'info');
+          pushTraverseLog({
+            brand: target.brand,
+            country: target.country,
+            part: target.part,
+            url: resolvedPortal,
+            engine: engineName,
+            usedPlaywright: false,
+            status: 'skip',
+            reason: '核实该国未上市',
+            savedToCloud: true
+          });
         } else if (res.priceCny && Number(res.priceCny) > 0 && /^https?:\/\//i.test(res.sourceUrl || '')) {
           mergeVerifiedPrice({
             brand: target.brand,
@@ -420,14 +549,58 @@ async function main() {
           });
           healthOverrides[healthKey] = { status: 'ok', reason: `API 核验成功 (${dateInfo.dateStr})`, updatedAt: dateInfo.dateStr };
           pushLog(`[API核验成功] ${target.brand} ${target.country} ${target.part}: ¥${res.priceCny}`, 'info');
+          pushTraverseLog({
+            brand: target.brand,
+            country: target.country,
+            part: target.part,
+            url: res.sourceUrl,
+            engine: engineName,
+            usedPlaywright: false,
+            status: 'ok',
+            reason: `核验入库 ¥${res.priceCny}`,
+            savedToCloud: true
+          });
         } else {
           failedCount++;
           healthOverrides[healthKey] = { status: 'failed', reason: res.note || '官网未公开或未返回有效参考链接', updatedAt: dateInfo.dateStr };
+          recordUnresolved({
+            rowKey: key,
+            brand: target.brand,
+            country: target.country,
+            model: target.model,
+            part: target.part,
+            url: resolvedPortal,
+            missingType: res.missingType || 'not_public',
+            efforts: `GitHub Actions 已使用 ${engineName} 检索 ${resolvedPortal}`,
+            reason: res.note || '官网未公开单件价或需人工提供 SN/准确网址'
+          });
           pushLog(`[透明跳过] ${target.brand} ${target.country} ${target.model}: 官网未公开有效价，绝不编造`, 'warn');
+          pushTraverseLog({
+            brand: target.brand,
+            country: target.country,
+            part: target.part,
+            url: resolvedPortal,
+            engine: engineName,
+            usedPlaywright: false,
+            status: 'error',
+            reason: res.note || '官网动态页或未公开单件价',
+            savedToCloud: false
+          });
         }
       } catch (err) {
         failedCount++;
         pushLog(`[API异常] ${target.brand} ${target.country}: ${err.message}`, 'error');
+        pushTraverseLog({
+          brand: target.brand,
+          country: target.country,
+          part: target.part,
+          url: resolvedPortal,
+          engine: 'API异常',
+          usedPlaywright: false,
+          status: 'error',
+          reason: err.message,
+          savedToCloud: false
+        });
       }
     }
   } else {
@@ -445,7 +618,7 @@ async function main() {
     note: dailyChecks[dateInfo.dateStr]?.note || `${effectiveMode === 'monthly_full' ? '月度全量' : '每日缺漏补抓'}：变动 ${changedCount} 条，无变动跳过 ${unchangedSkipped} 条`
   };
 
-  // 回写 Firebase 云端（保留最新 200 条运行日志）
+  // 回写 Firebase 云端（保留最新 200 条运行日志 & 150 条遍历诊断日志 & 100 条遗留待补齐）
   const nextPayload = {
     ...pmState,
     calibratedMap,
@@ -453,6 +626,9 @@ async function main() {
     offlineModels,
     healthOverrides,
     dailyChecks,
+    portalRegistry,
+    traverseLogs: traverseLogs.slice(0, 150),
+    unresolvedIssues: unresolvedIssues.slice(0, 100),
     logs: logs.slice(0, 200),
     lastSyncAt: dateInfo.timestamp,
     lastSyncMode: effectiveMode
