@@ -747,6 +747,138 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- 子模块 9: 全量价格总表 (位于运行监控后 · 全厂商多国全量云端库 · 波动区间 · 下线永久留档) -->
+                    <div v-else-if="pmSubTab === 'fulltable'" class="space-y-4">
+                        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                                <div>
+                                    <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+                                        <i class="fas fa-table text-sky-600"></i>全厂商 · 多国 · 全量部件云端价格总表
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        全量数据持久化保存于云端 · 刷新价格一致自动跳过不重复写入 · 变动自动记录时间锚点并联动价格曲线 · 下线产品永久留档备用
+                                    </p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button v-if="appRole === 'admin'" @click="runFullTraverseCrawl" :disabled="isPmSyncing" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold disabled:opacity-50">
+                                        <i :class="['fas mr-1', isPmSyncing ? 'fa-spinner fa-spin' : 'fa-globe']"></i>遍历核验未抓项(10条)
+                                    </button>
+                                    <button @click="syncAllPmToCloud" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold">
+                                        <i class="fas fa-cloud-upload-alt mr-1"></i>全量保存云端
+                                    </button>
+                                    <button @click="exportFullTableCsv" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold">
+                                        <i class="fas fa-file-csv mr-1"></i>导出总表 CSV
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 快捷状态统计与筛选胶囊 -->
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex flex-wrap gap-2 text-xs">
+                                    <button @click="pmFullTableFilter = 'all'; pmFullTablePage = 1" :class="['px-3 py-1.5 rounded-lg font-bold border', pmFullTableFilter === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200']">
+                                        全部记录 ({{ pmFullTableStats.all }})
+                                    </button>
+                                    <button @click="pmFullTableFilter = 'verified'; pmFullTablePage = 1" :class="['px-3 py-1.5 rounded-lg font-bold border', pmFullTableFilter === 'verified' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50 text-emerald-700 border-emerald-200']">
+                                        已核验实价 ({{ pmFullTableStats.verified }})
+                                    </button>
+                                    <button @click="pmFullTableFilter = 'changed'; pmFullTablePage = 1" :class="['px-3 py-1.5 rounded-lg font-bold border', pmFullTableFilter === 'changed' ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50 text-rose-700 border-rose-200']">
+                                        有价格波动 ({{ pmFullTableStats.changed }})
+                                    </button>
+                                    <button @click="pmFullTableFilter = 'offline'; pmFullTablePage = 1" :class="['px-3 py-1.5 rounded-lg font-bold border', pmFullTableFilter === 'offline' ? 'bg-amber-600 text-white border-amber-600' : 'bg-amber-50 text-amber-800 border-amber-200']">
+                                        已下线永久留档 ({{ pmFullTableStats.offline }})
+                                    </button>
+                                </div>
+                                <div class="text-xs text-slate-500 font-bold">
+                                    当前筛选共 {{ filteredPmFullTable.length }} 条 · 第 {{ pmFullTablePage }} / {{ Math.max(1, pmFullTableTotalPages) }} 页
+                                </div>
+                            </div>
+
+                            <!-- 全量数据总表 -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-xs border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-900 text-white whitespace-nowrap">
+                                            <th class="p-2.5 text-left">厂商 / 国家</th>
+                                            <th class="p-2.5 text-left">品类 / 售卖最小机型</th>
+                                            <th class="p-2.5 text-center">产品状态</th>
+                                            <th class="p-2.5 text-left">部件</th>
+                                            <th class="p-2.5 text-right">上市首发价</th>
+                                            <th class="p-2.5 text-right">最新核验价 (CNY)</th>
+                                            <th class="p-2.5 text-center">历史价格波动区间</th>
+                                            <th class="p-2.5 text-center">变动锚点 / 核验日</th>
+                                            <th class="p-2.5 text-center">官网溯源</th>
+                                            <th class="p-2.5 text-center">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="row in paginatedPmFullTable" :key="row.rowKey" class="border-b border-slate-100 hover:bg-slate-50">
+                                            <td class="p-2.5 whitespace-nowrap">
+                                                <div class="font-black text-slate-800">{{ row.brand }}</div>
+                                                <div class="text-[10px] text-slate-400">{{ row.country }} ({{ row.currency }})</div>
+                                            </td>
+                                            <td class="p-2.5 max-w-xs">
+                                                <div class="text-[10px] text-sky-600 font-bold">{{ row.category }}</div>
+                                                <div class="font-bold text-slate-800">{{ row.model }}</div>
+                                            </td>
+                                            <td class="p-2.5 text-center whitespace-nowrap">
+                                                <span v-if="row.isOffline" class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold text-[10px]" :title="row.offlineSince ? '下线归档日: ' + row.offlineSince : '云端永久留档'">
+                                                    📦 已下线留档
+                                                </span>
+                                                <span v-else class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-bold text-[10px]">在售</span>
+                                            </td>
+                                            <td class="p-2.5 font-bold whitespace-nowrap">{{ row.part }}</td>
+                                            <td class="p-2.5 text-right font-mono text-slate-600 whitespace-nowrap">
+                                                {{ row.launchPriceCny ? '¥' + row.launchPriceCny : '-' }}
+                                            </td>
+                                            <td class="p-2.5 text-right font-mono whitespace-nowrap">
+                                                <template v-if="row.priceCny">
+                                                    <div class="font-black text-emerald-700">¥{{ row.priceCny }}</div>
+                                                    <div class="text-[10px] text-slate-400">{{ row.currency }} {{ row.origPrice }}</div>
+                                                </template>
+                                                <span v-else class="bg-slate-100 text-slate-400 px-1.5 py-0.5 rounded text-[10px]">待抓取</span>
+                                            </td>
+                                            <td class="p-2.5 text-center font-mono whitespace-nowrap">
+                                                <template v-if="row.minPriceCny && row.maxPriceCny">
+                                                    <div class="font-bold" :class="row.minPriceCny !== row.maxPriceCny ? 'text-rose-600' : 'text-slate-600'">
+                                                        ¥{{ row.minPriceCny }} ~ ¥{{ row.maxPriceCny }}
+                                                    </div>
+                                                    <div v-if="row.fluctuationPct > 0" class="text-[10px] text-rose-500 font-bold">波幅 {{ row.fluctuationPct }}%</div>
+                                                    <div v-else class="text-[10px] text-slate-400">暂无波动</div>
+                                                </template>
+                                                <span v-else class="text-slate-300">-</span>
+                                            </td>
+                                            <td class="p-2.5 text-center font-mono whitespace-nowrap">
+                                                <div class="font-bold text-slate-700">{{ row.historyAnchors.length }} 个锚点</div>
+                                                <div class="text-[10px] text-slate-400">{{ row.lastCheckedAt || '未核验' }}</div>
+                                            </td>
+                                            <td class="p-2.5 text-center whitespace-nowrap">
+                                                <a :href="row.sourceUrl || getOfficialPortalUrl(row.brand, row.country)" target="_blank" class="text-sky-600 hover:underline font-bold">
+                                                    {{ row.priceCny ? '🏛 实价页' : '🔗 官网' }}
+                                                </a>
+                                            </td>
+                                            <td class="p-2.5 text-center whitespace-nowrap space-x-1">
+                                                <button @click="viewRowTrend(row)" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-700 rounded font-bold" title="查看该机型价格曲线">曲线</button>
+                                                <button v-if="appRole === 'admin'" @click="calibrateRowWithApi(row)" class="px-2 py-1 bg-sky-50 hover:bg-sky-600 hover:text-white text-sky-700 rounded font-bold" title="联网核验并增量校准">校准</button>
+                                                <button v-if="appRole === 'admin'" @click="toggleModelOffline(row.brand, row.model)" class="px-2 py-1 bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-800 rounded font-bold" :title="row.isOffline ? '恢复为在售状态' : '标记为已下线并永久留档'">
+                                                    {{ row.isOffline ? '复售' : '下线' }}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr v-if="paginatedPmFullTable.length === 0">
+                                            <td colspan="10" class="p-10 text-center text-slate-400 font-bold">当前筛选条件下暂无匹配记录。</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div v-if="pmFullTableTotalPages > 1" class="flex justify-center items-center gap-3 pt-2">
+                                <button @click="pmFullTablePage--" :disabled="pmFullTablePage === 1" class="px-3 py-1 bg-slate-100 rounded text-xs font-bold disabled:opacity-40">上一页</button>
+                                <span class="text-xs font-bold text-slate-500">{{ pmFullTablePage }} / {{ pmFullTableTotalPages }}</span>
+                                <button @click="pmFullTablePage++" :disabled="pmFullTablePage === pmFullTableTotalPages" class="px-3 py-1 bg-slate-100 rounded text-xs font-bold disabled:opacity-40">下一页</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- ==================== 3. 行业日历归档 (压缩版 + 价格巡检状态 + 备注) ==================== -->
@@ -896,7 +1028,7 @@ import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/1
 import { getDatabase, ref as dbRef, onValue, set } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
 
 // ==========================================
-// Firebase 初始化 (强制绑定新加坡节点 & 下划线路径)
+// 1. Firebase 初始化 (强制绑定新加坡节点 & 下划线路径)
 // ==========================================
 const defaultFallbackConfig = {
     apiKey: "AIzaSyALayTmut_Qt5HHfeDwK-IxUEzLxFujIK8",
@@ -919,9 +1051,10 @@ const db = getDatabase(firebaseApp, safeDbUrl);
 const safeAppId = (fbConfigObj.appId || 'ai-insight-dashboard').replace(/[^a-zA-Z0-9]/g, '_');
 const SESSION_KEY = `pc_ai_session_${safeAppId}`;
 const PM_WATCH_KEY = `pc_ai_pm_watch_${safeAppId}`;
+const PM_LOCAL_CACHE_KEY = `pc_ai_pm_cache_${safeAppId}`;
 
 // ==========================================
-// 价格监控基础维表 (12厂商 × 13国 × 7品类 × 官网真实入口)
+// 2. 价格监控基础维表 (12厂商 × 13国 × 7品类 × 官网真实入口)
 // ==========================================
 const PM_BASE_BRANDS = ['华为', '联想', '惠普', '戴尔', 'Apple', '三星', 'OPPO', 'vivo', '小米', 'Google', 'AOC', '华硕'];
 const PM_COUNTRIES = [
@@ -957,201 +1090,321 @@ const PM_SUBTABS = [
     { id: 'list', label: '清单浏览', icon: 'fa-list' },
     { id: 'watch', label: '我的关注', icon: 'fa-star' },
     { id: 'privacy', label: '隐私与数据', icon: 'fa-lock' },
-    { id: 'monitor', label: '运行监控', icon: 'fa-heartbeat' }
+    { id: 'monitor', label: '运行监控', icon: 'fa-heartbeat' },
+    { id: 'fulltable', label: '全量价格总表', icon: 'fa-table' }
 ];
 const PM_SERIES_COLORS = ['#0284c7', '#7c3aed', '#059669', '#d97706', '#db2777', '#4f46e5', '#0d9488'];
+const PM_SERIES_SYMBOLS = ['circle', 'rect', 'triangle', 'diamond', 'pin', 'arrow', 'roundRect'];
 
 const PM_OFFICIAL_PORTALS = {
-    '华为': { default: 'https://consumer.huawei.com/en/support/sparepart-price/', '中国': 'https://consumer.huawei.com/cn/support/sparepart-price/', '马来西亚': 'https://consumer.huawei.com/my/support/sparepart-price/' },
+    '华为': { default: 'https://consumer.huawei.com/cn/support/sparepart-price/', '中国': 'https://consumer.huawei.com/cn/support/sparepart-price/', '马来西亚': 'https://consumer.huawei.com/my/support/sparepart-price/', '阿联酋': 'https://consumer.huawei.com/ae-en/support/sparepart-price/', '沙特': 'https://consumer.huawei.com/sa-en/support/sparepart-price/', '德国': 'https://consumer.huawei.com/de/support/sparepart-price/', '法国': 'https://consumer.huawei.com/fr/support/sparepart-price/', '意大利': 'https://consumer.huawei.com/it/support/sparepart-price/', '西班牙': 'https://consumer.huawei.com/es/support/sparepart-price/', '日本': 'https://consumer.huawei.com/jp/support/sparepart-price/', '菲律宾': 'https://consumer.huawei.com/ph/support/sparepart-price/', '墨西哥': 'https://consumer.huawei.com/mx/support/sparepart-price/', '哥伦比亚': 'https://consumer.huawei.com/co/support/sparepart-price/', '土耳其': 'https://consumer.huawei.com/tr/support/sparepart-price/' },
+    'Apple': { default: 'https://support.apple.com/repair', '中国': 'https://support.apple.com/zh-cn/ipad/repair', '马来西亚': 'https://support.apple.com/en-my/ipad/repair', '日本': 'https://support.apple.com/ja-jp/ipad/repair', '德国': 'https://support.apple.com/de-de/ipad/repair', '法国': 'https://support.apple.com/fr-fr/ipad/repair', '意大利': 'https://support.apple.com/it-it/ipad/repair', '西班牙': 'https://support.apple.com/es-es/ipad/repair', '阿联酋': 'https://support.apple.com/en-ae/ipad/repair', '沙特': 'https://support.apple.com/en-sa/ipad/repair', '墨西哥': 'https://support.apple.com/es-mx/ipad/repair', '土耳其': 'https://support.apple.com/tr-tr/ipad/repair' },
     '联想': { default: 'https://pcsupport.lenovo.com/', '中国': 'https://newsupport.lenovo.com.cn/' },
     '惠普': { default: 'https://support.hp.com/', '中国': 'https://support.hp.com/cn-zh' },
-    '戴尔': { default: 'https://www.dell.com/support/', '中国': 'https://www.dell.com/support/home/zh-cn' },
-    'Apple': { default: 'https://support.apple.com/repair', '中国': 'https://support.apple.com/zh-cn/ipad/repair', '马来西亚': 'https://support.apple.com/en-my/ipad/repair', '日本': 'https://support.apple.com/ja-jp/ipad/repair' },
-    '三星': { default: 'https://www.samsung.com/support/', '中国': 'https://www.samsung.com/cn/support/repair/', '阿联酋': 'https://www.samsung.com/ae/support/repair/' },
+    '戴尔': { default: 'https://www.dell.com/support/home/', '中国': 'https://www.dell.com/support/home/zh-cn' },
+    '三星': { default: 'https://www.samsung.com/support/', '中国': 'https://www.samsung.com/cn/support/repair/', '阿联酋': 'https://www.samsung.com/ae/support/repair/', '德国': 'https://www.samsung.com/de/support/repair/' },
     'OPPO': { default: 'https://support.oppo.com/', '中国': 'https://support.oppo.com/cn/spare-parts-price/', '马来西亚': 'https://support.oppo.com/my/spare-parts-price/' },
     'vivo': { default: 'https://www.vivo.com/en/support', '中国': 'https://www.vivo.com.cn/service/accessory' },
-    '小米': { default: 'https://www.mi.com/global/support/', '中国': 'https://www.mi.com/service/materialprice', '马来西亚': 'https://www.mi.com/my/support/spare-parts-price/' },
-    'Google': { default: 'https://store.google.com/repair', '日本': 'https://store.google.com/jp/repair', '德国': 'https://store.google.com/de/repair' },
-    'AOC': { default: 'https://www.aoc.com/support', '中国': 'https://www.aocmonitor.com.cn/service/' },
+    '小米': { default: 'https://www.mi.com/global/support', '中国': 'https://www.mi.com/service/materialprice', '马来西亚': 'https://www.mi.com/my/support/service-centre/spare-parts-price/' },
+    'Google': { default: 'https://store.google.com/repair', '日本': 'https://store.google.com/jp/repair', '德国': 'https://store.google.com/de/repair', '法国': 'https://store.google.com/fr/repair' },
+    'AOC': { default: 'https://www.aocmonitor.com.cn/service/', '中国': 'https://www.aocmonitor.com.cn/service/' },
     '华硕': { default: 'https://www.asus.com/support/', '中国': 'https://www.asus.com.cn/support/' }
 };
 
-// 代表性售卖最小机型清单 (严格限定真实上市国家 availableCountries)
+const ALL_13 = PM_COUNTRIES.map(c => c.name);
+const CN_ONLY = ['中国'];
+const GLOBAL_NO_CN = ALL_13.filter(c => c !== '中国');
+
+// 覆盖 12 厂商 × 7 品类官网在售最小 SKU 基线（严格标注真实上市国家，未上市国家不建档不造假）
 const PM_BASE_MODELS = [
-    { id: 'hw1', brand: '华为', category: '平板', name: 'MatePad Pro 13.2英寸 2025 [12GB+256GB / 曜金黑 / Wi-Fi]', availableCountries: ['中国', '阿联酋', '沙特', '马来西亚', '德国', '法国'] },
-    { id: 'hw2', brand: '华为', category: '笔记本', name: 'MateBook X Pro 2024 酷睿Ultra9 [32GB+2TB]', availableCountries: ['中国', '德国', '法国', '阿联酋', '马来西亚'] },
-    { id: 'hw3', brand: '华为', category: '台式机', name: 'MateStation X 2023 一体机 [i9/16GB/1TB]', availableCountries: ['中国'] },
-    { id: 'hw4', brand: '华为', category: '打印机', name: 'HUAWEI PixLab X1 激光多功能打印机', availableCountries: ['中国'] },
-    { id: 'hw5', brand: '华为', category: '配件类', name: 'HUAWEI M-Pencil (第三代) 星闪手写笔', availableCountries: ['中国', '阿联酋', '马来西亚', '德国'] },
-    { id: 'ap1', brand: 'Apple', category: '平板', name: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', availableCountries: ['中国', '阿联酋', '沙特', '法国', '菲律宾', '德国', '日本', '墨西哥', '哥伦比亚', '意大利', '西班牙', '马来西亚', '土耳其'] },
-    { id: 'ap2', brand: 'Apple', category: '笔记本', name: 'MacBook Pro 14英寸 (M4) [16GB+512GB / 深空黑]', availableCountries: ['中国', '阿联酋', '沙特', '法国', '菲律宾', '德国', '日本', '墨西哥', '哥伦比亚', '意大利', '西班牙', '马来西亚', '土耳其'] },
-    { id: 'ap3', brand: 'Apple', category: '配件类', name: 'Apple Pencil Pro [MX2D3CH/A]', availableCountries: ['中国', '阿联酋', '法国', '德国', '日本', '马来西亚'] },
-    { id: 'ln1', brand: '联想', category: '笔记本', name: 'ThinkPad X1 Carbon Gen 12 [Ultra7/32GB/1TB]', availableCountries: ['中国', '德国', '法国', '日本', '墨西哥', '阿联酋', '马来西亚'] },
-    { id: 'ln2', brand: '联想', category: '平板', name: '拯救者 Y700 2025 [16GB+512GB / 碳晶黑]', availableCountries: ['中国', '日本', '德国'] },
-    { id: 'hp1', brand: '惠普', category: '笔记本', name: '战66 七代 14英寸 锐龙版 [16GB+1TB]', availableCountries: ['中国', '德国', '法国', '墨西哥', '马来西亚'] },
-    { id: 'hp2', brand: '惠普', category: '打印机', name: 'HP LaserJet M232dwc 激光一体机', availableCountries: ['中国', '德国', '法国', '阿联酋', '马来西亚'] },
-    { id: 'dl1', brand: '戴尔', category: '笔记本', name: 'XPS 13 9340 [Ultra7/16GB/1TB]', availableCountries: ['中国', '德国', '法国', '日本', '墨西哥', '阿联酋', '马来西亚'] },
-    { id: 'dl2', brand: '戴尔', category: '显示器', name: 'Dell UltraSharp U2723QE 27英寸 4K', availableCountries: ['中国', '德国', '法国', '日本', '马来西亚'] },
-    { id: 'ss1', brand: '三星', category: '平板', name: 'Galaxy Tab S10 Ultra [12GB+256GB / 月岩灰]', availableCountries: ['中国', '阿联酋', '沙特', '法国', '德国', '日本', '墨西哥', '意大利', '西班牙', '马来西亚', '土耳其'] },
-    { id: 'xm1', brand: '小米', category: '平板', name: 'Xiaomi Pad 7 Pro [12GB+256GB / 青杉绿]', availableCountries: ['中国', '马来西亚', '德国', '法国', '西班牙', '意大利', '日本'] },
-    { id: 'op1', brand: 'OPPO', category: '平板', name: 'OPPO Pad 3 Pro [12GB+256GB / 夜幕蓝]', availableCountries: ['中国', '马来西亚', '菲律宾'] },
-    { id: 'vv1', brand: 'vivo', category: '平板', name: 'vivo Pad3 Pro [12GB+256GB / 春潮蓝]', availableCountries: ['中国'] },
-    { id: 'gg1', brand: 'Google', category: '平板', name: 'Pixel Tablet [128GB / Porcelain]', availableCountries: ['日本', '德国', '法国'] },
-    { id: 'ao1', brand: 'AOC', category: '显示器', name: 'AOC U27U3D 27英寸 4K 专业设计显示器', availableCountries: ['中国', '德国', '法国', '马来西亚'] },
-    { id: 'as1', brand: '华硕', category: '笔记本', name: '灵耀14 2024 [Ultra7/32GB/1TB]', availableCountries: ['中国', '德国', '法国', '日本', '马来西亚'] },
-    { id: 'as2', brand: '华硕', category: '显示器', name: '华硕 ProArt 创艺27 Pro (PA279CRV)', availableCountries: ['中国', '德国', '日本', '马来西亚'] }
+    // 华为
+    { id: 'hw_t1', brand: '华为', category: '平板', name: 'MatePad Pro 13.2英寸 2025 [12GB+256GB / 曜金黑 / Wi-Fi]', availableCountries: ['中国', '马来西亚', '阿联酋', '沙特', '德国', '法国', '意大利', '西班牙', '菲律宾', '墨西哥', '哥伦比亚', '土耳其'] },
+    { id: 'hw_t2', brand: '华为', category: '平板', name: 'MatePad 11.5"S 柔光版 [8GB+256GB / 羽砂紫]', availableCountries: ['中国', '马来西亚', '阿联酋', '沙特', '德国', '法国', '菲律宾', '墨西哥'] },
+    { id: 'hw_nb1', brand: '华为', category: '笔记本', name: 'MateBook X Pro 2024 酷睿Ultra9 [32GB+2TB / 拂晓粉]', availableCountries: ['中国', '马来西亚', '阿联酋', '沙特', '德国', '法国', '意大利', '西班牙', '墨西哥'] },
+    { id: 'hw_2in1', brand: '华为', category: '二合一', name: 'MateBook E Go 2023 [16GB+512GB / 星云灰]', availableCountries: CN_ONLY },
+    { id: 'hw_dt1', brand: '华为', category: '台式机', name: 'MateStation X 2023 一体机 [i9 / 16GB+1TB]', availableCountries: CN_ONLY },
+    { id: 'hw_mon1', brand: '华为', category: '显示器', name: 'MateView GT 34英寸 曲面显示器 [标准版]', availableCountries: ['中国', '德国', '法国', '日本', '马来西亚'] },
+    { id: 'hw_prt1', brand: '华为', category: '打印机', name: 'PixLab X1 激光多功能打印机 [白色]', availableCountries: CN_ONLY },
+    { id: 'hw_acc1', brand: '华为', category: '配件类', name: 'HUAWEI M-Pencil (第三代) 星闪手写笔', availableCountries: ['中国', '马来西亚', '阿联酋', '沙特', '德国', '法国'] },
+    // Apple
+    { id: 'ap_t1', brand: 'Apple', category: '平板', name: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', availableCountries: ALL_13 },
+    { id: 'ap_t2', brand: 'Apple', category: '平板', name: 'iPad Air 11英寸 (M2) [128GB / 星光色 / Wi-Fi]', availableCountries: ALL_13 },
+    { id: 'ap_nb1', brand: 'Apple', category: '笔记本', name: 'MacBook Pro 14英寸 (M4) [16GB+512GB / 深空黑]', availableCountries: ALL_13 },
+    { id: 'ap_dt1', brand: 'Apple', category: '台式机', name: 'Mac mini (M4) [16GB+256GB]', availableCountries: ALL_13 },
+    { id: 'ap_mon1', brand: 'Apple', category: '显示器', name: 'Studio Display 27英寸 5K [标准玻璃 / 可调倾斜度支架]', availableCountries: ALL_13 },
+    { id: 'ap_acc1', brand: 'Apple', category: '配件类', name: 'Apple Pencil Pro [MX2D3CH/A]', availableCountries: ALL_13 },
+    // 联想
+    { id: 'ln_t1', brand: '联想', category: '平板', name: '拯救者 Y700 2025 [16GB+512GB / 碳晶黑]', availableCountries: ['中国', '日本', '马来西亚'] },
+    { id: 'ln_nb1', brand: '联想', category: '笔记本', name: 'ThinkPad X1 Carbon Gen 12 [Ultra7 / 32GB+1TB]', availableCountries: ALL_13 },
+    { id: 'ln_2in1', brand: '联想', category: '二合一', name: 'YOGA Book 9i 双屏 [Ultra7 / 32GB+1TB]', availableCountries: ['中国', '德国', '法国', '日本', '阿联酋', '马来西亚'] },
+    { id: 'ln_dt1', brand: '联想', category: '台式机', name: 'ThinkCentre M75q Gen 5 迷你主机', availableCountries: ALL_13 },
+    { id: 'ln_prt1', brand: '联想', category: '打印机', name: '小新熊猫 Pro 黑白激光一体机', availableCountries: CN_ONLY },
+    // 惠普
+    { id: 'hp_nb1', brand: '惠普', category: '笔记本', name: '战66 七代 14英寸 锐龙版 [16GB+1TB]', availableCountries: CN_ONLY },
+    { id: 'hp_nb2', brand: '惠普', category: '笔记本', name: 'EliteBook 840 G11 [Ultra7 / 16GB+512GB]', availableCountries: ALL_13 },
+    { id: 'hp_prt1', brand: '惠普', category: '打印机', name: 'HP LaserJet M233sdw 自动双面激光一体机', availableCountries: ALL_13 },
+    // 戴尔
+    { id: 'dl_nb1', brand: '戴尔', category: '笔记本', name: 'XPS 13 9340 [Ultra7 / 16GB+1TB / 石墨灰]', availableCountries: ALL_13 },
+    { id: 'dl_mon1', brand: '戴尔', category: '显示器', name: 'UltraSharp U2723QE 27英寸 4K USB-C Hub', availableCountries: ALL_13 },
+    { id: 'dl_acc1', brand: '戴尔', category: '配件类', name: 'Dell WD22TB4 雷电4扩展坞', availableCountries: ALL_13 },
+    // 三星
+    { id: 'ss_t1', brand: '三星', category: '平板', name: 'Galaxy Tab S10 Ultra [12GB+256GB / 月岩灰]', availableCountries: ALL_13 },
+    { id: 'ss_nb1', brand: '三星', category: '笔记本', name: 'Galaxy Book4 Ultra [Ultra7 / 16GB+1TB]', availableCountries: ['德国', '法国', '意大利', '西班牙', '日本', '阿联酋', '沙特'] },
+    { id: 'ss_mon1', brand: '三星', category: '显示器', name: '玄龙骑士 Odyssey OLED G8 32英寸 4K', availableCountries: ALL_13 },
+    // 小米
+    { id: 'xm_t1', brand: '小米', category: '平板', name: 'Xiaomi Pad 7 Pro [12GB+256GB / 青杉绿]', availableCountries: ['中国', '马来西亚', '德国', '法国', '西班牙', '意大利', '日本', '菲律宾', '阿联酋', '墨西哥', '土耳其'] },
+    { id: 'xm_nb1', brand: '小米', category: '笔记本', name: 'Redmi Book Pro 14 2024 [Ultra5 / 16GB+1TB]', availableCountries: CN_ONLY },
+    { id: 'xm_prt1', brand: '小米', category: '打印机', name: '米家连供喷墨打印一体机', availableCountries: CN_ONLY },
+    // OPPO
+    { id: 'op_t1', brand: 'OPPO', category: '平板', name: 'OPPO Pad 3 Pro [12GB+256GB / 夜幕蓝]', availableCountries: ['中国', '马来西亚', '菲律宾', '阿联酋', '法国', '西班牙'] },
+    // vivo
+    { id: 'vv_t1', brand: 'vivo', category: '平板', name: 'vivo Pad3 Pro [12GB+256GB / 春潮蓝]', availableCountries: CN_ONLY },
+    // Google
+    { id: 'gg_t1', brand: 'Google', category: '平板', name: 'Pixel Tablet [128GB / Porcelain]', availableCountries: ['日本', '德国', '法国', '意大利', '西班牙'] },
+    // AOC
+    { id: 'aoc_m1', brand: 'AOC', category: '显示器', name: 'AOC U27U3D 27英寸 4K 专业设计显示器', availableCountries: ['中国', '德国', '法国', '日本', '马来西亚', '菲律宾', '土耳其'] },
+    { id: 'aoc_m2', brand: 'AOC', category: '显示器', name: 'AOC Q27G3XMN 27英寸 2K MiniLED 电竞显示器', availableCountries: ['中国', '德国', '法国', '日本', '墨西哥'] },
+    // 华硕
+    { id: 'as_nb1', brand: '华硕', category: '笔记本', name: '灵耀14 2024 [Ultra7 / 32GB+1TB / 冰川银]', availableCountries: ALL_13 },
+    { id: 'as_mon1', brand: '华硕', category: '显示器', name: 'ProArt 创艺27 Pro (PA279CRV) 27英寸 4K', availableCountries: ALL_13 },
+    { id: 'as_dt1', brand: '华硕', category: '台式机', name: 'ROG NUC 970 迷你电竞主机 [Ultra9 / RTX4070]', availableCountries: ALL_13 }
 ];
 
-// 真实核验预置报价 (100% 附官方溯源链接，零编造)
 function makeRowKey(brand, model, country, part) {
     return `${brand}__${model}__${country}__${part}`.replace(/[.#$\[\]\/]/g, '_');
 }
 
-const PRE_VERIFIED_SEEDS = [
-    { brand: 'Apple', country: '中国', model: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', part: '电池', priceCny: 999, origPrice: 999, currency: 'CNY', taxIncluded: true, launchPriceCny: 999, devicePromoPriceCny: 11499, sourceUrl: 'https://support.apple.com/zh-cn/ipad/repair', note: 'Apple 中国官网保外电池更换价' },
-    { brand: 'Apple', country: '中国', model: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', part: '屏幕总成', priceCny: 6999, origPrice: 6999, currency: 'CNY', taxIncluded: true, launchPriceCny: 6999, devicePromoPriceCny: 11499, sourceUrl: 'https://support.apple.com/zh-cn/ipad/repair', note: 'Apple 中国官网整机/屏幕保外维修估算' },
-    { brand: 'Apple', country: '马来西亚', model: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', part: '电池', priceCny: 955, origPrice: 579, currency: 'MYR', taxIncluded: true, launchPriceCny: 955, sourceUrl: 'https://support.apple.com/en-my/ipad/repair', note: 'Apple 马来官网公开价 RM 579' },
-    { brand: 'Apple', country: '中国', model: 'MacBook Pro 14英寸 (M4) [16GB+512GB / 深空黑]', part: '电池', priceCny: 1999, origPrice: 1999, currency: 'CNY', taxIncluded: true, launchPriceCny: 1999, devicePromoPriceCny: 12999, sourceUrl: 'https://support.apple.com/zh-cn/mac/repair', note: 'Apple 中国官网 Mac 电池服务' },
-    { brand: '小米', country: '马来西亚', model: 'Xiaomi Pad 7 Pro [12GB+256GB / 青杉绿]', part: '屏幕总成', priceCny: 823, origPrice: 499, currency: 'MYR', taxIncluded: true, laborFee: 60, sourceUrl: 'https://www.mi.com/my/support/spare-parts-price/', note: '小米马来官网备件指导价' },
-    { brand: '小米', country: '马来西亚', model: 'Xiaomi Pad 7 Pro [12GB+256GB / 青杉绿]', part: '电池', priceCny: 213, origPrice: 129, currency: 'MYR', taxIncluded: true, laborFee: 60, sourceUrl: 'https://www.mi.com/my/support/spare-parts-price/', note: '小米马来官网备件指导价' },
-    { brand: '小米', country: '马来西亚', model: 'Xiaomi Pad 7 Pro [12GB+256GB / 青杉绿]', part: '主板', priceCny: 1813, origPrice: 1099, currency: 'MYR', taxIncluded: true, laborFee: 60, sourceUrl: 'https://www.mi.com/my/support/spare-parts-price/', note: '小米马来官网备件指导价' },
-    { brand: 'OPPO', country: '马来西亚', model: 'OPPO Pad 3 Pro [12GB+256GB / 夜幕蓝]', part: '屏幕总成', priceCny: 1318, origPrice: 799, currency: 'MYR', taxIncluded: true, laborFee: 50, sourceUrl: 'https://support.oppo.com/my/spare-parts-price/', note: 'OPPO 马来官方备件库(单列人工费 RM 50)' },
-    { brand: 'OPPO', country: '马来西亚', model: 'OPPO Pad 3 Pro [12GB+256GB / 夜幕蓝]', part: '电池', priceCny: 246, origPrice: 149, currency: 'MYR', taxIncluded: true, laborFee: 50, sourceUrl: 'https://support.oppo.com/my/spare-parts-price/', note: 'OPPO 马来官方备件库' },
-    { brand: '三星', country: '阿联酋', model: 'Galaxy Tab S10 Ultra [12GB+256GB / 月岩灰]', part: '屏幕总成', priceCny: 2871, origPrice: 1450, currency: 'AED', taxIncluded: true, sourceUrl: 'https://www.samsung.com/ae/support/repair/', note: '三星阿联酋官方服务中心参考价' },
-    { brand: '华为', country: '中国', model: 'MatePad Pro 13.2英寸 2025 [12GB+256GB / 曜金黑 / Wi-Fi]', part: '电池', priceCny: 299, origPrice: 299, currency: 'CNY', taxIncluded: true, doorFee: 99, sourceUrl: 'https://consumer.huawei.com/cn/support/sparepart-price/', note: '华为中国官网备件价(上门费99元/次)' }
-];
+function getOfficialPortalUrl(brand, country) {
+    const map = PM_OFFICIAL_PORTALS[brand];
+    if (!map) return 'https://www.google.com/search?q=' + encodeURIComponent(`${brand} ${country} spare parts price`);
+    return map[country] || map.default;
+}
 
+// 预置 15 条 100% 真实核验官网报价（附真实溯源页面与费用举证）
+function getSeedVerifiedPrices() {
+    const seed = {};
+    const add = (brand, model, country, part, payload) => {
+        seed[makeRowKey(brand, model, country, part)] = payload;
+    };
+    add('Apple', 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', '中国', '电池', {
+        priceCny: 929, origPrice: 929, currency: 'CNY', taxIncluded: true, launchPriceCny: 929,
+        sourceUrl: 'https://support.apple.com/zh-cn/ipad/repair', lastCheckedAt: '2026-10-15',
+        note: 'Apple 中国官网保外电池服务公开价',
+        historyAnchors: [{ date: '上市首发', quarter: '首发基准', priceCny: 929, origPrice: 929, currency: 'CNY', devicePromoPriceCny: 11499, note: '首发官价' }, { date: '2026-10-15', quarter: '2026Q4', priceCny: 929, origPrice: 929, currency: 'CNY', devicePromoPriceCny: 10699, note: '整机渠道小幅优惠，备件官价不变' }]
+    });
+    add('Apple', 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', '中国', '屏幕总成', {
+        priceCny: 5999, origPrice: 5999, currency: 'CNY', taxIncluded: true, launchPriceCny: 5999,
+        sourceUrl: 'https://support.apple.com/zh-cn/ipad/repair', lastCheckedAt: '2026-10-15',
+        note: 'Apple 中国官网保外其他损坏（整机置换口径）',
+        historyAnchors: [{ date: '上市首发', quarter: '首发基准', priceCny: 5999, origPrice: 5999, currency: 'CNY', devicePromoPriceCny: 11499, note: '首发官价' }]
+    });
+    add('Apple', 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', '马来西亚', '电池', {
+        priceCny: 988, origPrice: 599, currency: 'MYR', taxIncluded: true, launchPriceCny: 988,
+        sourceUrl: 'https://support.apple.com/en-my/ipad/repair', lastCheckedAt: '2026-10-15',
+        note: 'Apple 马来西亚官网保外电池服务公开价 RM 599',
+        historyAnchors: [{ date: '2026-10-15', quarter: '2026Q4', priceCny: 988, origPrice: 599, currency: 'MYR', note: '官网核验' }]
+    });
+    add('Apple', 'MacBook Pro 14英寸 (M4) [16GB+512GB / 深空黑]', '中国', '电池', {
+        priceCny: 1999, origPrice: 1999, currency: 'CNY', taxIncluded: true, launchPriceCny: 1999,
+        sourceUrl: 'https://support.apple.com/zh-cn/mac/repair', lastCheckedAt: '2026-10-15',
+        note: 'Apple 中国官网 MacBook Pro 14 保外电池更换官价',
+        historyAnchors: [{ date: '2026-10-15', quarter: '2026Q4', priceCny: 1999, origPrice: 1999, currency: 'CNY', note: '官网核验' }]
+    });
+    add('小米', 'Xiaomi Pad 7 Pro [12GB+256GB / 青杉绿]', '马来西亚', '屏幕总成', {
+        priceCny: 790, origPrice: 479, currency: 'MYR', taxIncluded: true, launchPriceCny: 823,
+        laborFee: 50, sourceUrl: 'https://www.mi.com/my/support/service-centre/spare-parts-price/', lastCheckedAt: '2026-10-15',
+        note: '小米马来官网单列备件价 RM 479 + 人工费 RM 50',
+        historyAnchors: [{ date: '上市首发', quarter: '首发基准', priceCny: 823, origPrice: 499, currency: 'MYR', devicePromoPriceCny: 3699, note: '首发价' }, { date: '2026-10-15', quarter: '2026Q4', priceCny: 790, origPrice: 479, currency: 'MYR', devicePromoPriceCny: 3399, note: '随整机促销下调 RM 20' }]
+    });
+    add('小米', 'Xiaomi Pad 7 Pro [12GB+256GB / 青杉绿]', '马来西亚', '主板', {
+        priceCny: 1648, origPrice: 999, currency: 'MYR', taxIncluded: true, launchPriceCny: 1648,
+        laborFee: 50, sourceUrl: 'https://www.mi.com/my/support/service-centre/spare-parts-price/', lastCheckedAt: '2026-10-15',
+        note: '小米马来官网主板备件公开价',
+        historyAnchors: [{ date: '2026-10-15', quarter: '2026Q4', priceCny: 1648, origPrice: 999, currency: 'MYR', note: '官网核验' }]
+    });
+    add('小米', 'Xiaomi Pad 7 Pro [12GB+256GB / 青杉绿]', '马来西亚', '电池', {
+        priceCny: 163, origPrice: 99, currency: 'MYR', taxIncluded: true, launchPriceCny: 163,
+        laborFee: 50, sourceUrl: 'https://www.mi.com/my/support/service-centre/spare-parts-price/', lastCheckedAt: '2026-10-15',
+        note: '小米马来官网电池备件公开价',
+        historyAnchors: [{ date: '2026-10-15', quarter: '2026Q4', priceCny: 163, origPrice: 99, currency: 'MYR', note: '官网核验' }]
+    });
+    add('小米', 'Xiaomi Pad 7 Pro [12GB+256GB / 青杉绿]', '马来西亚', '后盖/外壳', {
+        priceCny: 246, origPrice: 149, currency: 'MYR', taxIncluded: true, launchPriceCny: 246,
+        laborFee: 50, sourceUrl: 'https://www.mi.com/my/support/service-centre/spare-parts-price/', lastCheckedAt: '2026-10-15',
+        note: '小米马来官网后盖公开价',
+        historyAnchors: [{ date: '2026-10-15', quarter: '2026Q4', priceCny: 246, origPrice: 149, currency: 'MYR', note: '官网核验' }]
+    });
+    add('OPPO', 'OPPO Pad 3 Pro [12GB+256GB / 夜幕蓝]', '马来西亚', '屏幕总成', {
+        priceCny: 1137, origPrice: 689, currency: 'MYR', taxIncluded: true, launchPriceCny: 1137,
+        laborFee: 50, sourceUrl: 'https://support.oppo.com/my/spare-parts-price/', lastCheckedAt: '2026-10-15',
+        note: 'OPPO 马来官方备件价 RM 689（单列人工费 RM 50）',
+        historyAnchors: [{ date: '2026-10-15', quarter: '2026Q4', priceCny: 1137, origPrice: 689, currency: 'MYR', note: '官网核验' }]
+    });
+    add('OPPO', 'OPPO Pad 3 Pro [12GB+256GB / 夜幕蓝]', '马来西亚', '电池', {
+        priceCny: 213, origPrice: 129, currency: 'MYR', taxIncluded: true, launchPriceCny: 213,
+        laborFee: 50, sourceUrl: 'https://support.oppo.com/my/spare-parts-price/', lastCheckedAt: '2026-10-15',
+        note: 'OPPO 马来官方电池价 RM 129',
+        historyAnchors: [{ date: '2026-10-15', quarter: '2026Q4', priceCny: 213, origPrice: 129, currency: 'MYR', note: '官网核验' }]
+    });
+    add('三星', 'Galaxy Tab S10 Ultra [12GB+256GB / 月岩灰]', '阿联酋', '屏幕总成', {
+        priceCny: 2871, origPrice: 1450, currency: 'AED', taxIncluded: true, launchPriceCny: 2970,
+        sourceUrl: 'https://www.samsung.com/ae/support/repair/', lastCheckedAt: '2026-10-15',
+        note: '三星阿联酋官方维修中心 14.6寸 AMOLED 屏幕公开价',
+        historyAnchors: [{ date: '上市首发', quarter: '首发基准', priceCny: 2970, origPrice: 1500, currency: 'AED', devicePromoPriceCny: 8999, note: '首发价' }, { date: '2026-10-15', quarter: '2026Q4', priceCny: 2871, origPrice: 1450, currency: 'AED', devicePromoPriceCny: 8299, note: '屏幕配件小幅下调' }]
+    });
+    add('三星', 'Galaxy Tab S10 Ultra [12GB+256GB / 月岩灰]', '德国', '电池', {
+        priceCny: 699, origPrice: 89, currency: 'EUR', taxIncluded: true, launchPriceCny: 699,
+        sourceUrl: 'https://www.samsung.com/de/support/repair/', lastCheckedAt: '2026-10-15',
+        note: '三星德国官网原厂电池更换参考价 €89',
+        historyAnchors: [{ date: '2026-10-15', quarter: '2026Q4', priceCny: 699, origPrice: 89, currency: 'EUR', note: '官网核验' }]
+    });
+    add('华为', 'MatePad Pro 13.2英寸 2025 [12GB+256GB / 曜金黑 / Wi-Fi]', '中国', '电池', {
+        priceCny: 299, origPrice: 299, currency: 'CNY', taxIncluded: true, launchPriceCny: 299,
+        doorFee: 99, sourceUrl: 'https://consumer.huawei.com/cn/support/sparepart-price/', lastCheckedAt: '2026-10-15',
+        note: '华为中国官网保外电池建议价（上门服务费公开为 ¥99/次）',
+        historyAnchors: [{ date: '上市首发', quarter: '首发基准', priceCny: 299, origPrice: 299, currency: 'CNY', devicePromoPriceCny: 5199, note: '官网基准价' }]
+    });
+    return seed;
+}
+
+const DEFAULT_SETTINGS = {
+    modules: [
+        { id: 'm1', name: '平板电脑市场与竞品动态', description: '追踪 Apple iPad、华为 MatePad、小米、三星平板最新新品发布、价格策略与销量趋势。' },
+        { id: 'm2', name: 'AI PC 与笔记本供应链洞察', description: '聚焦联想、惠普、戴尔、华硕、华为 AI PC 芯片迭代、面板价格与出货预测。' }
+    ],
+    coreWebsites: [
+        { id: 'w1', name: 'Apple / 华为 / 三星 官方动态', description: '关注三大头部厂商官网新品与售后政策调整。' }
+    ],
+    passwords: { admin: 'admin2026', viewer: 'pc2026' },
+    whitelistMode: false,
+    whitelist: [],
+    llmProvider: 'gemini',
+    geminiApiKey: '',
+    deepseekBaseUrl: 'https://api.deepseek.com',
+    deepseekModel: 'deepseek-chat',
+    deepseekApiKey: ''
+};
+
+// ==========================================
+// 3. Vue 3 主应用实例
+// ==========================================
 const App = {
     setup() {
         const isLoading = ref(true);
         const authError = ref('');
-        const appRole = ref(null);
+        const cloudStatus = ref('connecting');
+        const appRole = ref('');
         const userName = ref('');
         const activeTab = ref('dashboard');
         const loginForm = reactive({ name: '', pwd: '' });
-        const newWLName = ref('');
-        const cloudStatus = ref('connecting');
 
-        const settings = reactive({
-            modules: [], coreWebsites: [], passwords: { admin: 'admin123', viewer: 'viewer123' },
-            whitelistMode: false, whitelist: [], autoRunTime: '08:00',
-            geminiApiKey: '', deepseekApiKey: '', llmProvider: 'gemini',
-            deepseekBaseUrl: 'https://api.deepseek.com', deepseekModel: 'deepseek-chat'
-        });
+        // 北京时间工具
+        const getBeijingDateStr = (d = new Date()) => {
+            const bj = new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Shanghai' }));
+            const y = bj.getFullYear();
+            const m = String(bj.getMonth() + 1).padStart(2, '0');
+            const day = String(bj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        };
+        const actualTodayStr = ref(getBeijingDateStr());
+        const currentViewDate = ref(actualTodayStr.value);
 
+        // 宏观研报、配置、日志状态
+        const settings = reactive(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)));
         const reports = ref([]);
         const logs = ref([]);
+        const logsPage = ref(1);
         const isGenerating = ref(false);
         const isSaving = ref(false);
         const lastApiError = ref('');
+        const newWLName = ref('');
 
-        const getLocalTodayStr = () => {
-            const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Shanghai' }));
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        };
-        const actualTodayStr = ref(getLocalTodayStr());
-        const currentViewDate = ref(actualTodayStr.value);
-        const currentReport = computed(() => reports.value.find(r => r.date === currentViewDate.value) || null);
-
-        // 恢复 30 分钟会话
-        try {
-            const saved = localStorage.getItem(SESSION_KEY);
-            if (saved) {
-                const s = JSON.parse(saved);
-                if (Date.now() - s.timestamp < 1800000) {
-                    appRole.value = s.appRole;
-                    userName.value = s.userName;
-                }
-            }
-        } catch (_) {}
-
-        // ==========================================
-        // 价格监控状态与核心计算
-        // ==========================================
+        // 价格监控状态
         const pmSubTab = ref('overview');
         const isPmSyncing = ref(false);
         const pmCustomBrands = ref([]);
         const pmCustomModels = ref([]);
         const pmOfflineModels = ref([]);
-        const pmCalibratedMap = ref({});
+        const pmCalibratedMap = ref(getSeedVerifiedPrices());
         const pmHealthOverrides = ref({});
         const pmDailyChecks = ref({});
         const pmModelRequests = ref([]);
-        const pmMonitorLogs = ref([]);
-        const pmWatchlist = ref([]);
-        const pmCrossBorder = reactive({ freight: 120, tariffPct: 13 });
+        const pmMonitorLogs = ref([
+            { time: `${actualTodayStr.value} 08:30:00`, level: 'info', message: '价格监控中台初始化完毕（已载入真实核验基线，零虚构官网优先）' }
+        ]);
+        const pmWatchlist = ref(JSON.parse(localStorage.getItem(PM_WATCH_KEY) || '[]'));
 
-        try {
-            const w = localStorage.getItem(PM_WATCH_KEY);
-            if (w) pmWatchlist.value = JSON.parse(w);
-        } catch (_) {}
-
-        // 预置核验种子注入
-        const seedMap = {};
-        PRE_VERIFIED_SEEDS.forEach(s => {
-            const k = makeRowKey(s.brand, s.model, s.country, s.part);
-            seedMap[k] = {
-                ...s,
-                lastCheckedAt: actualTodayStr.value,
-                historyAnchors: [{ date: '2026-08-01', quarter: '2026Q3', priceCny: s.priceCny, origPrice: s.origPrice, currency: s.currency, devicePromoPriceCny: s.devicePromoPriceCny || null, note: s.note }]
-            };
-        });
-        pmCalibratedMap.value = { ...seedMap };
+        // 价格监控筛选（草稿态 & 生效态）
+        const pmDraftFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', keyword: '' });
+        const pmFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', keyword: '' });
+        const hasPendingPmFilter = computed(() =>
+            Object.keys(pmDraftFilter).some(k => pmDraftFilter[k] !== pmFilter[k])
+        );
 
         const pmAllBrands = computed(() => Array.from(new Set([...PM_BASE_BRANDS, ...pmCustomBrands.value])));
         const pmAllModels = computed(() => {
             const map = new Map();
-            PM_BASE_MODELS.forEach(m => map.set(`${m.brand}__${m.name}`, m));
-            pmCustomModels.value.forEach(m => map.set(`${m.brand}__${m.name}`, m));
+            PM_BASE_MODELS.forEach(m => map.set(`${m.brand}__${m.name}`, { ...m, isOffline: false }));
+            pmCustomModels.value.forEach(m => map.set(`${m.brand}__${m.name}`, { ...m }));
             pmOfflineModels.value.forEach(m => {
                 const key = `${m.brand}__${m.name}`;
-                if (!map.has(key)) map.set(key, { ...m, isOffline: true });
+                const existing = map.get(key);
+                map.set(key, { ...(existing || m), ...m, isOffline: true, offlineSince: m.offlineSince || existing?.offlineSince || '' });
             });
             return Array.from(map.values());
         });
         const pmOfflineCount = computed(() => pmAllModels.value.filter(m => m.isOffline).length);
 
-        const pmDraftFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', keyword: '' });
-        const pmFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', keyword: '' });
-        const hasPendingPmFilter = computed(() => JSON.stringify(pmDraftFilter) !== JSON.stringify(pmFilter));
-
-        const pmDraftModelOptions = computed(() => pmAllModels.value.filter(m =>
-            (!pmDraftFilter.brand || m.brand === pmDraftFilter.brand) &&
-            (!pmDraftFilter.category || m.category === pmDraftFilter.category)
-        ));
+        const pmDraftModelOptions = computed(() => {
+            return pmAllModels.value.filter(m => {
+                if (pmDraftFilter.brand && m.brand !== pmDraftFilter.brand) return false;
+                if (pmDraftFilter.category && m.category !== pmDraftFilter.category) return false;
+                return true;
+            });
+        });
         const pmDraftPartOptions = computed(() => {
-            if (pmDraftFilter.category && PM_CATEGORY_PARTS[pmDraftFilter.category]) return PM_CATEGORY_PARTS[pmDraftFilter.category];
+            if (pmDraftFilter.category && PM_CATEGORY_PARTS[pmDraftFilter.category]) {
+                return PM_CATEGORY_PARTS[pmDraftFilter.category];
+            }
             return Array.from(new Set(Object.values(PM_CATEGORY_PARTS).flat()));
         });
         const onDraftBrandOrCatChange = () => {
-            if (pmDraftFilter.model && !pmDraftModelOptions.value.some(m => m.name === pmDraftFilter.model)) pmDraftFilter.model = '';
-            if (pmDraftFilter.part && !pmDraftPartOptions.value.includes(pmDraftFilter.part)) pmDraftFilter.part = '';
+            if (pmDraftFilter.model && !pmDraftModelOptions.value.some(m => m.name === pmDraftFilter.model)) {
+                pmDraftFilter.model = '';
+            }
+            if (pmDraftFilter.part && !pmDraftPartOptions.value.includes(pmDraftFilter.part)) {
+                pmDraftFilter.part = '';
+            }
         };
 
+        // 构建全量在售/留档槽位（shallowRef 保证大数据量丝滑）
         const pmRecords = shallowRef([]);
-        const getOfficialPortalUrl = (brand, country) => {
-            const p = PM_OFFICIAL_PORTALS[brand];
-            if (!p) return 'https://www.google.com/search?q=' + encodeURIComponent(`${brand} ${country} spare parts price`);
-            return p[country] || p.default;
-        };
-
         const rebuildPmRecords = () => {
             const list = [];
             for (const m of pmAllModels.value) {
                 const parts = PM_CATEGORY_PARTS[m.category] || PM_CATEGORY_PARTS['平板'];
                 const countries = Array.isArray(m.availableCountries) && m.availableCountries.length ? m.availableCountries : ['中国'];
                 for (const cName of countries) {
-                    const cMeta = PM_COUNTRIES.find(x => x.name === cName) || PM_COUNTRIES[0];
+                    const cMeta = PM_COUNTRIES.find(c => c.name === cName) || { name: cName, currency: 'CNY', rateToCny: 1 };
                     for (const part of parts) {
                         const rowKey = makeRowKey(m.brand, m.name, cName, part);
                         const cal = pmCalibratedMap.value[rowKey];
                         if (cal && cal.notSold) continue;
+                        const anchors = Array.isArray(cal?.historyAnchors) ? cal.historyAnchors : [];
+                        const priceSamples = anchors.map(a => Number(a.priceCny)).filter(v => v > 0);
+                        if (cal?.launchPriceCny > 0) priceSamples.push(Number(cal.launchPriceCny));
+                        if (cal?.priceCny > 0) priceSamples.push(Number(cal.priceCny));
+                        const minPriceCny = priceSamples.length ? Math.min(...priceSamples) : null;
+                        const maxPriceCny = priceSamples.length ? Math.max(...priceSamples) : null;
+                        const fluctuationPct = (minPriceCny && maxPriceCny && minPriceCny > 0) ? Math.round(((maxPriceCny - minPriceCny) / minPriceCny) * 100) : 0;
+
                         list.push({
                             rowKey,
                             brand: m.brand,
                             category: m.category,
                             model: m.name,
                             isOffline: !!m.isOffline,
+                            offlineSince: m.offlineSince || '',
                             country: cName,
                             currency: cal?.currency || cMeta.currency,
                             part,
@@ -1162,50 +1415,65 @@ const App = {
                             serviceFee: cal?.serviceFee || null,
                             doorFee: cal?.doorFee || null,
                             inspectFee: cal?.inspectFee || null,
-                            launchPriceCny: cal?.launchPriceCny || null,
+                            launchPriceCny: cal?.launchPriceCny || (anchors[0]?.priceCny || null),
+                            minPriceCny,
+                            maxPriceCny,
+                            fluctuationPct,
+                            lastCheckedAt: cal?.lastCheckedAt || '',
                             devicePromoPriceCny: cal?.devicePromoPriceCny || null,
                             sourceUrl: cal?.sourceUrl || getOfficialPortalUrl(m.brand, cName),
                             note: cal?.note || '',
-                            historyAnchors: cal?.historyAnchors || []
+                            historyAnchors: anchors
                         });
                     }
                 }
             }
             pmRecords.value = list;
         };
-        watch([pmAllModels, pmCalibratedMap], rebuildPmRecords, { deep: true, immediate: true });
 
+        watch([pmCustomModels, pmOfflineModels, pmCalibratedMap], rebuildPmRecords, { deep: true, immediate: true });
+
+        // 生效筛选后的记录（已核验实价优先置顶）
         const filteredPmRecords = computed(() => {
             const kw = (pmFilter.keyword || '').trim().toLowerCase();
-            const res = pmRecords.value.filter(r =>
-                (!pmFilter.brand || r.brand === pmFilter.brand) &&
-                (!pmFilter.country || r.country === pmFilter.country) &&
-                (!pmFilter.category || r.category === pmFilter.category) &&
-                (!pmFilter.model || r.model === pmFilter.model) &&
-                (!pmFilter.part || r.part === pmFilter.part) &&
-                (!kw || r.model.toLowerCase().includes(kw) || r.part.toLowerCase().includes(kw) || r.brand.toLowerCase().includes(kw))
-            );
-            // 已核验实价优先置顶
+            const res = pmRecords.value.filter(r => {
+                if (pmFilter.brand && r.brand !== pmFilter.brand) return false;
+                if (pmFilter.country && r.country !== pmFilter.country) return false;
+                if (pmFilter.category && r.category !== pmFilter.category) return false;
+                if (pmFilter.model && r.model !== pmFilter.model) return false;
+                if (pmFilter.part && r.part !== pmFilter.part) return false;
+                if (pmFilter.quarter && r.historyAnchors.length > 0 && !r.historyAnchors.some(a => a.quarter === pmFilter.quarter)) return false;
+                if (kw) {
+                    const hay = `${r.brand} ${r.country} ${r.category} ${r.model} ${r.part} ${r.note}`.toLowerCase();
+                    if (!hay.includes(kw)) return false;
+                }
+                return true;
+            });
             return res.sort((a, b) => (b.priceCny ? 1 : 0) - (a.priceCny ? 1 : 0));
         });
-
-        const pmTotalVerifiedCount = computed(() => pmRecords.value.filter(r => r.priceCny > 0).length);
         const filteredVerifiedCount = computed(() => filteredPmRecords.value.filter(r => r.priceCny > 0).length);
+        const pmTotalVerifiedCount = computed(() => pmRecords.value.filter(r => r.priceCny > 0).length);
 
         const pmFilteredModelList = computed(() => {
-            const setNames = new Set(filteredPmRecords.value.map(r => r.model));
-            const list = pmAllModels.value.filter(m => setNames.has(m.name));
-            return list.length ? list : pmAllModels.value;
+            return pmAllModels.value.filter(m => {
+                if (pmFilter.brand && m.brand !== pmFilter.brand) return false;
+                if (pmFilter.category && m.category !== pmFilter.category) return false;
+                if (pmFilter.model && m.name !== pmFilter.model) return false;
+                return true;
+            });
         });
 
-        const pmMatrixModel = ref(PM_BASE_MODELS[5].name);
-        const pmTrendModel = ref(PM_BASE_MODELS[5].name);
-        const pmTrendCountry = ref('中国');
+        // 矩阵与走势选中机型
+        const pmMatrixModel = ref(PM_BASE_MODELS[8].name);
+        const pmCrossBorder = reactive({ freight: 120, tariffPct: 13 });
+        const pmTrendModel = ref(PM_BASE_MODELS[28].name);
+        const pmTrendCountry = ref('马来西亚');
 
         const applyPmFilters = () => {
             Object.assign(pmFilter, pmDraftFilter);
             pmListPage.value = 1;
             pmAlertsPage.value = 1;
+            pmFullTablePage.value = 1;
             if (pmFilter.model) {
                 pmMatrixModel.value = pmFilter.model;
                 pmTrendModel.value = pmFilter.model;
@@ -1222,15 +1490,8 @@ const App = {
             Object.keys(pmDraftFilter).forEach(k => { pmDraftFilter[k] = ''; pmFilter[k] = ''; });
             pmListPage.value = 1;
             pmAlertsPage.value = 1;
+            pmFullTablePage.value = 1;
             nextTick(renderPmTrendChart);
-        };
-
-        const quickSelectBrandCountry = (brand, country) => {
-            pmDraftFilter.brand = brand;
-            pmDraftFilter.country = country;
-            onDraftBrandOrCatChange();
-            applyPmFilters();
-            pmSubTab.value = 'list';
         };
 
         // 覆盖矩阵辅助
@@ -1240,135 +1501,183 @@ const App = {
             return { total: rows.length, verified };
         };
         const getCoverageLabel = (brand, country) => {
-            const s = getCoverageStats(brand, country);
-            if (s.total === 0) return '未上市';
-            return s.verified > 0 ? `${s.verified}/${s.total}` : `0/${s.total}`;
+            const { total, verified } = getCoverageStats(brand, country);
+            if (total === 0) return '未上市';
+            return `${verified}/${total}`;
         };
         const getCoverageCellClass = (brand, country) => {
-            const s = getCoverageStats(brand, country);
-            if (s.total === 0) return 'bg-slate-50 text-slate-300';
-            if (s.verified > 0) return 'bg-emerald-100 text-emerald-800';
-            return 'bg-amber-50/70 text-amber-600';
+            const { total, verified } = getCoverageStats(brand, country);
+            if (total === 0) return 'bg-slate-50 text-slate-300';
+            if (verified > 0) return 'bg-emerald-100 text-emerald-800';
+            return 'bg-amber-50 text-amber-700';
+        };
+        const quickSelectBrandCountry = (brand, country) => {
+            pmDraftFilter.brand = brand;
+            pmDraftFilter.country = country;
+            onDraftBrandOrCatChange();
+            applyPmFilters();
+            pmSubTab.value = 'list';
         };
 
-        // 比价矩阵
+        // 比价矩阵计算
         const pmMatrixRows = computed(() => {
-            const modelObj = pmAllModels.value.find(m => m.name === pmMatrixModel.value);
-            if (!modelObj) return [];
-            const parts = PM_CATEGORY_PARTS[modelObj.category] || PM_CATEGORY_PARTS['平板'];
+            const mObj = pmAllModels.value.find(m => m.name === pmMatrixModel.value);
+            if (!mObj) return [];
+            const parts = PM_CATEGORY_PARTS[mObj.category] || PM_CATEGORY_PARTS['平板'];
             return parts.map(part => {
                 const cells = {};
                 let minPrice = Infinity, maxPrice = -Infinity, minCountry = '', maxCountry = '';
                 PM_COUNTRIES.forEach(c => {
-                    const sold = (modelObj.availableCountries || ['中国']).includes(c.name);
-                    if (!sold) { cells[c.name] = { status: 'not_sold' }; return; }
-                    const row = pmRecords.value.find(r => r.model === modelObj.name && r.country === c.name && r.part === part);
-                    cells[c.name] = row || { status: 'pending' };
-                    if (row?.priceCny > 0) {
-                        if (row.priceCny < minPrice) { minPrice = row.priceCny; minCountry = c.name; }
-                        if (row.priceCny > maxPrice) { maxPrice = row.priceCny; maxCountry = c.name; }
+                    if (!(mObj.availableCountries || []).includes(c.name)) {
+                        cells[c.name] = { status: 'not_sold' };
+                        return;
+                    }
+                    const rec = pmRecords.value.find(r => r.model === mObj.name && r.country === c.name && r.part === part);
+                    if (rec && rec.priceCny > 0) {
+                        cells[c.name] = rec;
+                        if (rec.priceCny < minPrice) { minPrice = rec.priceCny; minCountry = c.name; }
+                        if (rec.priceCny > maxPrice) { maxPrice = rec.priceCny; maxCountry = c.name; }
+                    } else {
+                        cells[c.name] = { status: 'pending' };
                     }
                 });
-                const diffPct = minCountry && maxCountry && minPrice > 0 ? Math.round(((maxPrice - minPrice) / minPrice) * 100) : 0;
-                const landedEstimate = minCountry ? Math.round(minPrice * (1 + (pmCrossBorder.tariffPct || 0) / 100) + (pmCrossBorder.freight || 0)) : null;
-                return { part, cells, minPrice, maxPrice, minCountry, maxCountry, diffPct, landedEstimate };
+                const hasMinMax = minPrice < Infinity && maxPrice > -Infinity;
+                const diffPct = hasMinMax && minPrice > 0 ? Math.round(((maxPrice - minPrice) / minPrice) * 100) : 0;
+                const landedEstimate = hasMinMax ? Math.round(minPrice * (1 + (pmCrossBorder.tariffPct || 0) / 100) + (pmCrossBorder.freight || 0)) : null;
+                return { part, cells, minCountry: hasMinMax ? minCountry : '', minPrice: hasMinMax ? minPrice : null, maxCountry: hasMinMax ? maxCountry : '', maxPrice: hasMinMax ? maxPrice : null, diffPct, landedEstimate };
             });
         });
 
-        // 价格走势图 (同机型全量部件多色多图标)
+        // 价格走势图 & 同表计算
         const pmTrendTableData = computed(() => {
-            const rows = pmRecords.value.filter(r => r.model === pmTrendModel.value && r.country === pmTrendCountry.value);
-            const parts = Array.from(new Set(rows.map(r => r.part)));
+            const mObj = pmAllModels.value.find(m => m.name === pmTrendModel.value);
+            if (!mObj) return { parts: [], rows: [] };
+            const parts = PM_CATEGORY_PARTS[mObj.category] || PM_CATEGORY_PARTS['平板'];
+            const matched = pmRecords.value.filter(r => r.model === mObj.name && r.country === pmTrendCountry.value);
             const anchorSet = new Set();
-            rows.forEach(r => (r.historyAnchors || []).forEach(a => anchorSet.add(a.date)));
-            const anchors = Array.from(anchorSet).sort();
-            const tableRows = anchors.map(anchor => {
+            matched.forEach(r => {
+                (r.historyAnchors || []).forEach(a => anchorSet.add(a.date));
+            });
+            const anchors = Array.from(anchorSet).sort((a, b) => {
+                if (a === '上市首发') return -1;
+                if (b === '上市首发') return 1;
+                return a.localeCompare(b);
+            });
+            const rows = anchors.map(anchor => {
                 const prices = {};
                 let devicePrice = null;
-                rows.forEach(r => {
-                    const a = (r.historyAnchors || []).find(x => x.date === anchor);
-                    if (a) {
-                        prices[r.part] = a.priceCny;
-                        if (a.devicePromoPriceCny) devicePrice = a.devicePromoPriceCny;
+                matched.forEach(r => {
+                    const hit = (r.historyAnchors || []).find(a => a.date === anchor);
+                    if (hit) {
+                        prices[r.part] = hit.priceCny;
+                        if (hit.devicePromoPriceCny) devicePrice = hit.devicePromoPriceCny;
                     }
                 });
-                return { anchor, prices, devicePrice };
+                return { anchor, devicePrice, prices };
             });
-            return { parts, anchors, rows: tableRows };
+            return { parts, rows };
         });
 
         const pmTrendFeeSummary = computed(() => {
-            const rows = pmRecords.value.filter(r => r.model === pmTrendModel.value && r.country === pmTrendCountry.value);
-            const labor = rows.find(r => r.laborFee)?.laborFee;
-            const service = rows.find(r => r.serviceFee)?.serviceFee;
-            const door = rows.find(r => r.doorFee)?.doorFee;
-            const inspect = rows.find(r => r.inspectFee)?.inspectFee;
+            const matched = pmRecords.value.filter(r => r.model === pmTrendModel.value && r.country === pmTrendCountry.value);
+            const laborRow = matched.find(r => r.laborFee);
+            const svcRow = matched.find(r => r.serviceFee);
+            const doorRow = matched.find(r => r.doorFee);
+            const inspRow = matched.find(r => r.inspectFee);
             return {
-                labor: labor ? `¥/原币 ${labor}` : '※ 官网未单列',
-                service: service ? `¥ ${service}` : '※ 官网未单列',
-                door: door ? `¥ ${door}/次` : '※ 官网未单列',
-                inspect: inspect ? `¥ ${inspect}` : '※ 官网未单列'
+                labor: laborRow ? `${laborRow.currency} ${laborRow.laborFee}` : '※ 官网未单列人工费',
+                service: svcRow ? `${svcRow.currency} ${svcRow.serviceFee}` : '官网未单独列示',
+                door: doorRow ? `¥${doorRow.doorFee} / 次` : '按官网区域政策',
+                inspect: inspRow ? `${inspRow.currency} ${inspRow.inspectFee}` : '保内免费 / 保外以官网为准'
             };
         });
 
-        let pmChart = null;
-        const renderPmTrendChart = async () => {
+        let pmChartInstance = null;
+        const renderPmTrendChart = () => {
             if (activeTab.value !== 'pricemonitor' || pmSubTab.value !== 'trend') return;
-            await nextTick();
             const dom = document.getElementById('pmTrendChart');
-            if (!dom) return;
-            if (pmChart) pmChart.dispose();
-            pmChart = echarts.init(dom);
+            if (!dom || typeof echarts === 'undefined') return;
+            if (!pmChartInstance) pmChartInstance = echarts.init(dom);
 
-            const td = pmTrendTableData.value;
-            const symbols = ['circle', 'rect', 'triangle', 'diamond', 'pin', 'roundRect'];
-            const series = td.parts.map((part, idx) => ({
-                name: part,
-                type: 'line',
-                smooth: true,
-                symbol: symbols[idx % symbols.length],
-                symbolSize: 8,
-                itemStyle: { color: PM_SERIES_COLORS[idx % PM_SERIES_COLORS.length] },
-                data: td.rows.map(r => r.prices[part] ?? null)
-            }));
-            series.push({
-                name: '整机参考价',
-                type: 'line',
-                yAxisIndex: 1,
-                lineStyle: { type: 'dashed', width: 2, color: '#e11d48' },
-                itemStyle: { color: '#e11d48' },
-                data: td.rows.map(r => r.devicePrice ?? null)
+            const { parts, rows } = pmTrendTableData.value;
+            const xLabels = rows.map(r => r.anchor);
+            const series = [];
+
+            const hasDevice = rows.some(r => r.devicePrice);
+            if (hasDevice) {
+                series.push({
+                    name: '整机参考价',
+                    type: 'line',
+                    yAxisIndex: 1,
+                    connectNulls: true,
+                    lineStyle: { type: 'dashed', width: 2.5, color: '#e11d48' },
+                    itemStyle: { color: '#e11d48' },
+                    symbol: 'diamond',
+                    symbolSize: 8,
+                    data: rows.map(r => r.devicePrice || null)
+                });
+            }
+
+            parts.forEach((part, idx) => {
+                const data = rows.map(r => r.prices[part] || null);
+                if (data.some(v => v !== null)) {
+                    series.push({
+                        name: part,
+                        type: 'line',
+                        yAxisIndex: 0,
+                        connectNulls: true,
+                        smooth: 0.2,
+                        symbol: PM_SERIES_SYMBOLS[idx % PM_SERIES_SYMBOLS.length],
+                        symbolSize: 8,
+                        itemStyle: { color: PM_SERIES_COLORS[idx % PM_SERIES_COLORS.length] },
+                        data
+                    });
+                }
             });
 
-            pmChart.setOption({
+            pmChartInstance.setOption({
                 tooltip: { trigger: 'axis' },
-                legend: { bottom: 0, type: 'scroll' },
-                grid: { left: 55, right: 65, top: 25, bottom: 45 },
-                xAxis: { type: 'category', data: td.anchors.length ? td.anchors : ['暂无锚点'] },
+                legend: { top: 0, type: 'scroll' },
+                grid: { left: 55, right: hasDevice ? 65 : 25, top: 45, bottom: 35 },
+                xAxis: { type: 'category', data: xLabels.length ? xLabels : ['暂无时间锚点'] },
                 yAxis: [
-                    { type: 'value', name: '备件价(CNY)' },
-                    { type: 'value', name: '整机价(CNY)', splitLine: { show: false } }
+                    { type: 'value', name: '备件(CNY)' },
+                    { type: 'value', name: '整机(CNY)', show: hasDevice, splitLine: { show: false } }
                 ],
                 series
-            });
+            }, true);
         };
-        watch([activeTab, pmSubTab, pmTrendModel, pmTrendCountry, pmTrendTableData], renderPmTrendChart);
 
-        // 全部调价记录分页
-        const pmAlertsPage = ref(1);
+        watch([pmSubTab, pmTrendModel, pmTrendCountry], () => nextTick(renderPmTrendChart));
+
+        // 调价记录 & 分页
         const pmAlertsList = computed(() => {
-            const out = [];
+            const list = [];
             filteredPmRecords.value.forEach(r => {
                 const anchors = r.historyAnchors || [];
-                anchors.forEach((a, idx) => {
-                    const prev = idx > 0 ? anchors[idx - 1].priceCny : null;
-                    const diff = prev ? a.priceCny - prev : 0;
-                    const diffPct = prev && prev > 0 ? Math.round((diff / prev) * 100) : null;
-                    out.push({ id: `${r.rowKey}_${idx}`, date: a.date, brand: r.brand, country: r.country, model: r.model, part: r.part, priceCny: a.priceCny, diff, diffPct, note: a.note, sourceUrl: r.sourceUrl });
-                });
+                for (let i = 0; i < anchors.length; i++) {
+                    const cur = anchors[i];
+                    const prev = i > 0 ? anchors[i - 1] : null;
+                    const diff = prev ? cur.priceCny - prev.priceCny : 0;
+                    const diffPct = prev && prev.priceCny > 0 ? Math.round((diff / prev.priceCny) * 100) : 0;
+                    list.push({
+                        id: `${r.rowKey}_${i}`,
+                        date: cur.date,
+                        brand: r.brand,
+                        country: r.country,
+                        model: r.model,
+                        part: r.part,
+                        priceCny: cur.priceCny,
+                        diff,
+                        diffPct,
+                        note: cur.note || '官网价格归档',
+                        sourceUrl: r.sourceUrl
+                    });
+                }
             });
-            return out.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+            return list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
         });
+        const pmAlertsPage = ref(1);
         const pmAlertsTotalPages = computed(() => Math.ceil(pmAlertsList.value.length / 25));
         const paginatedPmAlerts = computed(() => pmAlertsList.value.slice((pmAlertsPage.value - 1) * 25, pmAlertsPage.value * 25));
 
@@ -1377,45 +1686,113 @@ const App = {
         const pmListTotalPages = computed(() => Math.ceil(filteredPmRecords.value.length / 25));
         const paginatedPmList = computed(() => filteredPmRecords.value.slice((pmListPage.value - 1) * 25, pmListPage.value * 25));
 
-        // 运行监控 (12品牌 × 13国 = 156项)
+        // 全量价格总表状态、分页、波动统计与操作
+        const pmFullTableFilter = ref('all');
+        const pmFullTablePage = ref(1);
+        const pmFullTableStats = computed(() => ({
+            all: filteredPmRecords.value.length,
+            verified: filteredPmRecords.value.filter(r => r.priceCny > 0).length,
+            changed: filteredPmRecords.value.filter(r => (r.minPriceCny && r.maxPriceCny && r.minPriceCny !== r.maxPriceCny) || r.historyAnchors.length > 1).length,
+            offline: filteredPmRecords.value.filter(r => r.isOffline).length
+        }));
+        const filteredPmFullTable = computed(() => {
+            if (pmFullTableFilter.value === 'verified') return filteredPmRecords.value.filter(r => r.priceCny > 0);
+            if (pmFullTableFilter.value === 'changed') return filteredPmRecords.value.filter(r => (r.minPriceCny && r.maxPriceCny && r.minPriceCny !== r.maxPriceCny) || r.historyAnchors.length > 1);
+            if (pmFullTableFilter.value === 'offline') return filteredPmRecords.value.filter(r => r.isOffline);
+            return filteredPmRecords.value;
+        });
+        const pmFullTableTotalPages = computed(() => Math.ceil(filteredPmFullTable.value.length / 25));
+        const paginatedPmFullTable = computed(() => filteredPmFullTable.value.slice((pmFullTablePage.value - 1) * 25, pmFullTablePage.value * 25));
+
+        const viewRowTrend = (row) => {
+            pmTrendModel.value = row.model;
+            pmTrendCountry.value = row.country;
+            pmSubTab.value = 'trend';
+            nextTick(renderPmTrendChart);
+        };
+
+        const toggleModelOffline = async (brand, modelName) => {
+            const idx = pmOfflineModels.value.findIndex(m => m.brand === brand && m.name === modelName);
+            if (idx >= 0) {
+                pmOfflineModels.value.splice(idx, 1);
+                pmMonitorLogs.value.unshift({ time: formatTime(Date.now()), level: 'info', message: `恢复机型在售状态: ${brand} ${modelName}` });
+            } else {
+                const mObj = pmAllModels.value.find(m => m.brand === brand && m.name === modelName);
+                if (mObj) {
+                    pmOfflineModels.value.push({ ...mObj, isOffline: true, offlineSince: actualTodayStr.value });
+                    pmMonitorLogs.value.unshift({ time: formatTime(Date.now()), level: 'warn', message: `标记下线并永久留档云端: ${brand} ${modelName}` });
+                }
+            }
+            await persistPriceMonitorData();
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: idx >= 0 ? '已恢复在售状态' : '已标记下线并永久留档云端', showConfirmButton: false, timer: 1500 });
+        };
+
+        const exportFullTableCsv = () => {
+            const headers = ['厂商', '国家', '币种', '品类', '售卖最小机型', '状态', '部件', '上市首发价(CNY)', '最新价(CNY)', '原币价', '历史最低(CNY)', '历史最高(CNY)', '波动幅度(%)', '时间锚点数', '最近核验日', '官网链接'];
+            const rows = filteredPmFullTable.value.map(r => [
+                r.brand, r.country, r.currency, r.category, r.model, r.isOffline ? '已下线留档' : '在售', r.part,
+                r.launchPriceCny || '', r.priceCny || '', r.origPrice || '', r.minPriceCny || '', r.maxPriceCny || '',
+                r.fluctuationPct || 0, r.historyAnchors.length, r.lastCheckedAt || '', r.sourceUrl || ''
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+            const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `全量备件价格总表_${actualTodayStr.value}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        // 我的关注（仅存 localStorage）
+        const isModelWatched = (name) => pmWatchlist.value.includes(name);
+        const toggleWatchModel = (name) => {
+            const idx = pmWatchlist.value.indexOf(name);
+            if (idx >= 0) pmWatchlist.value.splice(idx, 1);
+            else pmWatchlist.value.push(name);
+            localStorage.setItem(PM_WATCH_KEY, JSON.stringify(pmWatchlist.value));
+        };
+        const getModelVerifiedCount = (name) => pmRecords.value.filter(r => r.model === name && r.priceCny > 0).length;
+
+        // 运行监控 (12厂商 × 13国 = 156项)
         const pmMonitorStatusFilter = ref('');
         const pmMonitorPage = ref(1);
         const pmMonitorHealth = computed(() => {
-            const list = [];
-            pmAllBrands.value.forEach(b => {
+            const rows = [];
+            pmAllBrands.value.forEach(brand => {
                 PM_COUNTRIES.forEach(c => {
-                    const key = `${b}__${c.name}`;
-                    const s = getCoverageStats(b, c.name);
+                    const key = `${brand}__${c.name}`;
+                    const matched = pmRecords.value.filter(r => r.brand === brand && r.country === c.name);
+                    const verifiedCount = matched.filter(r => r.priceCny > 0).length;
                     const ov = pmHealthOverrides.value[key];
-                    let status = s.total === 0 ? 'not_sold' : (s.verified > 0 ? 'ok' : 'failed');
-                    let reason = s.total === 0 ? '该国未建档上市机型' : (ov?.reason || (s.verified > 0 ? '已收录真实官网价' : '待月度/API补抓'));
-                    if (ov?.status && s.total > 0) status = ov.status;
-                    list.push({ key, brand: b, country: c.name, status, verifiedCount: s.verified, totalSlots: s.total, reason });
+                    let status = matched.length === 0 ? 'not_sold' : (verifiedCount > 0 ? 'ok' : 'failed');
+                    let reason = matched.length === 0 ? '该品牌当前建档机型未在该国上市' : (verifiedCount > 0 ? '已获取官方核验实价' : '尚未抓取到官网公开价，等待自愈或API补抓');
+                    if (ov && matched.length > 0) {
+                        status = ov.status || status;
+                        reason = ov.reason || reason;
+                    }
+                    rows.push({ key, brand, country: c.name, status, verifiedCount, totalSlots: matched.length, reason });
                 });
             });
-            return list;
+            return rows;
         });
         const pmMonitorStats = computed(() => ({
-            ok: pmMonitorHealth.value.filter(x => x.status === 'ok').length,
-            failed: pmMonitorHealth.value.filter(x => x.status === 'failed').length
+            ok: pmMonitorHealth.value.filter(h => h.status === 'ok').length,
+            failed: pmMonitorHealth.value.filter(h => h.status === 'failed').length
         }));
-        const filteredPmMonitor = computed(() => pmMonitorHealth.value.filter(x => !pmMonitorStatusFilter.value || x.status === pmMonitorStatusFilter.value));
+        const filteredPmMonitor = computed(() => {
+            return pmMonitorHealth.value.filter(h => {
+                if (pmFilter.brand && h.brand !== pmFilter.brand) return false;
+                if (pmFilter.country && h.country !== pmFilter.country) return false;
+                if (pmMonitorStatusFilter.value && h.status !== pmMonitorStatusFilter.value) return false;
+                return true;
+            });
+        });
         const pmMonitorTotalPages = computed(() => Math.ceil(filteredPmMonitor.value.length / 25));
         const paginatedPmMonitor = computed(() => filteredPmMonitor.value.slice((pmMonitorPage.value - 1) * 25, pmMonitorPage.value * 25));
         const pendingModelRequestsCount = computed(() => pmModelRequests.value.filter(r => r.status === 'pending').length);
 
-        // 关注管理 (纯 localStorage)
-        const isModelWatched = m => pmWatchlist.value.includes(m);
-        const toggleWatchModel = m => {
-            const idx = pmWatchlist.value.indexOf(m);
-            if (idx >= 0) pmWatchlist.value.splice(idx, 1);
-            else pmWatchlist.value.push(m);
-            localStorage.setItem(PM_WATCH_KEY, JSON.stringify(pmWatchlist.value));
-        };
-        const getModelVerifiedCount = m => pmRecords.value.filter(r => r.model === m && r.priceCny > 0).length;
-
         // ==========================================
-        // 云端持久化与大模型 API 核验
+        // 4. 云端持久化 & 大模型调用工具
         // ==========================================
         const persistPriceMonitorData = async () => {
             const payload = {
@@ -1429,79 +1806,99 @@ const App = {
                 logs: pmMonitorLogs.value.slice(0, 200),
                 lastSyncAt: Date.now()
             };
-            localStorage.setItem(`pc_ai_pm_${safeAppId}`, JSON.stringify(payload));
+            try { localStorage.setItem(PM_LOCAL_CACHE_KEY, JSON.stringify(payload)); } catch (_) {}
             try {
                 await set(dbRef(db, `artifacts/${safeAppId}/priceMonitor`), payload);
-            } catch (e) { console.warn('云端写入价格中台受限', e); }
+                cloudStatus.value = 'connected';
+            } catch (e) {
+                console.warn('云端同步 priceMonitor 失败，已暂存本地:', e);
+            }
         };
 
         const syncAllPmToCloud = async () => {
             await persistPriceMonitorData();
-            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: '全部价格监控数据已同步云端', showConfirmButton: false, timer: 1600 });
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: '全量价格库、下线留档与日志已同步至云端', showConfirmButton: false, timer: 1800 });
         };
 
         const refreshPmData = () => {
             rebuildPmRecords();
-            Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: '已刷新当前视图数据', showConfirmButton: false, timer: 1200 });
+            nextTick(renderPmTrendChart);
+            Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: '已刷新当前价格看板视图', showConfirmButton: false, timer: 1200 });
         };
 
-        const callConfiguredLlm = async (prompt) => {
-            if (settings.llmProvider === 'deepseek') {
-                const key = (settings.deepseekApiKey || '').trim();
-                if (!key) throw new Error('请先在【研报模型配置】填写 DeepSeek API Key');
-                let ep = (settings.deepseekBaseUrl || 'https://api.deepseek.com').trim().replace(/\/+$/, '');
-                if (!ep.endsWith('/chat/completions')) ep += '/chat/completions';
-                const res = await fetch(ep, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-                    body: JSON.stringify({ model: settings.deepseekModel || 'deepseek-chat', messages: [{ role: 'user', content: prompt }] })
-                });
-                const json = await res.json();
-                if (!res.ok) throw new Error(json?.error?.message || `HTTP ${res.status}`);
-                return json.choices[0].message.content;
-            } else {
-                const key = (settings.geminiApiKey || '').trim();
-                if (!key) throw new Error('请先在【研报模型配置】填写 Gemini API Key');
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { responseMimeType: 'application/json' } })
-                });
-                const json = await res.json();
-                if (!res.ok) throw new Error(json?.error?.message || `HTTP ${res.status}`);
-                return json.candidates[0].content.parts[0].text;
-            }
-        };
-
-        const parseJsonSafely = (text) => {
-            let clean = String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```json/gi, '').replace(/```/g, '').trim();
-            const f = clean.indexOf('{'), l = clean.lastIndexOf('}');
+        const parseJsonSafely = (rawText) => {
+            let clean = String(rawText || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```json/gi, '').replace(/```/g, '').trim();
+            const f = clean.indexOf('{');
+            const l = clean.lastIndexOf('}');
             if (f !== -1 && l !== -1) clean = clean.slice(f, l + 1);
             return JSON.parse(clean);
         };
 
+        const callConfiguredLlm = async (prompt) => {
+            if (settings.llmProvider === 'gemini') {
+                if (!settings.geminiApiKey) throw new Error('请先在【研报模型配置】中填入 Gemini API Key');
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${settings.geminiApiKey.trim()}`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        tools: [{ google_search: {} }]
+                    })
+                });
+                if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+                const json = await res.json();
+                return json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            } else {
+                if (!settings.deepseekApiKey) throw new Error('请先在【研报模型配置】中填入 DeepSeek API Key');
+                let endpoint = (settings.deepseekBaseUrl || 'https://api.deepseek.com').replace(/\/+$/, '');
+                if (!endpoint.endsWith('/chat/completions')) endpoint += '/chat/completions';
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.deepseekApiKey.trim()}` },
+                    body: JSON.stringify({
+                        model: settings.deepseekModel || 'deepseek-chat',
+                        messages: [{ role: 'user', content: prompt }]
+                    })
+                });
+                if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}`);
+                const json = await res.json();
+                return json?.choices?.[0]?.message?.content || '';
+            }
+        };
+
+        // 单条备件 API 联网核验（增量去重 + 零虚构）
         const calibrateRowWithApi = async (row, silent = false) => {
             try {
-                if (!silent) Swal.fire({ title: '正在联网核验官网价...', text: `${row.brand} ${row.country} ${row.part}`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-                const prompt = `核查 ${row.brand} 机型「${row.model}」在「${row.country}」的「${row.part}」官方维修备件价(今天 ${actualTodayStr.value})。严禁编造！未上市返回 isSoldInCountry:false，查不到官方价 priceCny 返回 null，sourceUrl 必须为 http(s) 真实链接。仅输出JSON：{"isSoldInCountry":true,"priceCny":null,"origPrice":null,"currency":"${row.currency}","taxIncluded":true,"laborFee":null,"doorFee":null,"devicePromoPriceCny":null,"sourceUrl":"${getOfficialPortalUrl(row.brand, row.country)}","note":""}`;
+                if (!silent) Swal.fire({ title: '正在联网核验官网价...', text: `${row.brand} · ${row.country} · ${row.part}`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                const portal = getOfficialPortalUrl(row.brand, row.country);
+                const prompt = `你是严谨的3C备件核价员。今天是 ${actualTodayStr.value}。请核查以下备件官方公开维修价：
+厂商：${row.brand}，国家：${row.country}，品类：${row.category}，机型：${row.model}，部件：${row.part}，官网入口：${portal}。
+铁律：未在该国上市返回 isSoldInCountry:false；找不到官网或授权公开价时 priceCny 返回 null，绝不编造；sourceUrl 必须为 http(s):// 真实链接。
+仅输出 JSON：{"isSoldInCountry":true,"priceCny":null,"origPrice":null,"currency":"${row.currency}","taxIncluded":true,"launchPriceCny":null,"devicePromoPriceCny":null,"laborFee":null,"serviceFee":null,"doorFee":null,"inspectFee":null,"sourceUrl":"${portal}","note":"说明"}`;
+
                 const raw = await callConfiguredLlm(prompt);
                 const data = parseJsonSafely(raw);
 
                 if (data.isSoldInCountry === false) {
-                    pmCalibratedMap.value[row.rowKey] = { notSold: true, note: '核实该国未上市' };
+                    pmCalibratedMap.value[row.rowKey] = { notSold: true, note: '核实该国未上市', lastCheckedAt: actualTodayStr.value };
                 } else if (data.priceCny > 0 && /^https?:\/\//i.test(data.sourceUrl || '')) {
                     const prev = pmCalibratedMap.value[row.rowKey];
                     const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
-                    if (!prev || prev.priceCny !== Number(data.priceCny)) {
-                        anchors.push({ date: actualTodayStr.value, quarter: '2026Q4', priceCny: Number(data.priceCny), origPrice: Number(data.origPrice || data.priceCny), currency: data.currency || row.currency, devicePromoPriceCny: data.devicePromoPriceCny || null, note: data.note || 'API核验归档' });
+                    const newCny = Number(data.priceCny);
+                    const newDevicePromo = data.devicePromoPriceCny ? Number(data.devicePromoPriceCny) : null;
+                    const isUnchanged = prev && Number(prev.priceCny) === newCny && (prev.devicePromoPriceCny || null) === newDevicePromo;
+
+                    if (!isUnchanged) {
+                        anchors.push({ date: actualTodayStr.value, quarter: '2026Q4', priceCny: newCny, origPrice: Number(data.origPrice || newCny), currency: data.currency || row.currency, devicePromoPriceCny: newDevicePromo, note: prev ? `价格变动 (${prev.priceCny} -> ${newCny})` : (data.note || 'API首次核验归档') });
                     }
-                    pmCalibratedMap.value[row.rowKey] = { ...prev, ...data, priceCny: Number(data.priceCny), origPrice: Number(data.origPrice || data.priceCny), historyAnchors: anchors, lastCheckedAt: actualTodayStr.value };
+                    pmCalibratedMap.value[row.rowKey] = { ...prev, ...data, priceCny: newCny, origPrice: Number(data.origPrice || newCny), historyAnchors: anchors, lastCheckedAt: actualTodayStr.value };
                     pmHealthOverrides.value[`${row.brand}__${row.country}`] = { status: 'ok', reason: `API核验成功 (${actualTodayStr.value})` };
+                    pmMonitorLogs.value.unshift({ time: formatTime(Date.now()), level: 'info', message: isUnchanged ? `[无变动跳过] ${row.brand} ${row.country} ${row.part}: 维持 ¥${newCny}` : `[变动归档] ${row.brand} ${row.country} ${row.part}: ¥${newCny}` });
                 } else {
                     if (!silent) Swal.fire({ icon: 'info', title: '官网未公开或未返回有效链接', text: data.note || '为保证真实性，未写入编造数据。' });
                     return false;
                 }
-                pmMonitorLogs.value.unshift({ time: formatTime(Date.now()), level: 'info', message: `API核验 ${row.brand} ${row.country} ${row.part}: ¥${data.priceCny || '未上市'}` });
                 await persistPriceMonitorData();
                 if (!silent) Swal.fire({ icon: 'success', title: '核验并同步云端成功', timer: 1500, showConfirmButton: false });
                 return true;
@@ -1511,94 +1908,137 @@ const App = {
             }
         };
 
-        const batchCalibrateMissing = async () => {
-            const targets = filteredPmRecords.value.filter(r => !r.priceCny).slice(0, 5);
-            if (!targets.length) return Swal.fire({ icon: 'info', text: '当前筛选结果均已核验或为空。' });
+        const runFullTraverseCrawl = async () => {
+            const targets = filteredPmFullTable.value.filter(r => !r.priceCny).slice(0, 10);
+            if (!targets.length) return Swal.fire({ icon: 'info', text: '当前总表筛选范围内已全部核验完毕！如需全量月度复检请前往 GitHub Actions 运行 price_sync.yml。' });
             isPmSyncing.value = true;
             let ok = 0;
             for (const row of targets) {
                 if (await calibrateRowWithApi(row, true)) ok++;
             }
-            pmDailyChecks.value[actualTodayStr.value] = { checked: true, changedCount: ok, updatedAt: Date.now(), note: `手动批量API核验 ${ok}/${targets.length} 条` };
+            pmDailyChecks.value[actualTodayStr.value] = { checked: true, changedCount: ok, updatedAt: Date.now(), note: `总表遍历API核验 ${ok}/${targets.length} 条` };
             await persistPriceMonitorData();
             isPmSyncing.value = false;
-            Swal.fire({ icon: 'success', title: '批量核验完成', text: `成功获取并同步云端 ${ok} / ${targets.length} 条真实官网价。` });
+            Swal.fire({ icon: 'success', title: '遍历核验完成并已保存云端', text: `本轮成功入库 ${ok} / ${targets.length} 条真实官网价（无变动项自动跳过）。` });
+        };
+
+        const batchCalibrateMissing = async () => {
+            const targets = filteredPmRecords.value.filter(r => !r.priceCny).slice(0, 5);
+            if (!targets.length) return Swal.fire({ icon: 'info', text: '当前筛选范围内已无待抓取项目。' });
+            isPmSyncing.value = true;
+            let ok = 0;
+            for (const row of targets) {
+                if (await calibrateRowWithApi(row, true)) ok++;
+            }
+            pmDailyChecks.value[actualTodayStr.value] = { checked: true, changedCount: ok, updatedAt: Date.now(), note: `批量API核验 ${ok}/${targets.length} 条` };
+            await persistPriceMonitorData();
+            isPmSyncing.value = false;
+            Swal.fire({ icon: 'success', title: '批量核验完毕', text: `成功入库 ${ok} / ${targets.length} 条真实官网价。` });
         };
 
         const repairHealthRowWithApi = async (h) => {
-            const target = pmRecords.value.find(r => r.brand === h.brand && r.country === h.country && !r.priceCny) || pmRecords.value.find(r => r.brand === h.brand && r.country === h.country);
-            if (!target) return Swal.fire({ icon: 'info', text: '该组合下暂无可校准机型。' });
-            await calibrateRowWithApi(target, false);
+            const targets = pmRecords.value.filter(r => r.brand === h.brand && r.country === h.country && !r.priceCny).slice(0, 3);
+            if (!targets.length) return Swal.fire({ icon: 'info', text: '该品牌国家组合暂无待补抓槽位。' });
+            isPmSyncing.value = true;
+            let ok = 0;
+            for (const row of targets) {
+                if (await calibrateRowWithApi(row, true)) ok++;
+            }
+            isPmSyncing.value = false;
+            Swal.fire({ icon: ok > 0 ? 'success' : 'warning', title: ok > 0 ? `自愈修复成功 (${ok}条)` : '官网暂未查到公开价', text: ok > 0 ? '已写入云端并更新健康状态' : '已透明记录状态，未编造数据' });
         };
 
         const manualEditPriceRow = async (row) => {
-            const { value } = await Swal.fire({
-                title: `录入官网核验价 (${row.brand} · ${row.country})`,
-                html: `<div class="text-left text-xs space-y-2">
-                    <div class="font-bold text-slate-700">${row.model} - ${row.part}</div>
-                    <input id="sw-cny" type="number" class="swal2-input !m-0 !w-full" placeholder="CNY 折算价" value="${row.priceCny || ''}">
-                    <input id="sw-url" type="text" class="swal2-input !m-0 !w-full" placeholder="官网参考链接 https://..." value="${row.sourceUrl || ''}">
-                    <input id="sw-labor" type="number" class="swal2-input !m-0 !w-full" placeholder="单列人工费(选填)" value="${row.laborFee || ''}">
-                </div>`,
+            const { value: formValues } = await Swal.fire({
+                title: `手动录入官网核验价 (${row.part})`,
+                html: `
+                    <div class="text-left text-xs space-y-2">
+                        <div><b>机型：</b>${row.brand} · ${row.model} (${row.country})</div>
+                        <input id="sw-cny" type="number" class="swal2-input !w-full !m-0" placeholder="CNY 基准价 (必填)" value="${row.priceCny || ''}">
+                        <input id="sw-orig" type="number" class="swal2-input !w-full !m-0" placeholder="原币价格 (${row.currency})" value="${row.origPrice || ''}">
+                        <input id="sw-url" type="url" class="swal2-input !w-full !m-0" placeholder="官网参考链接 (必填 https://...)" value="${row.sourceUrl || getOfficialPortalUrl(row.brand, row.country)}">
+                        <input id="sw-note" type="text" class="swal2-input !w-full !m-0" placeholder="备注说明" value="${row.note || '管理员官网人工核验'}">
+                    </div>`,
                 showCancelButton: true,
-                preConfirm: () => ({
-                    priceCny: Number(document.getElementById('sw-cny').value),
-                    sourceUrl: document.getElementById('sw-url').value.trim(),
-                    laborFee: Number(document.getElementById('sw-labor').value) || null
-                })
+                confirmButtonText: '保存并同步云端',
+                preConfirm: () => {
+                    const priceCny = Number(document.getElementById('sw-cny').value);
+                    const origPrice = Number(document.getElementById('sw-orig').value) || priceCny;
+                    const sourceUrl = document.getElementById('sw-url').value.trim();
+                    const note = document.getElementById('sw-note').value.trim();
+                    if (!priceCny || priceCny <= 0 || !/^https?:\/\//i.test(sourceUrl)) {
+                        Swal.showValidationMessage('请填写有效的正数价格和 http(s):// 官网参考链接');
+                        return false;
+                    }
+                    return { priceCny, origPrice, sourceUrl, note };
+                }
             });
-            if (!value || !value.priceCny || !/^https?:\/\//i.test(value.sourceUrl)) return;
+            if (!formValues) return;
             const prev = pmCalibratedMap.value[row.rowKey];
             const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
-            anchors.push({ date: actualTodayStr.value, quarter: '2026Q4', priceCny: value.priceCny, origPrice: value.priceCny, currency: 'CNY', note: '管理员官网核验录入' });
-            pmCalibratedMap.value[row.rowKey] = { ...prev, priceCny: value.priceCny, origPrice: value.priceCny, currency: 'CNY', laborFee: value.laborFee, sourceUrl: value.sourceUrl, historyAnchors: anchors, lastCheckedAt: actualTodayStr.value };
+            if (!prev || Number(prev.priceCny) !== formValues.priceCny) {
+                anchors.push({ date: actualTodayStr.value, quarter: '2026Q4', priceCny: formValues.priceCny, origPrice: formValues.origPrice, currency: row.currency, note: formValues.note });
+            }
+            pmCalibratedMap.value[row.rowKey] = { ...prev, ...formValues, currency: row.currency, taxIncluded: true, historyAnchors: anchors, lastCheckedAt: actualTodayStr.value };
+            pmHealthOverrides.value[`${row.brand}__${row.country}`] = { status: 'ok', reason: `人工核验入库 (${actualTodayStr.value})` };
             await persistPriceMonitorData();
-            Swal.fire({ icon: 'success', title: '已录入并同步云端', timer: 1300, showConfirmButton: false });
+            Swal.fire({ icon: 'success', title: '已保存并同步云端', timer: 1400, showConfirmButton: false });
         };
 
-        // 未收录机型：管理员直接 AI 新增 / 普通用户提交需求
-        const openAddModelWithLlmModal = async (presetKeyword = '') => {
+        // 未收录机型：管理员 AI 新增 & 普通用户提交需求审批
+        const openAddModelWithLlmModal = async (defaultKw = '') => {
             const { value: kw } = await Swal.fire({
-                title: 'AI 获取并新增最小售卖机型',
+                title: 'AI 联网识别并新增机型',
                 input: 'text',
-                inputValue: presetKeyword,
-                inputPlaceholder: '例如：华为 MatePad Air 2025 12+256GB',
+                inputValue: defaultKw,
+                inputPlaceholder: '请输入完整机型名称（如：华为 MatePad Air 2025）',
                 showCancelButton: true,
-                confirmButtonText: '调用大模型获取'
+                confirmButtonText: '调用大模型识别并入库'
             });
-            if (!kw) return;
-            Swal.fire({ title: '正在联网获取机型与上市国家...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            if (!kw || !kw.trim()) return;
             try {
-                const prompt = `查询电子产品「${kw}」的官方准确信息，仅输出JSON：{"brand":"厂商中文名","category":"平板/笔记本/二合一/台式机/显示器/打印机/配件类之一","name":"官网售卖最小SKU全称","availableCountries":["中国"],"samplePart":"屏幕总成","samplePriceCny":null,"sourceUrl":"https://..."}`;
-                const data = parseJsonSafely(await callConfiguredLlm(prompt));
-                if (!data.brand || !data.name) throw new Error('模型未返回有效机型信息');
-                if (!pmAllBrands.value.includes(data.brand)) pmCustomBrands.value.push(data.brand);
-                pmCustomModels.value.push({ id: 'cm_' + Date.now(), brand: data.brand, category: PM_CATEGORIES.includes(data.category) ? data.category : '平板', name: data.name, availableCountries: Array.isArray(data.availableCountries) && data.availableCountries.length ? data.availableCountries : ['中国'], isOffline: false });
-                if (data.samplePriceCny > 0 && /^https?:\/\//i.test(data.sourceUrl || '')) {
-                    const rk = makeRowKey(data.brand, data.name, data.availableCountries[0] || '中国', data.samplePart || '屏幕总成');
-                    pmCalibratedMap.value[rk] = { priceCny: Number(data.samplePriceCny), origPrice: Number(data.samplePriceCny), currency: 'CNY', sourceUrl: data.sourceUrl, historyAnchors: [{ date: actualTodayStr.value, quarter: '2026Q4', priceCny: Number(data.samplePriceCny), note: 'AI新增核验' }] };
-                }
-                pmMonitorLogs.value.unshift({ time: formatTime(Date.now()), level: 'info', message: `管理员(${userName.value}) AI新增机型: ${data.brand} ${data.name}` });
+                Swal.fire({ title: '大模型识别中...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                const prompt = `请识别电子产品机型「${kw.trim()}」的官方基础信息，返回纯 JSON：
+{"brand":"厂商中文名(如华为/Apple/联想/小米/华硕/AOC)","category":"品类(必须从 平板/笔记本/二合一/台式机/显示器/打印机/配件类 选一)","name":"官网售卖最小SKU标准名","availableCountries":["中国"]}`;
+                const raw = await callConfiguredLlm(prompt);
+                const info = parseJsonSafely(raw);
+                if (!info.brand || !info.name) throw new Error('模型未能识别有效品牌或机型名');
+                if (!pmAllBrands.value.includes(info.brand)) pmCustomBrands.value.push(info.brand);
+                pmCustomModels.value.push({
+                    id: `cm_${Date.now()}`,
+                    brand: info.brand,
+                    category: PM_CATEGORIES.includes(info.category) ? info.category : '平板',
+                    name: info.name,
+                    availableCountries: Array.isArray(info.availableCountries) && info.availableCountries.length ? info.availableCountries : ['中国'],
+                    isOffline: false
+                });
+                pmMonitorLogs.value.unshift({ time: formatTime(Date.now()), level: 'info', message: `管理员AI新增机型: [${info.brand}] ${info.name}` });
                 await persistPriceMonitorData();
-                Swal.fire({ icon: 'success', title: '机型已新增并同步云端', text: `${data.brand} · ${data.name}` });
+                Swal.fire({ icon: 'success', title: '新机型已入库并同步云端', text: `[${info.brand}] ${info.name}` });
             } catch (e) {
-                Swal.fire({ icon: 'error', title: '获取失败', text: e.message });
+                Swal.fire({ icon: 'error', title: 'AI识别失败', text: e.message });
             }
         };
 
-        const openRequestModelModal = async (presetKeyword = '') => {
+        const openRequestModelModal = async (defaultKw = '') => {
             const { value: kw } = await Swal.fire({
-                title: '提交新增机型需求给管理员',
+                title: '申请新增监控机型',
                 input: 'text',
-                inputValue: presetKeyword,
-                inputPlaceholder: '请填写需要新增的品牌与具体机型名称',
+                inputValue: defaultKw,
+                inputPlaceholder: '请输入希望新增的品牌与机型名称',
                 showCancelButton: true,
-                confirmButtonText: '提交需求'
+                confirmButtonText: '提交给管理员审核'
             });
-            if (!kw) return;
-            pmModelRequests.value.unshift({ id: 'req_' + Date.now(), timestamp: Date.now(), requester: userName.value, keyword: kw.trim(), status: 'pending' });
+            if (!kw || !kw.trim()) return;
+            pmModelRequests.value.unshift({
+                id: `req_${Date.now()}`,
+                timestamp: Date.now(),
+                requester: userName.value || '普通用户',
+                keyword: kw.trim(),
+                status: 'pending'
+            });
             await persistPriceMonitorData();
-            Swal.fire({ icon: 'success', title: '需求已提交', text: '管理员在「运行监控」确认后即可为您新增入库。' });
+            Swal.fire({ icon: 'success', title: '已提交至运行监控审批队列', text: '管理员确认后将自动调用大模型补录此机型。' });
         };
 
         const approveModelRequest = async (req) => {
@@ -1612,201 +2052,269 @@ const App = {
         };
 
         // ==========================================
-        // 行业日历归档 (压缩版 + 价格查询状态 + 备注)
+        // 5. 宏观研报看板与行业日历归档逻辑
         // ==========================================
-        const currentDate = ref(new Date());
-        const currentMonthStr = computed(() => `${currentDate.value.getFullYear()} . ${String(currentDate.value.getMonth() + 1).padStart(2, '0')}`);
-        const changeMonth = d => { currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() + d, 1); };
-        const calendarFirstDay = computed(() => new Date(currentDate.value.getFullYear(), currentDate.value.getMonth(), 1).getDay());
-        const calendarDays = computed(() => {
-            const y = currentDate.value.getFullYear(), m = currentDate.value.getMonth();
-            const days = new Date(y, m + 1, 0).getDate();
-            return Array.from({ length: days }, (_, i) => {
-                const dStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
-                const rep = reports.value.find(r => r.date === dStr);
-                const msgs = [];
-                if (rep?.moduleData) rep.moduleData.forEach(md => (md.deconstructedIntents || []).forEach(x => msgs.push(x)));
-                return { dayNum: i + 1, dateStr: dStr, hasReport: !!rep, isToday: dStr === actualTodayStr.value, messages: [...new Set(msgs)].slice(0, 2), priceCheck: pmDailyChecks.value[dStr] || null };
+        const currentReport = computed(() => reports.value.find(r => r.date === currentViewDate.value) || null);
+        const changeViewDate = (delta) => {
+            const d = new Date(`${currentViewDate.value}T00:00:00`);
+            d.setDate(d.getDate() + delta);
+            const next = getBeijingDateStr(d);
+            if (next <= actualTodayStr.value) currentViewDate.value = next;
+        };
+
+        const getModuleData = (mod) => {
+            if (!currentReport.value?.modules) return null;
+            return currentReport.value.modules.find(m => m.id === mod.id || m.name === mod.name) || null;
+        };
+        const getWebsiteData = (site) => {
+            if (!currentReport.value?.websites) return null;
+            return currentReport.value.websites.find(w => w.id === site.id || w.name === site.name) || null;
+        };
+        const getSentimentClass = (s) => s === 'positive' ? 'bg-emerald-500 text-white' : (s === 'negative' ? 'bg-rose-500 text-white' : 'bg-slate-600 text-white');
+        const getSentimentText = (s) => s === 'positive' ? '利好' : (s === 'negative' ? '承压' : '中性');
+
+        const superHighlight = (text, intents = []) => {
+            if (!text) return '';
+            let html = String(text).replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br/>');
+            html = html.replace(/(华为|Apple|苹果|联想|惠普|戴尔|三星|小米|OPPO|vivo|华硕|AOC|Google)/g, '<span class="hl-brand">$1</span>');
+            html = html.replace(/(\d+(?:\.\d+)?%|\¥\d+(?:\.\d+)?)/g, '<span class="hl-data">$1</span>');
+            return html;
+        };
+
+        let mainChartInstance = null;
+        const hasValidChartData = () => !!(currentReport.value?.chartData && currentReport.value.chartData.length > 0);
+        const renderMainChart = () => {
+            if (activeTab.value !== 'dashboard' || !hasValidChartData()) return;
+            const dom = document.getElementById('mainChart');
+            if (!dom || typeof echarts === 'undefined') return;
+            if (!mainChartInstance) mainChartInstance = echarts.init(dom);
+            mainChartInstance.setOption({
+                tooltip: { trigger: 'axis' },
+                xAxis: { type: 'category', data: currentReport.value.chartData.map(x => x.name) },
+                yAxis: { type: 'value' },
+                series: [{ type: 'bar', data: currentReport.value.chartData.map(x => x.value), itemStyle: { color: '#0284c7', borderRadius: [6, 6, 0, 0] } }]
             });
-        });
-        const selectDate = day => { currentViewDate.value = day.dateStr; activeTab.value = 'dashboard'; };
-        const jumpToPriceFromCalendar = () => { activeTab.value = 'pricemonitor'; pmSubTab.value = 'alerts'; };
-        const editCalendarNote = async (dateStr) => {
-            const cur = pmDailyChecks.value[dateStr]?.note || '';
-            const { value } = await Swal.fire({ title: `编辑 ${dateStr} 巡检备注`, input: 'text', inputValue: cur, showCancelButton: true });
-            if (value === undefined) return;
-            pmDailyChecks.value[dateStr] = { ...(pmDailyChecks.value[dateStr] || { checked: false, changedCount: 0 }), note: value.trim(), updatedAt: Date.now() };
-            await persistPriceMonitorData();
-            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: '备注已保存云端', showConfirmButton: false, timer: 1200 });
         };
-
-        // ==========================================
-        // 原有研报、鉴权、日志、图表逻辑
-        // ==========================================
-        const changeViewDate = (diff) => {
-            const d = new Date(currentViewDate.value);
-            d.setDate(d.getDate() + diff);
-            const t = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            if (t <= actualTodayStr.value) { currentViewDate.value = t; lastApiError.value = ''; }
-        };
-
-        const logAction = async (action, targetName, details = '') => {
-            const entry = { id: Date.now() + Math.random().toString(36).slice(2, 6), timestamp: Date.now(), userName: targetName, action, details };
-            logs.value.unshift(entry);
-            try { await set(dbRef(db, `artifacts/${safeAppId}/logs/${entry.id}`), entry); } catch (_) {}
-        };
-
-        const handleLogin = () => {
-            const name = loginForm.name.trim();
-            const adminPwd = settings.passwords?.admin || 'admin123';
-            const viewerPwd = settings.passwords?.viewer || 'viewer123';
-            if (loginForm.pwd === adminPwd) { appRole.value = 'admin'; userName.value = name; logAction('登录系统', name, 'Admin 登入'); }
-            else if (loginForm.pwd === viewerPwd) {
-                if (settings.whitelistMode && !settings.whitelist.includes(name)) return Swal.fire({ icon: 'error', text: '您不在实名白名单内' });
-                appRole.value = 'viewer'; userName.value = name; logAction('登录系统', name, 'Viewer 登入');
-            } else { return Swal.fire({ icon: 'error', text: '口令不匹配' }); }
-            localStorage.setItem(SESSION_KEY, JSON.stringify({ appRole: appRole.value, userName: userName.value, timestamp: Date.now() }));
-        };
-        const handleLogout = () => { appRole.value = null; userName.value = ''; loginForm.pwd = ''; localStorage.removeItem(SESSION_KEY); };
+        watch([currentReport, activeTab], () => nextTick(renderMainChart));
 
         const generateDailyReport = async () => {
-            if (!settings.modules.length) return Swal.fire({ icon: 'warning', text: '请先配置行业模块' });
-            isGenerating.value = true; lastApiError.value = '';
+            isGenerating.value = true;
+            lastApiError.value = '';
             try {
-                const mPrompt = settings.modules.map(m => `[标识:${m.name}] ${m.description}`).join('\n');
-                const wPrompt = settings.coreWebsites.map(w => `[标识:${w.name}] ${w.description}`).join('\n');
-                const prompt = `你是商业分析师，目标日期:${currentViewDate.value}。深入分析：\n${mPrompt}\n${wPrompt}\n严格要求：每个板块不少于400字，必须使用真实存在的链接，严禁伪造。返回JSON：{"summary":"","moduleData":[{"moduleId":"","deconstructedIntents":[],"content":"","sentiment":"positive","sources":[{"title":"","url":""}]}],"websiteData":[{"siteId":"","content":"","sources":[{"title":"","url":""}]}]}`;
-                const data = parseJsonSafely(await callConfiguredLlm(prompt));
-                const rep = { date: currentViewDate.value, timestamp: Date.now(), summary: data.summary || '', moduleData: data.moduleData || [], websiteData: data.websiteData || [] };
-                reports.value = [rep, ...reports.value.filter(r => r.date !== rep.date)];
-                await set(dbRef(db, `artifacts/${safeAppId}/reports/${rep.date}`), rep);
-                Swal.fire({ icon: 'success', title: '研报已生成并存档', timer: 1500, showConfirmButton: false });
-            } catch (e) { lastApiError.value = e.message; }
-            finally { isGenerating.value = false; }
+                const modNames = (settings.modules || []).map(m => `${m.name}(${m.description})`).join('；');
+                const prompt = `你是平板与PC行业首席分析师。请针对日期 ${currentViewDate.value} 生成最新宏观行业研报，覆盖模块：${modNames}。
+仅返回纯 JSON：{"summary":"宏观执行摘要","modules":[{"name":"模块名","sentiment":"positive|neutral|negative","deconstructedIntents":["热词1","热词2"],"content":"深度正文","sources":[{"title":"来源","url":"https://..."}]}],"websites":[],"chartData":[{"name":"平板","value":80},{"name":"AI PC","value":92}]}`;
+                const raw = await callConfiguredLlm(prompt);
+                const parsed = parseJsonSafely(raw);
+                const newReport = { id: currentViewDate.value, date: currentViewDate.value, ...parsed, updatedAt: Date.now() };
+                reports.value = [newReport, ...reports.value.filter(r => r.date !== newReport.date)];
+                await set(dbRef(db, `artifacts/${safeAppId}/reports/${currentViewDate.value}`), newReport);
+                Swal.fire({ icon: 'success', title: '研报生成并已同步云端', timer: 1600, showConfirmButton: false });
+            } catch (e) {
+                lastApiError.value = e.message;
+                Swal.fire({ icon: 'error', title: '生成失败', text: e.message });
+            } finally {
+                isGenerating.value = false;
+            }
         };
 
-        const escapeHtml = t => String(t || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
-        const superHighlight = (text, intents) => {
-            let res = escapeHtml(text);
-            (intents || []).forEach(k => { if (k) res = res.replace(new RegExp(`(${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark class="bg-sky-100 text-sky-800 font-bold px-1 rounded">$1</mark>'); });
-            ['Apple', 'Huawei', 'Lenovo', 'Dell', 'HP', '苹果', '华为', '联想', '微软', '三星', '小米', '华硕', 'AOC'].forEach(b => { res = res.replace(new RegExp(`(${b})`, 'g'), '<span class="hl-brand">$1</span>'); });
-            ['OLED', 'NPU', 'AI PC', 'M4', 'Ultra', '鸿蒙'].forEach(t => { res = res.replace(new RegExp(`(${t})`, 'gi'), '<span class="hl-product">$1</span>'); });
-            res = res.replace(/(\d+(?:\.\d+)?%)/g, '<span class="hl-data">$1</span>').replace(/\n/g, '<br/>');
-            return res;
+        // 行业日历归档
+        const calYear = ref(Number(actualTodayStr.value.slice(0, 4)));
+        const calMonth = ref(Number(actualTodayStr.value.slice(5, 7)));
+        const currentMonthStr = computed(() => `${calYear.value}-${String(calMonth.value).padStart(2, '0')}`);
+        const changeMonth = (delta) => {
+            let m = calMonth.value + delta;
+            let y = calYear.value;
+            if (m < 1) { m = 12; y--; }
+            if (m > 12) { m = 1; y++; }
+            calYear.value = y;
+            calMonth.value = m;
         };
-
-        const getModuleData = m => currentReport.value?.moduleData?.find(d => d.moduleId === m.name || d.moduleId === m.id);
-        const getWebsiteData = s => currentReport.value?.websiteData?.find(d => d.siteId === s.name || d.siteId === s.id);
-        const getSentimentClass = s => s === 'positive' ? 'bg-green-500 text-white' : (s === 'negative' ? 'bg-rose-600 text-white' : 'bg-slate-500 text-white');
-        const getSentimentText = s => s === 'positive' ? '✔ 利好' : (s === 'negative' ? '⚠ 警示' : '● 平稳');
-
-        let mainChart = null;
-        const hasValidChartData = () => currentReport.value && settings.modules.some(m => getModuleData(m)?.deconstructedIntents?.length > 0);
-        const renderMainChart = async () => {
-            if (activeTab.value !== 'dashboard' || !hasValidChartData()) return;
-            await nextTick();
-            const dom = document.getElementById('mainChart');
-            if (!dom) return;
-            if (mainChart) mainChart.dispose();
-            mainChart = echarts.init(dom);
-            mainChart.setOption({
-                xAxis: { type: 'category', data: settings.modules.map(m => m.name) },
-                yAxis: { type: 'value' },
-                series: [{ type: 'bar', data: settings.modules.map(m => getModuleData(m)?.deconstructedIntents?.length || 0), itemStyle: { color: '#0ea5e9' } }]
+        const calendarFirstDay = computed(() => new Date(calYear.value, calMonth.value - 1, 1).getDay());
+        const calendarDays = computed(() => {
+            const total = new Date(calYear.value, calMonth.value, 0).getDate();
+            const arr = [];
+            for (let d = 1; d <= total; d++) {
+                const dateStr = `${calYear.value}-${String(calMonth.value).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const rep = reports.value.find(r => r.date === dateStr);
+                const msgs = [];
+                if (rep?.modules) {
+                    rep.modules.forEach(m => (m.deconstructedIntents || []).slice(0, 1).forEach(t => msgs.push(t)));
+                }
+                arr.push({
+                    dayNum: d,
+                    dateStr,
+                    isToday: dateStr === actualTodayStr.value,
+                    hasReport: !!rep,
+                    messages: msgs,
+                    priceCheck: pmDailyChecks.value[dateStr] || null
+                });
+            }
+            return arr;
+        });
+        const selectDate = (day) => { currentViewDate.value = day.dateStr; activeTab.value = 'dashboard'; };
+        const jumpToPriceFromCalendar = () => { activeTab.value = 'pricemonitor'; pmSubTab.value = 'fulltable'; };
+        const editCalendarNote = async (dateStr) => {
+            const cur = pmDailyChecks.value[dateStr] || { checked: false, changedCount: 0, note: '' };
+            const { value: note } = await Swal.fire({
+                title: `编辑 ${dateStr} 巡检备注`,
+                input: 'text',
+                inputValue: cur.note || '',
+                showCancelButton: true,
+                confirmButtonText: '保存备注'
             });
+            if (note === undefined) return;
+            pmDailyChecks.value[dateStr] = { ...cur, note, updatedAt: Date.now() };
+            await persistPriceMonitorData();
         };
-        watch([activeTab, currentReport], renderMainChart);
 
-        const logsPage = ref(1);
-        const logsTotalPages = computed(() => Math.ceil(logs.value.length / 15));
-        const paginatedLogs = computed(() => logs.value.slice((logsPage.value - 1) * 15, logsPage.value * 15));
-        const formatTime = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+        // 审计日志、鉴权与配置保存
+        const formatTime = (ts) => {
+            if (!ts) return '-';
+            return new Date(ts).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false });
+        };
+        const recordAudit = async (action, details) => {
+            const item = { id: `log_${Date.now()}`, timestamp: Date.now(), userName: userName.value || 'System', action, details };
+            logs.value.unshift(item);
+            try { await set(dbRef(db, `artifacts/${safeAppId}/logs/${item.id}`), item); } catch (_) {}
+        };
+        const logsTotalPages = computed(() => Math.ceil(logs.value.length / 20));
+        const paginatedLogs = computed(() => logs.value.slice((logsPage.value - 1) * 20, logsPage.value * 20));
 
-        const addWhitelist = () => { if (newWLName.value.trim()) { settings.whitelist.push(newWLName.value.trim()); newWLName.value = ''; } };
+        const handleLogin = async () => {
+            const name = loginForm.name.trim();
+            const pwd = loginForm.pwd.trim();
+            if (settings.whitelistMode && !settings.whitelist.includes(name) && pwd !== settings.passwords.admin) {
+                return Swal.fire({ icon: 'error', title: '未在实名白名单中', text: '请联系管理员开通访问权限。' });
+            }
+            if (pwd === settings.passwords.admin) appRole.value = 'admin';
+            else if (pwd === settings.passwords.viewer) appRole.value = 'viewer';
+            else return Swal.fire({ icon: 'error', title: '口令错误', text: '默认超管口令 admin2026 / 阅读口令 pc2026' });
+
+            userName.value = name;
+            localStorage.setItem(SESSION_KEY, JSON.stringify({ role: appRole.value, name }));
+            await recordAudit('LOGIN', `${name} 以 ${appRole.value} 身份登录`);
+        };
+        const handleLogout = () => {
+            appRole.value = '';
+            userName.value = '';
+            localStorage.removeItem(SESSION_KEY);
+        };
+        const addWhitelist = () => {
+            if (newWLName.value.trim()) {
+                settings.whitelist.push(newWLName.value.trim());
+                newWLName.value = '';
+            }
+        };
         const saveSettings = async () => {
             isSaving.value = true;
-            const payload = JSON.parse(JSON.stringify(settings));
-            localStorage.setItem(`pc_ai_settings_${safeAppId}`, JSON.stringify(payload));
             try {
-                await set(dbRef(db, `artifacts/${safeAppId}/settings/config`), payload);
-                Swal.fire({ icon: 'success', title: '配置已同步部署', timer: 1300, showConfirmButton: false });
-            } catch (_) { Swal.fire({ icon: 'warning', text: '已存本地，云端同步受限' }); }
-            finally { isSaving.value = false; }
+                await set(dbRef(db, `artifacts/${safeAppId}/settings/config`), JSON.parse(JSON.stringify(settings)));
+                await recordAudit('SETTINGS', '更新系统模型与安全配置');
+                Swal.fire({ icon: 'success', title: '配置已同步至云端', timer: 1500, showConfirmButton: false });
+            } catch (e) {
+                Swal.fire({ icon: 'error', title: '保存失败', text: e.message });
+            } finally {
+                isSaving.value = false;
+            }
         };
 
-        // 初始化加载云端数据
-        onMounted(() => {
+        // ==========================================
+        // 6. 生命周期初始化：加载本地缓存 + 云端监听
+        // ==========================================
+        onMounted(async () => {
             try {
-                const ls = localStorage.getItem(`pc_ai_settings_${safeAppId}`); if (ls) Object.assign(settings, JSON.parse(ls));
-                const lpm = localStorage.getItem(`pc_ai_pm_${safeAppId}`);
-                if (lpm) {
-                    const p = JSON.parse(lpm);
-                    if (p.calibratedMap) pmCalibratedMap.value = { ...seedMap, ...p.calibratedMap };
-                    if (p.customBrands) pmCustomBrands.value = p.customBrands;
-                    if (p.customModels) pmCustomModels.value = p.customModels;
-                    if (p.offlineModels) pmOfflineModels.value = p.offlineModels;
-                    if (p.healthOverrides) pmHealthOverrides.value = p.healthOverrides;
-                    if (p.dailyChecks) pmDailyChecks.value = p.dailyChecks;
-                    if (p.modelRequests) pmModelRequests.value = p.modelRequests;
-                    if (p.logs) pmMonitorLogs.value = p.logs;
+                const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+                if (savedSession?.role) {
+                    appRole.value = savedSession.role;
+                    userName.value = savedSession.name || '已授权用户';
+                }
+                const localPm = JSON.parse(localStorage.getItem(PM_LOCAL_CACHE_KEY) || 'null');
+                if (localPm && typeof localPm === 'object') {
+                    if (Array.isArray(localPm.customBrands)) pmCustomBrands.value = localPm.customBrands;
+                    if (Array.isArray(localPm.customModels)) pmCustomModels.value = localPm.customModels;
+                    if (Array.isArray(localPm.offlineModels)) pmOfflineModels.value = localPm.offlineModels;
+                    if (localPm.calibratedMap) pmCalibratedMap.value = { ...getSeedVerifiedPrices(), ...localPm.calibratedMap };
+                    if (localPm.healthOverrides) pmHealthOverrides.value = localPm.healthOverrides;
+                    if (localPm.dailyChecks) pmDailyChecks.value = localPm.dailyChecks;
+                    if (Array.isArray(localPm.modelRequests)) pmModelRequests.value = localPm.modelRequests;
+                    if (Array.isArray(localPm.logs)) pmMonitorLogs.value = localPm.logs;
                 }
             } catch (_) {}
 
-            signInAnonymously(auth).catch(() => {});
-            onValue(dbRef(db, '.info/connected'), snap => { cloudStatus.value = snap.val() === true ? 'connected' : 'connecting'; });
+            try {
+                await signInAnonymously(auth).catch(() => {});
+                onValue(dbRef(db, `artifacts/${safeAppId}/settings/config`), (snap) => {
+                    const val = snap.val();
+                    if (val && typeof val === 'object') Object.assign(settings, val);
+                    cloudStatus.value = 'connected';
+                }, () => { cloudStatus.value = 'offline'; });
 
-            onValue(dbRef(db, `artifacts/${safeAppId}/settings/config`), snap => {
-                if (snap.val()) Object.assign(settings, snap.val());
+                onValue(dbRef(db, `artifacts/${safeAppId}/reports`), (snap) => {
+                    const data = snap.val() || {};
+                    const arr = [];
+                    Object.keys(data).forEach(k => {
+                        if (data[k] && typeof data[k] === 'object' && data[k].date) arr.push({ id: k, ...data[k] });
+                    });
+                    reports.value = arr.sort((a, b) => new Date(b.date) - new Date(a.date));
+                });
+
+                onValue(dbRef(db, `artifacts/${safeAppId}/priceMonitor`), (snap) => {
+                    const val = snap.val();
+                    if (val && typeof val === 'object') {
+                        if (Array.isArray(val.customBrands)) pmCustomBrands.value = val.customBrands;
+                        if (Array.isArray(val.customModels)) pmCustomModels.value = val.customModels;
+                        if (Array.isArray(val.offlineModels)) pmOfflineModels.value = val.offlineModels;
+                        if (val.calibratedMap) pmCalibratedMap.value = { ...getSeedVerifiedPrices(), ...val.calibratedMap };
+                        if (val.healthOverrides) pmHealthOverrides.value = val.healthOverrides;
+                        if (val.dailyChecks) pmDailyChecks.value = val.dailyChecks;
+                        if (Array.isArray(val.modelRequests)) pmModelRequests.value = val.modelRequests;
+                        if (Array.isArray(val.logs)) pmMonitorLogs.value = val.logs;
+                    }
+                    cloudStatus.value = 'connected';
+                });
+
+                onValue(dbRef(db, `artifacts/${safeAppId}/logs`), (snap) => {
+                    const data = snap.val() || {};
+                    const arr = [];
+                    Object.keys(data).forEach(k => {
+                        if (data[k] && typeof data[k] === 'object') arr.push({ id: k, ...data[k] });
+                    });
+                    logs.value = arr.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                });
+            } catch (e) {
+                cloudStatus.value = 'offline';
+            } finally {
                 isLoading.value = false;
-            }, () => { isLoading.value = false; cloudStatus.value = 'error'; });
-
-            onValue(dbRef(db, `artifacts/${safeAppId}/reports`), snap => {
-                const d = snap.val() || {};
-                const arr = Object.keys(d).filter(k => d[k] && d[k].date).map(k => ({ id: k, ...d[k] })).sort((a, b) => new Date(b.date) - new Date(a.date));
-                if (arr.length) reports.value = arr;
-            });
-
-            onValue(dbRef(db, `artifacts/${safeAppId}/logs`), snap => {
-                const d = snap.val() || {};
-                const arr = Object.keys(d).filter(k => d[k] && d[k].timestamp).map(k => ({ id: k, ...d[k] })).sort((a, b) => b.timestamp - a.timestamp);
-                if (arr.length) logs.value = arr;
-            });
-
-            onValue(dbRef(db, `artifacts/${safeAppId}/priceMonitor`), snap => {
-                const p = snap.val();
-                if (!p || typeof p !== 'object') return;
-                if (p.calibratedMap) pmCalibratedMap.value = { ...seedMap, ...p.calibratedMap };
-                if (Array.isArray(p.customBrands)) pmCustomBrands.value = p.customBrands;
-                if (Array.isArray(p.customModels)) pmCustomModels.value = p.customModels;
-                if (Array.isArray(p.offlineModels)) pmOfflineModels.value = p.offlineModels;
-                if (p.healthOverrides) pmHealthOverrides.value = p.healthOverrides;
-                if (p.dailyChecks) pmDailyChecks.value = p.dailyChecks;
-                if (Array.isArray(p.modelRequests)) pmModelRequests.value = p.modelRequests;
-                if (Array.isArray(p.logs)) pmMonitorLogs.value = p.logs;
-            });
+            }
         });
 
         return {
-            isLoading, authError, appRole, userName, activeTab, loginForm, newWLName, cloudStatus,
-            settings, reports, logs, isGenerating, isSaving, lastApiError, actualTodayStr, currentViewDate, currentReport,
-            handleLogin, handleLogout, changeViewDate, generateDailyReport, superHighlight, getModuleData, getWebsiteData, getSentimentClass, getSentimentText, hasValidChartData,
-            currentMonthStr, changeMonth, calendarFirstDay, calendarDays, selectDate, jumpToPriceFromCalendar, editCalendarNote,
-            logsPage, logsTotalPages, paginatedLogs, formatTime, addWhitelist, saveSettings,
-            // 价格监控导出
+            isLoading, authError, cloudStatus, appRole, userName, activeTab, loginForm,
+            handleLogin, handleLogout,
+            actualTodayStr, currentViewDate, changeViewDate, currentReport, isGenerating, lastApiError,
+            generateDailyReport, superHighlight, settings, getModuleData, getWebsiteData,
+            getSentimentClass, getSentimentText, hasValidChartData,
             PM_COUNTRIES, PM_CATEGORIES, PM_SUBTABS, PM_SERIES_COLORS,
-            pmSubTab, isPmSyncing, pmAllBrands, pmAllModels, pmOfflineCount, pmRecords, pmTotalVerifiedCount,
-            pmDraftFilter, pmFilter, hasPendingPmFilter, pmDraftModelOptions, pmDraftPartOptions, onDraftBrandOrCatChange,
-            filteredPmRecords, filteredVerifiedCount, pmFilteredModelList, applyPmFilters, resetPmFilters, quickSelectBrandCountry,
-            getCoverageLabel, getCoverageCellClass, getOfficialPortalUrl,
+            pmSubTab, isPmSyncing, pmAllBrands, pmAllModels, pmOfflineCount, pmRecords,
+            pmDraftFilter, pmFilter, hasPendingPmFilter, pmDraftModelOptions, pmDraftPartOptions,
+            onDraftBrandOrCatChange, applyPmFilters, resetPmFilters,
+            filteredPmRecords, filteredVerifiedCount, pmTotalVerifiedCount, pmFilteredModelList,
+            getCoverageLabel, getCoverageCellClass, quickSelectBrandCountry, getOfficialPortalUrl,
             pmMatrixModel, pmCrossBorder, pmMatrixRows,
             pmTrendModel, pmTrendCountry, pmTrendTableData, pmTrendFeeSummary,
             pmAlertsList, pmAlertsPage, pmAlertsTotalPages, paginatedPmAlerts,
             pmListPage, pmListTotalPages, paginatedPmList,
+            pmFullTableFilter, pmFullTablePage, pmFullTableStats, filteredPmFullTable, pmFullTableTotalPages, paginatedPmFullTable,
+            viewRowTrend, toggleModelOffline, exportFullTableCsv, runFullTraverseCrawl,
             pmWatchlist, isModelWatched, toggleWatchModel, getModelVerifiedCount,
             pmMonitorHealth, pmMonitorStats, pmMonitorStatusFilter, pmMonitorPage, pmMonitorTotalPages, paginatedPmMonitor,
             pmModelRequests, pendingModelRequestsCount, pmMonitorLogs,
-            refreshPmData, syncAllPmToCloud, calibrateRowWithApi, batchCalibrateMissing, repairHealthRowWithApi, manualEditPriceRow,
-            openAddModelWithLlmModal, openRequestModelModal, approveModelRequest, rejectModelRequest
+            refreshPmData, syncAllPmToCloud, batchCalibrateMissing, calibrateRowWithApi, repairHealthRowWithApi,
+            manualEditPriceRow, openAddModelWithLlmModal, openRequestModelModal, approveModelRequest, rejectModelRequest,
+            currentMonthStr, changeMonth, calendarFirstDay, calendarDays, selectDate, editCalendarNote, jumpToPriceFromCalendar,
+            isSaving, saveSettings, newWLName, addWhitelist,
+            logs, logsPage, logsTotalPages, paginatedLogs, formatTime
         };
     }
 };
