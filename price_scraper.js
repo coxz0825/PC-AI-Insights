@@ -10,60 +10,41 @@
 const { chromium } = require('playwright');
 
 // ==========================================
-// 1. 基础配置与环境变量
+// 2. 全厂商多国遍历目标清单 (涵盖 12 厂商 × 13 国官网，支持与云端新增机型合并遍历)
 // ==========================================
-const FIREBASE_DB_URL = (process.env.FIREBASE_DB_URL || 'https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/+$/, '');
-const SAFE_APP_ID = process.env.SAFE_APP_ID || '1_676319801033_web_fe725fd11529ebef886718';
-const RAW_MODE = process.env.SCRAPE_MODE || 'auto';
+const OFFICIAL_PORTALS = {
+  '华为': 'https://consumer.huawei.com/cn/support/sparepart-price/',
+  '联想': 'https://newsupport.lenovo.com.cn/',
+  '惠普': 'https://support.hp.com/cn-zh',
+  '戴尔': 'https://www.dell.com/support/home/zh-cn',
+  'Apple': 'https://support.apple.com/repair',
+  '三星': 'https://www.samsung.com/support/',
+  'OPPO': 'https://support.oppo.com/cn/spare-parts-price/',
+  'vivo': 'https://www.vivo.com.cn/service/accessory',
+  '小米': 'https://www.mi.com/service/materialprice',
+  'Google': 'https://store.google.com/repair',
+  'AOC': 'https://www.aocmonitor.com.cn/service/',
+  '华硕': 'https://www.asus.com.cn/support/'
+};
 
-// 获取北京时间日期与季度
-function getBeijingDateInfo() {
-  const now = new Date();
-  const bjStr = now.toLocaleString('en-US', { timeZone: 'Asia/Shanghai' });
-  const d = new Date(bjStr);
-  const year = d.getFullYear();
-  const month = d.getMonth() + 1;
-  const day = d.getDate();
-  const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  const quarter = `${year}Q${Math.ceil(month / 3)}`;
-  return { year, month, day, dateStr, quarter, timestamp: Date.now() };
-}
-
-// 封装 Firebase REST API 读写
-async function fbGet(path) {
-  const url = `${FIREBASE_DB_URL}/${path}.json`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Firebase GET 失败 (${res.status}): ${path}`);
-  return await res.json();
-}
-
-async function fbPut(path, data) {
-  const url = `${FIREBASE_DB_URL}/${path}.json`;
-  const res = await fetch(url, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
-  if (!res.ok) throw new Error(`Firebase PUT 失败 (${res.status}): ${path}`);
-  return await res.json();
-}
-
-// ==========================================
-// 2. 重点巡检目标清单 (供缺失项 API 补抓使用)
-// ==========================================
 const PRIORITY_API_TARGETS = [
   { brand: '华为', country: '中国', category: '平板', model: 'MatePad Pro 13.2英寸 2025 [12GB+256GB / 曜金黑 / Wi-Fi]', part: '屏幕总成', portal: 'https://consumer.huawei.com/cn/support/sparepart-price/' },
+  { brand: '华为', country: '马来西亚', category: '平板', model: 'MatePad Pro 13.2英寸 2025 [12GB+256GB / 曜金黑 / Wi-Fi]', part: '屏幕总成', portal: 'https://consumer.huawei.com/my/support/sparepart-price/' },
   { brand: '华为', country: '中国', category: '笔记本', model: 'MateBook X Pro 2024 酷睿Ultra9 [32GB+2TB]', part: '屏幕总成', portal: 'https://consumer.huawei.com/cn/support/sparepart-price/' },
   { brand: '联想', country: '中国', category: '笔记本', model: 'ThinkPad X1 Carbon Gen 12 [Ultra7/32GB/1TB]', part: '屏幕总成', portal: 'https://newsupport.lenovo.com.cn/' },
+  { brand: '联想', country: '德国', category: '笔记本', model: 'ThinkPad X1 Carbon Gen 12 [Ultra7/32GB/1TB]', part: '电池', portal: 'https://pcsupport.lenovo.com/' },
   { brand: '联想', country: '中国', category: '平板', model: '拯救者 Y700 2025 [16GB+512GB / 碳晶黑]', part: '屏幕总成', portal: 'https://newsupport.lenovo.com.cn/' },
   { brand: '惠普', country: '中国', category: '笔记本', model: '战66 七代 14英寸 锐龙版 [16GB+1TB]', part: '电池', portal: 'https://support.hp.com/cn-zh' },
   { brand: '戴尔', country: '中国', category: '笔记本', model: 'XPS 13 9340 [Ultra7/16GB/1TB]', part: '屏幕总成', portal: 'https://www.dell.com/support/home/zh-cn' },
   { brand: 'Apple', country: '中国', category: '平板', model: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', part: '屏幕总成', portal: 'https://support.apple.com/zh-cn/ipad/repair' },
   { brand: 'Apple', country: '日本', category: '平板', model: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', part: '屏幕总成', portal: 'https://support.apple.com/ja-jp/ipad/repair' },
+  { brand: 'Apple', country: '德国', category: '平板', model: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', part: '电池', portal: 'https://support.apple.com/de-de/ipad/repair' },
   { brand: '三星', country: '中国', category: '平板', model: 'Galaxy Tab S10 Ultra [12GB+256GB / 月岩灰]', part: '屏幕总成', portal: 'https://www.samsung.com/cn/support/repair/' },
+  { brand: '三星', country: '阿联酋', category: '平板', model: 'Galaxy Tab S10 Ultra [12GB+256GB / 月岩灰]', part: '电池', portal: 'https://www.samsung.com/ae/support/repair/' },
   { brand: '小米', country: '中国', category: '平板', model: 'Xiaomi Pad 7 Pro [12GB+256GB / 青杉绿]', part: '屏幕总成', portal: 'https://www.mi.com/service/materialprice' },
   { brand: 'OPPO', country: '中国', category: '平板', model: 'OPPO Pad 3 Pro [12GB+256GB / 夜幕蓝]', part: '屏幕总成', portal: 'https://support.oppo.com/cn/spare-parts-price/' },
   { brand: 'vivo', country: '中国', category: '平板', model: 'vivo Pad3 Pro [12GB+256GB / 春潮蓝]', part: '屏幕总成', portal: 'https://www.vivo.com.cn/service/accessory' },
+  { brand: 'Google', country: '日本', category: '平板', model: 'Pixel Tablet [128GB / Porcelain]', part: '屏幕总成', portal: 'https://store.google.com/jp/repair' },
   { brand: '华硕', country: '中国', category: '笔记本', model: '灵耀14 2024 [Ultra7/32GB/1TB]', part: '屏幕总成', portal: 'https://www.asus.com.cn/support/' },
   { brand: 'AOC', country: '中国', category: '显示器', model: 'AOC U27U3D 27英寸 4K 专业设计显示器', part: '屏幕面板', portal: 'https://www.aocmonitor.com.cn/service/' }
 ];
@@ -328,9 +309,16 @@ async function main() {
       note: prev ? `价格变动 (${prev.priceCny} -> ${item.priceCny})` : '首次官网核验归档'
     });
 
+    // 同步维护历史价格波动区间（minPriceCny ~ maxPriceCny）
+    const allPrices = anchors.map(a => Number(a.priceCny)).filter(v => v > 0);
+    const minPriceCny = allPrices.length ? Math.min(...allPrices) : item.priceCny;
+    const maxPriceCny = allPrices.length ? Math.max(...allPrices) : item.priceCny;
+
     calibratedMap[key] = {
       ...prev,
       ...item,
+      minPriceCny,
+      maxPriceCny,
       lastCheckedAt: dateInfo.dateStr,
       historyAnchors: anchors
     };
@@ -368,29 +356,29 @@ async function main() {
         if (m.brand === '华为' && m.source === 'playwright_official' && !activeNames.has(m.name) && !m.isOffline) {
           m.isOffline = true;
           m.offlineSince = dateInfo.dateStr;
-          if (!offlineModels.some(o => o.brand === m.brand && o.name === m.name)) {
-            offlineModels.push({ ...m });
-          }
-          pushLog(`[下线归档] 华为机型「${m.name}」已从官网下架，保留至云端历史库备用`, 'warn');
-        }
-      });
+  // 步骤 B：对云端自定义新机型 + 内置全厂商多国目标清单执行联网遍历核验
+  if (apiConfig.geminiKey || apiConfig.deepseekKey) {
+    const dynamicTargets = [...PRIORITY_API_TARGETS];
+    // 把前端新增的在售机型自动纳入多国遍历队列（已下线机型保留历史数据不再重复抓取）
+    for (const cm of customModels) {
+      if (cm.isOffline) continue;
+      const countries = Array.isArray(cm.availableCountries) && cm.availableCountries.length ? cm.availableCountries : ['中国'];
+      for (const cName of countries) {
+        dynamicTargets.push({
+          brand: cm.brand,
+          country: cName,
+          category: cm.category || '平板',
+          model: cm.name,
+          part: cm.category === '显示器' ? '屏幕面板' : '屏幕总成',
+          portal: OFFICIAL_PORTALS[cm.brand] || 'https://www.google.com'
+        });
+      }
     }
 
-    healthOverrides[hwHealthKey] = {
-      status: hwRes.status,
-      reason: hwRes.errorReason || `Playwright 抓取 ${hwRes.results.length} 条`,
-      updatedAt: dateInfo.dateStr,
-      mode: effectiveMode
-    };
-    if (hwRes.status !== 'ok') failedCount++;
-  }
-
-  // 步骤 B：对缺失/未核验的目标项执行大模型联网补抓
-  if (apiConfig.geminiKey || apiConfig.deepseekKey) {
     let apiAttempted = 0;
-    const maxApiPerRun = effectiveMode === 'monthly_full' ? 14 : 6;
+    const maxApiPerRun = effectiveMode === 'monthly_full' ? 30 : 10;
 
-    for (const target of PRIORITY_API_TARGETS) {
+    for (const target of dynamicTargets) {
       if (apiAttempted >= maxApiPerRun) break;
       const key = makeRowKey(target.brand, target.model, target.country, target.part);
       const existing = calibratedMap[key];
