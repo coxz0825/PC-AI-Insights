@@ -158,16 +158,20 @@
                             <h3 class="font-black text-red-800 mb-2">大模型引擎请求失败</h3>
                             <p class="text-red-600 text-xs font-mono break-all">{{ lastApiError }}</p>
                         </div>
-                        <div v-else>
-                            <i class="fas fa-search text-4xl text-slate-300 mb-3"></i>
-                            <h3 class="font-black text-slate-700">该日期研报空缺</h3>
+                        <div v-else class="space-y-3">
+                            <i class="fas fa-search text-4xl text-slate-300"></i>
+                            <h3 class="font-black text-slate-700">该日期 ({{ currentViewDate }}) 研报空缺</h3>
+                            <p v-if="reports.length > 0" class="text-xs text-slate-500">云端已归档 {{ reports.length }} 份历史研报，最近一份为 {{ reports[0].date }}</p>
+                            <button v-if="reports.length > 0" @click="currentViewDate = reports[0].date" class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-bold shadow-sm">
+                                <i class="fas fa-history mr-1"></i>立即查看最近归档研报 ({{ reports[0].date }})
+                            </button>
                         </div>
                     </div>
 
                     <div v-else class="space-y-8">
                         <section class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                             <h2 class="text-lg font-black text-slate-900 mb-4"><i class="fas fa-quote-left text-sky-600 mr-2"></i>宏观执行摘要</h2>
-                            <div class="report-content text-base" v-html="superHighlight(currentReport.summary || currentReport.executiveSummary || currentReport.overview || '暂无摘要', [])"></div>
+                            <div class="report-content text-base" v-html="superHighlight(resolvedReportSummary, [])"></div>
                         </section>
 
                         <section v-if="resolvedReportModules.length">
@@ -233,6 +237,15 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <button @click="refreshPmData" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold"><i class="fas fa-sync-alt mr-1"></i>↻ 刷新视图</button>
                                 <button @click="syncAllPmToCloud" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold"><i class="fas fa-cloud-upload-alt mr-1"></i>全部同步云端</button>
+                                <button v-if="appRole === 'admin'" @click="openBatchSnModal('', '')" class="px-3 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-xs font-bold">
+                                    <i class="fas fa-barcode mr-1"></i>批量SN查价 ({{ pmSnPool.length }})
+                                </button>
+                                <button v-if="appRole === 'admin'" @click="openPlaywrightDispatchModal(null)" class="px-3 py-2 bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold">
+                                    <i class="fas fa-robot mr-1"></i>Playwright调度
+                                </button>
+                                <button v-if="appRole === 'admin'" @click="openPasteOfficialTextModal('', '', '')" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold">
+                                    <i class="fas fa-paste mr-1"></i>粘贴官网文本解析
+                                </button>
                                 <button v-if="appRole === 'admin'" @click="openCustomPromptModal" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold">
                                     <i class="fas fa-sliders-h mr-1"></i>前端抓取需求说明
                                 </button>
@@ -707,6 +720,12 @@
                                     <button v-if="appRole === 'admin'" @click="runFullTraverseCrawl" :disabled="isPmSyncing" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-black shadow-sm disabled:opacity-50">
                                         <i :class="['fas mr-1', isPmSyncing ? 'fa-spinner fa-spin' : 'fa-play-circle']"></i>{{ isPmSyncing ? '遍历核验中...' : '启动遍历查找 (10条/轮)' }}
                                     </button>
+                                    <button v-if="appRole === 'admin'" @click="openBatchSnModal(pmFilter.brand, pmFilter.country)" class="px-3 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-xs font-bold">
+                                        <i class="fas fa-barcode mr-1"></i>批量SN查价
+                                    </button>
+                                    <button v-if="appRole === 'admin'" @click="openPlaywrightDispatchModal(null)" class="px-3 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-xs font-bold">
+                                        <i class="fas fa-terminal mr-1"></i>Playwright补抓
+                                    </button>
                                     <button v-if="appRole === 'admin'" @click="openCustomPromptModal" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-xs font-bold">
                                         <i class="fas fa-edit mr-1"></i>需求规则
                                     </button>
@@ -848,7 +867,10 @@
                                             <b>补齐指引：</b>{{ gap.adminActionGuide }}
                                         </div>
                                         <div v-if="appRole === 'admin'" class="flex flex-wrap gap-1 pt-1">
-                                            <button @click="editPortalEntry(gap.brand, gap.country)" class="px-2 py-0.5 bg-slate-800 text-white rounded text-[10px] font-bold">改网址/填SN</button>
+                                            <button v-if="(gap.missingType || '').includes('Playwright')" @click="openPlaywrightDispatchModal(gap)" class="px-2 py-0.5 bg-violet-600 text-white rounded text-[10px] font-bold">Playwright补抓</button>
+                                            <button v-if="(gap.missingType || '').includes('SN')" @click="openBatchSnModal(gap.brand, gap.country)" class="px-2 py-0.5 bg-teal-600 text-white rounded text-[10px] font-bold">批量填SN</button>
+                                            <button @click="openPasteOfficialTextModal(gap.brand, gap.country, gap.model)" class="px-2 py-0.5 bg-amber-600 text-white rounded text-[10px] font-bold">粘官网文本解析</button>
+                                            <button @click="editPortalEntry(gap.brand, gap.country)" class="px-2 py-0.5 bg-slate-800 text-white rounded text-[10px] font-bold">改网址/SN</button>
                                             <button @click="aiDiscoverPortalUrl(gap.brand, gap.country)" class="px-2 py-0.5 bg-indigo-600 text-white rounded text-[10px] font-bold">AI找网址</button>
                                             <button @click="openManualFillByGap(gap)" class="px-2 py-0.5 bg-emerald-600 text-white rounded text-[10px] font-bold">人工填实价</button>
                                         </div>
@@ -895,13 +917,17 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                             <div>
                                 <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
-                                    <i class="fas fa-sitemap text-sky-600"></i>全厂商 × 全国家官网价格查询网址与抓取技术库 ({{ filteredPortalRows.length }} / {{ pmPortalRows.length }} 项)
+                                    <i class="fas fa-sitemap text-sky-600"></i>官网备件价格查询网址与抓取技术库 (12厂商 × 13国)
                                 </h3>
-                                <p class="text-xs text-slate-500 mt-1">
-                                    全部网址、页面技术细节、获取方案及测试 SN 均保存在云端；管理员发现网址有误或缺少 SN 可直接在线修改，后续前端与后台自动刷新将立即采用新配置。
-                                </p>
+                                <p class="text-xs text-slate-500 mt-1">云端持久化存储，管理员发现错误网址或缺少 SN 可随时修改更新，供前端与后台后续刷新调用</p>
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button v-if="appRole === 'admin'" @click="openBatchSnModal(pmFilter.brand, pmFilter.country)" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-xs font-bold">
+                                    <i class="fas fa-barcode mr-1"></i>批量导入SN并查价
+                                </button>
+                                <button v-if="appRole === 'admin'" @click="openPlaywrightDispatchModal(null)" class="px-3.5 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-xs font-bold">
+                                    <i class="fas fa-robot mr-1"></i>Playwright 后台调度
+                                </button>
                                 <button @click="syncAllPmToCloud" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold">
                                     <i class="fas fa-cloud-upload-alt mr-1"></i>保存网址库到云端
                                 </button>
@@ -1394,6 +1420,8 @@ const App = {
         const pmPortalRegistry = ref({});
         const pmGapIssues = ref({});
         const pmTraverseLogs = ref([]);
+        const pmSnPool = ref([]);
+        const pmGithubConfig = reactive(JSON.parse(localStorage.getItem(`pc_ai_gh_cfg_${safeAppId}`) || '{"repo":"","token":""}'));
         const pmCustomPromptRule = ref('优先查询含税官方指导价；如官网需 SN/MTM 或未公开，请如实指出缺失项，绝不编造。');
         const pmMonitorLogs = ref([
             { time: `${actualTodayStr.value} 08:30:00`, level: 'info', message: '价格监控中台初始化完毕（已载入真实核验基线，零虚构官网优先）' }
@@ -1906,6 +1934,7 @@ const App = {
                 modelRequests: pmModelRequests.value,
                 portalRegistry: pmPortalRegistry.value,
                 gapIssues: pmGapIssues.value,
+                snPool: pmSnPool.value,
                 traverseLogs: pmTraverseLogs.value.slice(0, 150),
                 customPromptRule: pmCustomPromptRule.value,
                 logs: pmMonitorLogs.value.slice(0, 200),
@@ -2124,21 +2153,304 @@ const App = {
             manualEditPriceRow(row);
         };
 
-        // 未收录机型：AI 新增 & 普通用户需求审批
+        // ==========================================
+        // 4.1 批量 SN / MTM 录入与一次性查询入库
+        // ==========================================
+        const openBatchSnModal = async (defaultBrand = '', defaultCountry = '') => {
+            const brandOptions = [`<option value="">自动识别厂商</option>`, ...pmAllBrands.value.map(b => `<option value="${b}" ${b === defaultBrand ? 'selected' : ''}>${b}</option>`)].join('');
+            const countryOptions = PM_COUNTRIES.map(c => `<option value="${c.name}" ${(c.name === (defaultCountry || '中国')) ? 'selected' : ''}>${c.name}</option>`).join('');
+            const existingPreview = pmSnPool.value.slice(0, 8).map(s => `${s.brand || ''},${s.country || '中国'},${s.sn},${s.modelHint || ''}`).join('\n');
+
+            const { value: form } = await Swal.fire({
+                title: '批量 SN / MTM 录入与一次性查询',
+                width: 680,
+                html: `
+                    <div class="text-left text-xs space-y-3">
+                        <div class="bg-teal-50 border border-teal-200 p-2.5 rounded-lg text-teal-900">
+                            支持一次性粘贴几十条 SN / MTM / Service Tag（每行一条），无需逐个录入！<br/>
+                            <b>格式1（纯SN）：</b><code>PF4A1234</code>（自动使用下方默认厂商/国家）<br/>
+                            <b>格式2（带明细，逗号或Tab分隔）：</b><code>联想,中国,PF4A1234,ThinkPad X1 Carbon Gen 12</code>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label class="font-bold text-slate-600">默认厂商（纯SN行生效）</label><select id="bsn-brand" class="swal2-input !w-full !m-0 !mt-1 !text-xs">${brandOptions}</select></div>
+                            <div><label class="font-bold text-slate-600">默认国家（纯SN行生效）</label><select id="bsn-country" class="swal2-input !w-full !m-0 !mt-1 !text-xs">${countryOptions}</select></div>
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-700">批量 SN 列表（每行 1 条，可直接从 Excel 复制粘贴）</label>
+                            <textarea id="bsn-list" rows="7" class="w-full mt-1 p-2.5 border border-slate-300 rounded-lg font-mono text-xs outline-none focus:border-teal-500" placeholder="PF4A8899\n5CD3456789\n联想,中国,PF4A1234,ThinkPad X1 Carbon\n戴尔,中国,ABC1234,XPS 13 9340">${existingPreview}</textarea>
+                        </div>
+                        <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="bsn-run-llm" checked> 保存后立即一次性调用大模型批量识别机型并查询官网备件价
+                        </label>
+                    </div>`,
+                showCancelButton: true,
+                confirmButtonText: '确认批量执行',
+                preConfirm: () => {
+                    const raw = document.getElementById('bsn-list').value.trim();
+                    if (!raw) { Swal.showValidationMessage('请至少输入一条 SN / MTM'); return false; }
+                    const defBrand = document.getElementById('bsn-brand').value;
+                    const defCountry = document.getElementById('bsn-country').value || '中国';
+                    const runLlm = document.getElementById('bsn-run-llm').checked;
+                    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                    const items = lines.map(line => {
+                        const cols = line.split(/[,，\t]+/).map(s => s.trim());
+                        if (cols.length >= 3) return { brand: cols[0] || defBrand, country: cols[1] || defCountry, sn: cols[2], modelHint: cols[3] || '' };
+                        if (cols.length === 2) return { brand: defBrand || cols[0], country: defCountry, sn: cols[1], modelHint: '' };
+                        return { brand: defBrand, country: defCountry, sn: cols[0], modelHint: '' };
+                    }).filter(x => x.sn);
+                    if (!items.length) { Swal.showValidationMessage('未解析到有效 SN'); return false; }
+                    return { items, runLlm };
+                }
+            });
+            if (!form) return;
+
+            // 1. 批量去重写入云端 SN 池 & 官网网址库
+            const snMap = new Map(pmSnPool.value.map(x => [x.sn, x]));
+            form.items.forEach(item => {
+                snMap.set(item.sn, { ...item, addedAt: actualTodayStr.value });
+                if (item.brand && item.country) {
+                    const pKey = `${item.brand}__${item.country}`;
+                    const prev = pmPortalRegistry.value[pKey] || {};
+                    const prevSns = String(prev.sampleSn || '').split(/[,，\s]+/).filter(Boolean);
+                    if (!prevSns.includes(item.sn)) prevSns.push(item.sn);
+                    pmPortalRegistry.value[pKey] = { ...prev, url: prev.url || getOfficialPortalUrl(item.brand, item.country), sampleSn: prevSns.join(', '), updatedAt: Date.now() };
+                }
+            });
+            pmSnPool.value = Array.from(snMap.values());
+            await persistPriceMonitorData();
+
+            if (!form.runLlm) {
+                return Swal.fire({ icon: 'success', title: `已批量保存 ${form.items.length} 条 SN 到云端`, text: '后续后台与前端查价将自动携带这些 SN。' });
+            }
+
+            // 2. 一次性连续调用大模型批量识别并查价
+            isPmSyncing.value = true;
+            let addedModels = 0, verifiedPrices = 0, failedSns = 0;
+            Swal.fire({ title: `正在批量查询 ${form.items.length} 条 SN...`, html: '<div id="bsn-progress" class="text-xs font-mono text-slate-600">准备中...</div>', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+            for (let i = 0; i < form.items.length; i++) {
+                const it = form.items[i];
+                const progEl = document.getElementById('bsn-progress');
+                if (progEl) progEl.innerText = `进度 ${i + 1} / ${form.items.length}：正在核查 SN [${it.sn}] (${it.brand || '自动识别'} · ${it.country})...`;
+                const portalUrl = it.brand ? getOfficialPortalUrl(it.brand, it.country) : 'https://www.google.com';
+                try {
+                    const prompt = `你是严谨的3C备件核价员。今天是 ${actualTodayStr.value}。
+管理员提供了设备序列号/MTM：${it.sn}（提示厂商：${it.brand || '请识别'}，国家：${it.country}，机型提示：${it.modelHint || '无'}，官网入口：${portalUrl}）。
+附加要求：${pmCustomPromptRule.value || '无'}。
+请联网检索该 SN/MTM 对应的确切品牌、品类（平板/笔记本/二合一/台式机/显示器/打印机/配件类）、最小售卖机型标准名，以及该国官方公开的主要备件价格（如屏幕总成、主板、电池、键盘等）。
+【铁律】：严禁编造价格！只能返回有真实 http(s):// 来源链接的公开价格，查不到的部件不要放进 parts 数组。
+仅返回纯 JSON：{"brand":"厂商","category":"笔记本","model":"最小机型标准名","sourceUrl":"https://...","parts":[{"part":"屏幕总成","priceCny":1200,"origPrice":1200,"currency":"CNY","taxIncluded":true,"laborFee":null,"note":"说明"}],"note":"总体说明"}`;
+
+                    const data = parseJsonSafely(await callConfiguredLlm(prompt));
+                    const brand = data.brand || it.brand || '未知厂商';
+                    const category = PM_CATEGORIES.includes(data.category) ? data.category : '笔记本';
+                    const modelName = data.model || it.modelHint || `${brand} SN:${it.sn}`;
+
+                    if (!pmAllBrands.value.includes(brand)) pmCustomBrands.value.push(brand);
+                    if (!pmAllModels.value.some(m => m.brand === brand && m.name === modelName)) {
+                        pmCustomModels.value.push({ id: `sn_${Date.now()}_${i}`, brand, category, name: modelName, availableCountries: [it.country], isOffline: false });
+                        addedModels++;
+                    }
+                    const validParts = (Array.isArray(data.parts) ? data.parts : []).filter(p => Number(p.priceCny) > 0 && /^https?:\/\//i.test(p.sourceUrl || data.sourceUrl || ''));
+                    validParts.forEach(p => {
+                        const rKey = makeRowKey(brand, modelName, it.country, p.part);
+                        const prev = pmCalibratedMap.value[rKey];
+                        const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
+                        const cny = Number(p.priceCny);
+                        if (!prev || Number(prev.priceCny) !== cny) {
+                            anchors.push({ date: actualTodayStr.value, quarter: '2026Q4', priceCny: cny, origPrice: Number(p.origPrice || cny), currency: p.currency || 'CNY', note: `SN(${it.sn}) 批量核验: ${p.note || ''}` });
+                        }
+                        pmCalibratedMap.value[rKey] = { ...prev, priceCny: cny, origPrice: Number(p.origPrice || cny), currency: p.currency || 'CNY', taxIncluded: p.taxIncluded !== false, laborFee: p.laborFee || null, sourceUrl: p.sourceUrl || data.sourceUrl, note: `SN:${it.sn} · ${p.note || data.note || '批量查价入库'}`, historyAnchors: anchors, lastCheckedAt: actualTodayStr.value };
+                        delete pmGapIssues.value[rKey];
+                        verifiedPrices++;
+                    });
+                    pmTraverseLogs.value.unshift({ time: formatTime(Date.now()), brand, country: it.country, url: data.sourceUrl || portalUrl, usedPlaywright: false, status: validParts.length ? 'ok' : 'error', reason: validParts.length ? `批量SN[${it.sn}] 命中 ${validParts.length} 个备件实价并存云端` : `批量SN[${it.sn}] 仅识别机型，官网未公开单件价` });
+                } catch (err) {
+                    failedSns++;
+                    pmTraverseLogs.value.unshift({ time: formatTime(Date.now()), brand: it.brand || '未知', country: it.country, url: portalUrl, usedPlaywright: false, status: 'error', reason: `批量SN[${it.sn}] 查询异常: ${err.message}` });
+                }
+            }
+            await persistPriceMonitorData();
+            isPmSyncing.value = false;
+            Swal.fire({ icon: 'success', title: '批量 SN 查询完成并已同步云端', html: `<div class="text-xs space-y-1">处理 SN：<b>${form.items.length}</b> 条<br/>新增机型：<b>${addedModels}</b> 款<br/>入库真实备件价：<b class="text-emerald-600">${verifiedPrices}</b> 条<br/>异常/未公开：<b>${failedSns}</b> 条</div>` });
+        };
+
+        // ==========================================
+        // 4.2 官网动态页(Playwright) 闭环解决方案：一键调度 GitHub Actions 或 粘贴官网文本解析
+        // ==========================================
+        const openPlaywrightDispatchModal = async (gap = null) => {
+            const targetDesc = gap ? `针对遗留项：<b>${gap.brand} · ${gap.country} · ${gap.model} (${gap.part})</b>` : '针对华为/三星/OPPO/vivo 等需要真实浏览器渲染的官网动态价格页';
+            const { value: action } = await Swal.fire({
+                title: '官网动态页 (Playwright) 补抓与闭环方案',
+                width: 660,
+                html: `
+                    <div class="text-left text-xs space-y-3">
+                        <div class="bg-violet-50 border border-violet-200 p-3 rounded-lg text-violet-900 leading-relaxed">
+                            ${targetDesc}<br/>
+                            由于纯浏览器前端无法直接运行 Playwright，您可以任选以下 <b>2 种直接落地方案</b>（均 100% 真实官网来源，绝不造假）：
+                        </div>
+                        <div class="p-3 border border-slate-200 rounded-lg space-y-2">
+                            <div class="font-black text-slate-800">方案一：前端一键触发 GitHub Actions 后台 Playwright 抓取（推荐）</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input id="gh-repo" type="text" class="swal2-input !w-full !m-0 !text-xs" placeholder="GitHub仓库 (如: user/PC-AI-Insights)" value="${pmGithubConfig.repo || ''}">
+                                <input id="gh-token" type="password" class="swal2-input !w-full !m-0 !text-xs" placeholder="GitHub PAT (需 workflow 权限)" value="${pmGithubConfig.token || ''}">
+                            </div>
+                            <div class="text-[11px] text-slate-500">填一次即记住在本机，以后点确定即可直接唤醒后台 Chromium 跑批并自动回写 Firebase 云端。</div>
+                        </div>
+                        <div class="p-3 border border-amber-200 bg-amber-50/50 rounded-lg space-y-1.5">
+                            <div class="font-black text-amber-900">方案二：3秒即时补齐 —— 粘贴官网页面文本由 AI 自动提取入库</div>
+                            <div class="text-[11px] text-amber-800">如果您现在就想拿到结果：打开官网页面 → 选好机型后 <b>Ctrl+A 复制页面文字</b> → 点击下方黄色按钮粘贴，AI 会自动把全部部件与实价提取并存入云端！</div>
+                        </div>
+                    </div>`,
+                showDenyButton: true,
+                showCancelButton: true,
+                confirmButtonText: '🚀 立即触发 GitHub Playwright 抓取',
+                denyButtonText: '📋 改用「粘贴官网文本解析」即时入库',
+                cancelButtonText: '关闭',
+                preConfirm: () => {
+                    const repo = document.getElementById('gh-repo').value.trim();
+                    const token = document.getElementById('gh-token').value.trim();
+                    if (!repo || !repo.includes('/') || !token) {
+                        Swal.showValidationMessage('请填写正确的 GitHub 仓库 (owner/repo) 和 PAT 密钥，或点击黄色按钮使用即时文本解析');
+                        return false;
+                    }
+                    return { repo, token };
+                }
+            });
+
+            if (action && action.repo && action.token) {
+                pmGithubConfig.repo = action.repo;
+                pmGithubConfig.token = action.token;
+                localStorage.setItem(`pc_ai_gh_cfg_${safeAppId}`, JSON.stringify(pmGithubConfig));
+                try {
+                    Swal.fire({ title: '正在唤醒 GitHub Actions Playwright 引擎...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                    const res = await fetch(`https://api.github.com/repos/${action.repo}/actions/workflows/price_sync.yml/dispatches`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${action.token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ref: 'main', inputs: { scrape_mode: 'monthly_full' } })
+                    });
+                    if (!res.ok) {
+                        const errTxt = await res.text().catch(() => '');
+                        throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 120)} (请确认仓库主分支为 main 且 price_sync.yml 已上传)`);
+                    }
+                    pmTraverseLogs.value.unshift({ time: formatTime(Date.now()), brand: gap?.brand || '全厂商', country: gap?.country || '多国', url: `https://github.com/${action.repo}/actions`, usedPlaywright: true, status: 'ok', reason: '已从前端成功触发 GitHub Actions Playwright 后台抓取，约 3-5 分钟后自动回写云端' });
+                    await persistPriceMonitorData();
+                    Swal.fire({ icon: 'success', title: '已成功唤醒后台 Playwright！', html: `任务正在 GitHub 云端执行，约 3~5 分钟后会自动同步到本系统。<br/><a href="https://github.com/${action.repo}/actions" target="_blank" class="text-sky-600 font-bold underline">点击查看实时运行日志 →</a>` });
+                } catch (e) {
+                    Swal.fire({ icon: 'error', title: '触发失败', text: e.message });
+                }
+            } else if (action === false) {
+                // clicked Deny button -> 粘贴官网文本即时解析
+                openPasteOfficialTextModal(gap?.brand || '', gap?.country || '', gap?.model || '');
+            }
+        };
+
+        const openPasteOfficialTextModal = async (defaultBrand = '', defaultCountry = '', defaultModel = '') => {
+            const brandOpts = pmAllBrands.value.map(b => `<option value="${b}" ${b === (defaultBrand || '华为') ? 'selected' : ''}>${b}</option>`).join('');
+            const countryOpts = PM_COUNTRIES.map(c => `<option value="${c.name}" ${c.name === (defaultCountry || '中国') ? 'selected' : ''}>${c.name}</option>`).join('');
+            const defUrl = getOfficialPortalUrl(defaultBrand || '华为', defaultCountry || '中国');
+
+            const { value: form } = await Swal.fire({
+                title: '粘贴官网页面文本 → AI 自动结构化入库',
+                width: 680,
+                html: `
+                    <div class="text-left text-xs space-y-2.5">
+                        <div class="bg-amber-50 border border-amber-200 p-2.5 rounded text-amber-900">
+                            适用于华为/三星/联想等动态防爬页面：您在自己浏览器打开官网选好机型后，全选复制页面上的价格表文本粘到这里，AI 严格按您粘贴的原文提取所有部件价格并存云端，<b>零编造、3秒搞定</b>！
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label class="font-bold">厂商</label><select id="ptx-brand" class="swal2-input !w-full !m-0 !mt-1 !text-xs">${brandOpts}</select></div>
+                            <div><label class="font-bold">国家</label><select id="ptx-country" class="swal2-input !w-full !m-0 !mt-1 !text-xs">${countryOpts}</select></div>
+                        </div>
+                        <input id="ptx-model" type="text" class="swal2-input !w-full !m-0 !text-xs" placeholder="机型名称（留空则由AI从粘贴文本中自动识别）" value="${defaultModel || ''}">
+                        <input id="ptx-url" type="url" class="swal2-input !w-full !m-0 !text-xs" placeholder="官网来源网址 (必填 https://...)" value="${defUrl}">
+                        <textarea id="ptx-raw" rows="7" class="w-full p-2.5 border border-slate-300 rounded-lg text-xs outline-none focus:border-amber-500" placeholder="请把官网页面上看到的备件名称和价格直接 Ctrl+V 粘贴到这里..."></textarea>
+                    </div>`,
+                showCancelButton: true,
+                confirmButtonText: 'AI 解析并全部存入云端',
+                preConfirm: () => {
+                    const brand = document.getElementById('ptx-brand').value;
+                    const country = document.getElementById('ptx-country').value;
+                    const model = document.getElementById('ptx-model').value.trim();
+                    const url = document.getElementById('ptx-url').value.trim();
+                    const rawText = document.getElementById('ptx-raw').value.trim();
+                    if (!/^https?:\/\//i.test(url)) { Swal.showValidationMessage('请填写有效的官网来源链接'); return false; }
+                    if (rawText.length < 5) { Swal.showValidationMessage('请粘贴官网价格文本内容'); return false; }
+                    return { brand, country, model, url, rawText };
+                }
+            });
+            if (!form) return;
+
+            try {
+                Swal.fire({ title: '正在精准提取官网报价...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                const cMeta = PM_COUNTRIES.find(c => c.name === form.country) || { currency: 'CNY', rateToCny: 1 };
+                const prompt = `请严格从下方【官网真实复制文本】中提取所有备件价格，严禁编造文本中没有的数字！
+厂商：${form.brand}，国家：${form.country}，币种：${cMeta.currency}（对人民币参考汇率：${cMeta.rateToCny}），指定机型：${form.model || '请从文本识别'}。
+【官网文本】：
+${form.rawText.slice(0, 6000)}
+
+仅输出纯 JSON：{"model":"机型标准名","category":"品类(平板/笔记本/二合一/台式机/显示器/打印机/配件类)","parts":[{"part":"备件名称(尽量归类为屏幕总成/主板/电池/后盖/外壳/摄像头/键盘/C壳等)","origPrice":299,"priceCny":299,"currency":"${cMeta.currency}","laborFee":null,"doorFee":null,"note":"原文备注"}]}`;
+
+                const parsed = parseJsonSafely(await callConfiguredLlm(prompt));
+                const modelName = form.model || parsed.model || `${form.brand} 官网解析机型`;
+                const category = PM_CATEGORIES.includes(parsed.category) ? parsed.category : '平板';
+                if (!pmAllModels.value.some(m => m.brand === form.brand && m.name === modelName)) {
+                    pmCustomModels.value.push({ id: `paste_${Date.now()}`, brand: form.brand, category, name: modelName, availableCountries: [form.country], isOffline: false });
+                }
+                const parts = (Array.isArray(parsed.parts) ? parsed.parts : []).filter(p => Number(p.priceCny) > 0);
+                if (!parts.length) throw new Error('未能从粘贴文本中识别到有效价格数字');
+
+                parts.forEach(p => {
+                    const rKey = makeRowKey(form.brand, modelName, form.country, p.part);
+                    const prev = pmCalibratedMap.value[rKey];
+                    const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
+                    const cny = Number(p.priceCny);
+                    if (!prev || Number(prev.priceCny) !== cny) {
+                        anchors.push({ date: actualTodayStr.value, quarter: '2026Q4', priceCny: cny, origPrice: Number(p.origPrice || cny), currency: p.currency || cMeta.currency, note: `官网原文解析: ${p.note || ''}` });
+                    }
+                    pmCalibratedMap.value[rKey] = { ...prev, priceCny: cny, origPrice: Number(p.origPrice || cny), currency: p.currency || cMeta.currency, taxIncluded: true, laborFee: p.laborFee || null, doorFee: p.doorFee || null, sourceUrl: form.url, note: p.note || '官网原文AI解析入库', historyAnchors: anchors, lastCheckedAt: actualTodayStr.value };
+                    delete pmGapIssues.value[rKey];
+                });
+                pmHealthOverrides.value[`${form.brand}__${form.country}`] = { status: 'ok', reason: `官网原文解析入库 ${parts.length} 条 (${actualTodayStr.value})` };
+                pmTraverseLogs.value.unshift({ time: formatTime(Date.now()), brand: form.brand, country: form.country, url: form.url, usedPlaywright: false, status: 'ok', reason: `官网原文解析成功：${modelName} 入库 ${parts.length} 个部件实价并已存云端` });
+                await persistPriceMonitorData();
+                Swal.fire({ icon: 'success', title: `成功入库 ${parts.length} 条官网实价！`, text: `${form.brand} · ${modelName} (${form.country}) 已同步至云端并清除对应遗留。` });
+            } catch (e) {
+                Swal.fire({ icon: 'error', title: '解析失败', text: e.message });
+            }
+        };
+
         const openAddModelWithLlmModal = async (defaultKw = '') => {
-            const { value: kw } = await Swal.fire({ title: 'AI 联网识别并新增机型', input: 'text', inputValue: defaultKw, inputPlaceholder: '请输入完整机型名称（如：华为 MatePad Air 2025）', showCancelButton: true, confirmButtonText: '调用大模型识别并入库' });
+            const { value: kw } = await Swal.fire({
+                title: 'AI 联网识别并新增监控机型',
+                input: 'text',
+                inputValue: defaultKw,
+                inputPlaceholder: '请输入品牌与机型名称，如：联想 ThinkPad X1 Carbon 2025',
+                showCancelButton: true,
+                confirmButtonText: '调用大模型获取并入库'
+            });
             if (!kw || !kw.trim()) return;
             try {
-                Swal.fire({ title: '大模型识别中...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-                const prompt = `请识别电子产品机型「${kw.trim()}」的官方基础信息，返回纯 JSON：{"brand":"厂商中文名","category":"品类(平板/笔记本/二合一/台式机/显示器/打印机/配件类)","name":"官网售卖最小SKU标准名","availableCountries":["中国"]}`;
+                Swal.fire({ title: '正在调用大模型核查机型与上市国家...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                const prompt = `请核查3C产品「${kw.trim()}」的品牌、品类（平板/笔记本/二合一/台式机/显示器/打印机/配件类）、官方最小售卖机型标准名称，以及在以下13国中实际正式上市的国家列表：[${ALL_13.join('、')}]。
+仅返回纯 JSON：{"brand":"厂商名","category":"平板","name":"官方最小售卖机型标准名","availableCountries":["中国"]}`;
                 const info = parseJsonSafely(await callConfiguredLlm(prompt));
-                if (!info.brand || !info.name) throw new Error('模型未能识别有效品牌或机型名');
-                if (!pmAllBrands.value.includes(info.brand)) pmCustomBrands.value.push(info.brand);
-                pmCustomModels.value.push({ id: `cm_${Date.now()}`, brand: info.brand, category: PM_CATEGORIES.includes(info.category) ? info.category : '平板', name: info.name, availableCountries: Array.isArray(info.availableCountries) && info.availableCountries.length ? info.availableCountries : ['中国'], isOffline: false });
-                pmMonitorLogs.value.unshift({ time: formatTime(Date.now()), level: 'info', message: `管理员AI新增机型: [${info.brand}] ${info.name}` });
+                const brand = (info.brand || '').trim() || '其他厂商';
+                const category = PM_CATEGORIES.includes(info.category) ? info.category : '平板';
+                const name = (info.name || '').trim() || kw.trim();
+                const availableCountries = Array.isArray(info.availableCountries) && info.availableCountries.length
+                    ? info.availableCountries.filter(c => ALL_13.includes(c))
+                    : ['中国'];
+                if (!pmAllBrands.value.includes(brand)) pmCustomBrands.value.push(brand);
+                if (!pmAllModels.value.some(m => m.brand === brand && m.name === name)) {
+                    pmCustomModels.value.push({ id: `ai_${Date.now()}`, brand, category, name, availableCountries: availableCountries.length ? availableCountries : ['中国'], isOffline: false });
+                }
+                pmMonitorLogs.value.unshift({ time: formatTime(Date.now()), level: 'info', message: `AI 新增监控机型: ${brand} · ${name} (${availableCountries.join('/')})` });
                 await persistPriceMonitorData();
-                Swal.fire({ icon: 'success', title: '新机型已入库并同步云端', text: `[${info.brand}] ${info.name}` });
-            } catch (e) { Swal.fire({ icon: 'error', title: 'AI识别失败', text: e.message }); }
+                Swal.fire({ icon: 'success', title: '新机型已入库并同步云端', text: `${brand} · ${name}` });
+            } catch (e) {
+                Swal.fire({ icon: 'error', title: 'AI 新增机型失败', text: e.message });
+            }
         };
 
         const openRequestModelModal = async (defaultKw = '') => {
@@ -2152,7 +2464,7 @@ const App = {
         const rejectModelRequest = async (req) => { req.status = 'rejected'; await persistPriceMonitorData(); };
 
         // ==========================================
-        // 5. 宏观研报看板 (全面兼容历史对象/数组与不同字段名)
+        // 5. 宏观研报看板 (无损兼容所有历史/最新云端数据结构，绝不丢弃已归档内容)
         // ==========================================
         const currentReport = computed(() => reports.value.find(r => r.date === currentViewDate.value) || null);
         const changeViewDate = (delta) => {
@@ -2165,48 +2477,104 @@ const App = {
         const toEntriesList = (raw) => {
             if (!raw) return [];
             if (Array.isArray(raw)) return raw.filter(Boolean);
-            if (typeof raw === 'object') return Object.keys(raw).map(k => ({ _key: k, ...(typeof raw[k] === 'object' ? raw[k] : { content: raw[k] }) }));
+            if (typeof raw === 'object') return Object.keys(raw).map(k => ({ _key: k, ...(typeof raw[k] === 'object' && raw[k] !== null ? raw[k] : { content: raw[k] }) }));
             return [];
         };
+
+        // 通用无损正文提取器：无论历史研报用的是 content/analysis/insight/body/markdown/points/items/details 还是其他自定义字段，全部完整还原
+        const extractAnyText = (obj) => {
+            if (!obj) return '';
+            if (typeof obj === 'string') return obj.trim();
+            if (Array.isArray(obj)) {
+                return obj.map(item => {
+                    if (typeof item === 'string') return `• ${item}`;
+                    if (item && typeof item === 'object') {
+                        const title = item.title || item.heading || item.name || item.topic || '';
+                        const body = item.content || item.summary || item.detail || item.description || item.text || item.analysis || '';
+                        return title && body ? `【${title}】${body}` : (title || body || '');
+                    }
+                    return '';
+                }).filter(Boolean).join('\n');
+            }
+            if (typeof obj !== 'object') return String(obj);
+
+            const preferredKeys = [
+                'content', 'analysis', 'detail', 'details', 'text', 'summary', 'body', 'insight', 'insights',
+                'report', 'markdown', 'description', 'desc', 'conclusion', 'deepDive', 'overview',
+                'keyFindings', 'findings', 'highlights', 'points', 'news', 'articles', 'items', 'paragraphs', 'trends', 'impact'
+            ];
+            const chunks = [];
+            for (const k of preferredKeys) {
+                if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') {
+                    const txt = extractAnyText(obj[k]);
+                    if (txt) chunks.push(txt);
+                }
+            }
+            if (chunks.length > 0) return chunks.join('\n\n');
+
+            // 兜底：遍历对象里所有非元数据字符串/数组字段，确保绝不漏掉历史归档正文
+            const ignoreKeys = new Set(['id', '_key', 'moduleId', 'siteId', 'name', 'moduleName', 'siteName', 'title', 'sentiment', 'deconstructedIntents', 'intents', 'keywords', 'sources', 'references', 'date', 'updatedAt', 'timestamp', 'url', 'icon']);
+            for (const [k, v] of Object.entries(obj)) {
+                if (ignoreKeys.has(k) || v === null || v === undefined || v === '') continue;
+                const txt = extractAnyText(v);
+                if (txt && txt.length > 2) chunks.push(txt);
+            }
+            return chunks.join('\n\n');
+        };
+
+        const resolvedReportSummary = computed(() => {
+            const rep = currentReport.value;
+            if (!rep) return '暂无摘要';
+            const txt = extractAnyText(rep.summary || rep.executiveSummary || rep.overview || rep.macroSummary || rep.abstract || rep.brief);
+            return txt || '暂无摘要';
+        });
 
         const resolvedReportModules = computed(() => {
             const rep = currentReport.value;
             if (!rep) return [];
-            const rawList = toEntriesList(rep.modules || rep.moduleInsights || rep.sections);
+            const container = rep.modules || rep.moduleInsights || rep.moduleReports || rep.moduleData || rep.moduleResults || rep.sections || rep.industryModules || rep.data?.modules || rep.report?.modules;
+            const rawList = toEntriesList(container);
             const cfgList = settings.modules || [];
+
             if (rawList.length > 0 && cfgList.length === 0) {
                 return rawList.map((m, idx) => ({
                     key: m.id || m._key || `rm_${idx}`,
-                    name: m.name || m.moduleName || m.title || `模块 ${idx + 1}`,
+                    name: m.name || m.moduleName || m.title || m._key || `模块 ${idx + 1}`,
                     sentiment: m.sentiment || '',
                     deconstructedIntents: m.deconstructedIntents || m.intents || m.keywords || [],
-                    content: m.content || m.analysis || m.detail || m.text || m.summary || '',
+                    content: extractAnyText(m),
                     sources: m.sources || m.references || []
                 }));
             }
             const used = new Set();
             const mapped = cfgList.map((mod, idx) => {
-                let hit = rawList.find((m, i) => !used.has(i) && (m.id === mod.id || m.moduleId === mod.id || m._key === mod.id || m.name === mod.name || m.moduleName === mod.name || m.title === mod.name));
-                if (!hit && rawList[idx] && !used.has(idx)) hit = rawList[idx];
-                if (hit) used.add(rawList.indexOf(hit));
+                let hitIdx = rawList.findIndex((m, i) => !used.has(i) && (
+                    m.id === mod.id || m.moduleId === mod.id || m._key === mod.id ||
+                    m.name === mod.name || m.moduleName === mod.name || m.title === mod.name || m._key === mod.name
+                ));
+                if (hitIdx === -1 && mod.name) {
+                    hitIdx = rawList.findIndex((m, i) => !used.has(i) && String(m.name || m.moduleName || m.title || m._key || '').includes(mod.name.slice(0, 4)));
+                }
+                if (hitIdx === -1 && rawList[idx] && !used.has(idx)) hitIdx = idx;
+                const hit = hitIdx >= 0 ? rawList[hitIdx] : null;
+                if (hitIdx >= 0) used.add(hitIdx);
                 return {
                     key: mod.id || `cfg_${idx}`,
-                    name: mod.name,
+                    name: hit?.name || hit?.moduleName || hit?.title || mod.name,
                     sentiment: hit?.sentiment || '',
                     deconstructedIntents: hit?.deconstructedIntents || hit?.intents || hit?.keywords || [],
-                    content: hit?.content || hit?.analysis || hit?.detail || hit?.text || hit?.summary || '',
+                    content: hit ? extractAnyText(hit) : '',
                     sources: hit?.sources || hit?.references || []
                 };
             });
-            // 把历史研报里多出来的模块也完整保留展示，绝不丢弃
             rawList.forEach((m, idx) => {
                 if (!used.has(idx)) {
                     mapped.push({
                         key: m.id || m._key || `extra_${idx}`,
-                        name: m.name || m.moduleName || m.title || `补充模块 ${idx + 1}`,
+                        name: m.name || m.moduleName || m.title || m._key || `归档模块 ${idx + 1}`,
                         sentiment: m.sentiment || '',
-                        deconstructedIntents: m.deconstructedIntents || m.intents || [],
-                        content: m.content || m.analysis || m.detail || m.text || m.summary || '',
+                        deconstructedIntents: m.deconstructedIntents || m.intents || m.keywords || [],
+                        content: extractAnyText(m),
                         sources: m.sources || m.references || []
                     });
                 }
@@ -2217,25 +2585,27 @@ const App = {
         const resolvedReportWebsites = computed(() => {
             const rep = currentReport.value;
             if (!rep) return [];
-            const rawList = toEntriesList(rep.websites || rep.websiteInsights || rep.competitors);
+            const container = rep.websites || rep.websiteInsights || rep.coreWebsites || rep.websiteReports || rep.competitors || rep.ecosystems || rep.data?.websites;
+            const rawList = toEntriesList(container);
             const cfgList = settings.coreWebsites || [];
             if (rawList.length > 0 && cfgList.length === 0) {
                 return rawList.map((w, idx) => ({
                     key: w.id || w._key || `rw_${idx}`,
-                    name: w.name || w.siteName || w.title || `竞品生态 ${idx + 1}`,
-                    content: w.content || w.analysis || w.summary || w.text || '',
-                    sources: w.sources || []
+                    name: w.name || w.siteName || w.title || w._key || `竞品生态 ${idx + 1}`,
+                    content: extractAnyText(w),
+                    sources: w.sources || w.references || []
                 }));
             }
             const used = new Set();
             const mapped = cfgList.map((site, idx) => {
-                let hit = rawList.find((w, i) => !used.has(i) && (w.id === site.id || w.siteId === site.id || w._key === site.id || w.name === site.name || w.siteName === site.name));
-                if (!hit && rawList[idx] && !used.has(idx)) hit = rawList[idx];
-                if (hit) used.add(rawList.indexOf(hit));
-                return { key: site.id || `ws_${idx}`, name: site.name, content: hit?.content || hit?.analysis || hit?.summary || hit?.text || '', sources: hit?.sources || [] };
+                let hitIdx = rawList.findIndex((w, i) => !used.has(i) && (w.id === site.id || w.siteId === site.id || w._key === site.id || w.name === site.name || w.siteName === site.name || w._key === site.name));
+                if (hitIdx === -1 && rawList[idx] && !used.has(idx)) hitIdx = idx;
+                const hit = hitIdx >= 0 ? rawList[hitIdx] : null;
+                if (hitIdx >= 0) used.add(hitIdx);
+                return { key: site.id || `ws_${idx}`, name: hit?.name || hit?.siteName || site.name, content: hit ? extractAnyText(hit) : '', sources: hit?.sources || hit?.references || [] };
             });
             rawList.forEach((w, idx) => {
-                if (!used.has(idx)) mapped.push({ key: w.id || w._key || `exw_${idx}`, name: w.name || w.siteName || `生态动态 ${idx + 1}`, content: w.content || w.analysis || w.summary || w.text || '', sources: w.sources || [] });
+                if (!used.has(idx)) mapped.push({ key: w.id || w._key || `exw_${idx}`, name: w.name || w.siteName || w._key || `生态动态 ${idx + 1}`, content: extractAnyText(w), sources: w.sources || w.references || [] });
             });
             return mapped;
         });
@@ -2380,12 +2750,14 @@ const App = {
                     if (Array.isArray(localPm.modelRequests)) pmModelRequests.value = localPm.modelRequests;
                     if (localPm.portalRegistry) pmPortalRegistry.value = localPm.portalRegistry;
                     if (localPm.gapIssues) pmGapIssues.value = localPm.gapIssues;
+                    if (Array.isArray(localPm.snPool)) pmSnPool.value = localPm.snPool;
                     if (Array.isArray(localPm.traverseLogs)) pmTraverseLogs.value = localPm.traverseLogs;
                     if (localPm.customPromptRule) pmCustomPromptRule.value = localPm.customPromptRule;
                     if (Array.isArray(localPm.logs)) pmMonitorLogs.value = localPm.logs;
                 }
             } catch (_) {}
 
+            let hasAutoSelectedArchive = false;
             try {
                 await signInAnonymously(auth).catch(() => {});
                 onValue(dbRef(db, `artifacts/${safeAppId}/settings/config`), (snap) => {
@@ -2401,6 +2773,11 @@ const App = {
                         if (data[k] && typeof data[k] === 'object') arr.push({ id: k, date: data[k].date || k, ...data[k] });
                     });
                     reports.value = arr.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    // 首次载入时，若今日尚无研报但云端有历史归档，自动定位到最近一份已归档研报
+                    if (!hasAutoSelectedArchive && reports.value.length > 0 && !reports.value.some(r => r.date === currentViewDate.value)) {
+                        currentViewDate.value = reports.value[0].date;
+                    }
+                    hasAutoSelectedArchive = true;
                 });
 
                 onValue(dbRef(db, `artifacts/${safeAppId}/priceMonitor`), (snap) => {
@@ -2415,6 +2792,7 @@ const App = {
                         if (Array.isArray(val.modelRequests)) pmModelRequests.value = val.modelRequests;
                         if (val.portalRegistry) pmPortalRegistry.value = val.portalRegistry;
                         if (val.gapIssues) pmGapIssues.value = val.gapIssues;
+                        if (Array.isArray(val.snPool)) pmSnPool.value = val.snPool;
                         if (Array.isArray(val.traverseLogs)) pmTraverseLogs.value = val.traverseLogs;
                         if (val.customPromptRule) pmCustomPromptRule.value = val.customPromptRule;
                         if (Array.isArray(val.logs)) pmMonitorLogs.value = val.logs;
@@ -2439,7 +2817,7 @@ const App = {
             isLoading, authError, cloudStatus, appRole, userName, activeTab, loginForm,
             handleLogin, handleLogout,
             actualTodayStr, currentViewDate, changeViewDate, currentReport, isGenerating, lastApiError,
-            generateDailyReport, superHighlight, settings, resolvedReportModules, resolvedReportWebsites,
+            generateDailyReport, superHighlight, settings, resolvedReportSummary, resolvedReportModules, resolvedReportWebsites,
             getSentimentClass, getSentimentText, hasValidChartData,
             PM_COUNTRIES, PM_CATEGORIES, PM_SUBTABS, PM_SERIES_COLORS,
             pmSubTab, isPmSyncing, pmAllBrands, pmAllModels, pmOfflineCount, pmRecords,
@@ -2452,8 +2830,9 @@ const App = {
             pmAlertsList, pmAlertsPage, pmAlertsTotalPages, paginatedPmAlerts,
             pmListPage, pmListTotalPages, paginatedPmList,
             pmFullTableFilter, pmFullTablePage, pmFullTableStats, filteredPmFullTable, pmFullTableTotalPages, paginatedPmFullTable,
-            openGapIssuesList, openGapIssuesCount, pmTraverseLogs, pmCustomPromptRule,
+            openGapIssuesList, openGapIssuesCount, pmTraverseLogs, pmCustomPromptRule, pmSnPool,
             viewRowTrend, toggleModelOffline, exportFullTableCsv, runFullTraverseCrawl, openCustomPromptModal, openManualFillByGap,
+            openBatchSnModal, openPlaywrightDispatchModal, openPasteOfficialTextModal,
             pmPortalRows, filteredPortalRows, pmPortalPage, pmPortalTotalPages, paginatedPortalRows, editPortalEntry, aiDiscoverPortalUrl,
             pmWatchlist, isModelWatched, toggleWatchModel, getModelVerifiedCount,
             pmMonitorHealth, pmMonitorStats, pmMonitorStatusFilter, pmMonitorPage, pmMonitorTotalPages, paginatedPmMonitor,
