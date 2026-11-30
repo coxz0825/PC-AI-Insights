@@ -2,14 +2,13 @@ name: 备件价格采集与云端校准引擎 (月度全量 + 每日缺漏补抓
 
 on:
 schedule:
-# 每日 UTC 00:30 (北京时间 08:30) 自动运行：
-# - 每月1号自动执行「月度全量刷新 + 下线机型云端留档」
-# - 每月2~31号自动执行「每日缺漏补抓」（已有完整数据跳过，仅重试缺漏/失败项）
+# 每天北京时间 08:30 自动运行（UTC 00:30）
+# 每月 1 号自动执行 monthly_full 全量刷新与下线归档，其余日期执行 daily_missing 补抓缺漏
 - cron: '30 0 * * *'
 workflow_dispatch:
 inputs:
 scrape_mode:
-description: '选择抓取模式 (auto=自动判断 / monthly_full=强制全量 / daily_missing=仅补抓缺漏)'
+description: '运行模式（monthly_full=全量刷新 / daily_missing=仅补抓缺漏 / auto=按日期自动判断）'
 required: true
 default: 'monthly_full'
 type: choice
@@ -17,30 +16,37 @@ options:
 - monthly_full
 - daily_missing
 - auto
+target_brands:
+description: '指定抓取品牌（默认 all，或填 华为 / 华为,小米,OPPO,vivo,Apple）'
+required: false
+default: 'all'
+type: string
 
 jobs:
-scrape-parts-prices:
+sync-sparepart-prices:
 runs-on: ubuntu-latest
-timeout-minutes: 35
+timeout-minutes: 40
 
 steps:
   - name: 1. 拉取仓库代码
     uses: actions/checkout@v4
 
-  - name: 2. 安装 Node.js 20
+  - name: 2. 配置 Node.js 20 环境
     uses: actions/setup-node@v4
     with:
       node-version: '20'
 
-  - name: 3. 安装 Playwright 及 Chromium 无头浏览器
+  - name: 3. 安装 Playwright 及 Chromium 浏览器
     run: |
-      npm init -y || true
+      npm init -y
       npm install playwright
-      npx playwright install --with-deps chromium
+      npx playwright install chromium
+      npx playwright install-deps chromium
 
   - name: 4. 运行备件价格采集与云端增量校准脚本
     env:
       SCRAPE_MODE: ${{ github.event.inputs.scrape_mode || 'auto' }}
+      TARGET_BRANDS: ${{ github.event.inputs.target_brands || 'all' }}
       FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
       SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
