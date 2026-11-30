@@ -1,0 +1,21 @@
+{
+  "name": "pc-ai-insights",
+  "version": "1.1.0",
+  "private": true,
+  "description": "平板与PC信息洞察平台：每日研报 + 跨国备件价格监控（静态前端 + GitHub Actions 采集）",
+  "scripts": {
+    "test": "node tools/test-all.js",
+    "check": "node tools/check-consistency.js",
+    "serve": "node tools/dev-server.js",
+    "smoke": "node tools/smoke-ui.js",
+    "models": "node tools/export_models.js",
+    "scrape": "node price_scraper.js",
+    "scrape:dry": "node price_scraper.js --dry-run"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}

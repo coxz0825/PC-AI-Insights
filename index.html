@@ -1750,11 +1750,19 @@ const App = {
         });
 
         let pmChartInstance = null;
+        // ECharts 若在容器尚未完成布局（高度 0）时初始化，会画出 0 高画布且之后不再自适应，
+        // 表现为「图表区一片空白」。这里初始化后立即 resize，并在下一帧再兜一次。
+        const fitChart = (inst) => {
+            if (!inst) return;
+            try { inst.resize(); } catch (_) {}
+            requestAnimationFrame(() => { try { inst.resize(); } catch (_) {} });
+        };
         const renderPmTrendChart = () => {
             if (activeTab.value !== 'pricemonitor' || pmSubTab.value !== 'trend') return;
             const dom = document.getElementById('pmTrendChart');
             if (!dom || typeof echarts === 'undefined') return;
             if (!pmChartInstance) pmChartInstance = echarts.init(dom);
+            fitChart(pmChartInstance);
             const { parts, rows } = pmTrendTableData.value;
             const xLabels = rows.map(r => r.anchor);
             const series = [];
@@ -1776,6 +1784,7 @@ const App = {
                 yAxis: [{ type: 'value', name: '备件(CNY)' }, { type: 'value', name: '整机(CNY)', show: hasDevice, splitLine: { show: false } }],
                 series
             }, true);
+            fitChart(pmChartInstance);
         };
         watch([pmSubTab, pmTrendModel, pmTrendCountry], () => nextTick(renderPmTrendChart));
 
@@ -2714,6 +2723,7 @@ ${form.rawText.slice(0, 6000)}
             const dom = document.getElementById('mainChart');
             if (!dom || typeof echarts === 'undefined') return;
             if (!mainChartInstance) mainChartInstance = echarts.init(dom);
+            fitChart(mainChartInstance);
             const data = getResolvedChartData();
             mainChartInstance.setOption({
                 tooltip: { trigger: 'axis' },
@@ -2721,8 +2731,13 @@ ${form.rawText.slice(0, 6000)}
                 yAxis: { type: 'value' },
                 series: [{ type: 'bar', data: data.map(x => x.value || x.count || 0), itemStyle: { color: '#0284c7', borderRadius: [6, 6, 0, 0] } }]
             }, true);
+            fitChart(mainChartInstance);
         };
         watch([currentReport, activeTab], () => nextTick(renderMainChart));
+        window.addEventListener('resize', () => {
+            if (pmChartInstance) { try { pmChartInstance.resize(); } catch (_) {} }
+            if (mainChartInstance) { try { mainChartInstance.resize(); } catch (_) {} }
+        });
 
         const generateDailyReport = async () => {
             isGenerating.value = true;
@@ -2894,7 +2909,7 @@ ${form.rawText.slice(0, 6000)}
         return {
             isLoading, authError, cloudStatus, appRole, userName, activeTab, loginForm,
             handleLogin, handleLogout,
-            actualTodayStr, currentViewDate, changeViewDate, currentReport, isGenerating, lastApiError,
+            actualTodayStr, currentViewDate, changeViewDate, currentReport, isGenerating, lastApiError, reports,
             generateDailyReport, superHighlight, settings, resolvedReportSummary, resolvedReportModules, resolvedReportWebsites,
             getSentimentClass, getSentimentText, hasValidChartData,
             PM_COUNTRIES, PM_CATEGORIES, PM_SUBTABS, PM_SERIES_COLORS,

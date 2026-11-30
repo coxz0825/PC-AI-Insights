@@ -31,6 +31,10 @@ const SAFE_APP_ID = (
 const RAW_MODE = (process.env.SCRAPE_MODE || 'auto').trim();
 const TARGET_BRANDS_RAW = (process.env.TARGET_BRANDS || 'all').trim();
 const HEADLESS_MODE = process.env.HEADLESS !== 'false';
+// 本地演练：--dry-run 或 DRY_RUN=1 时照常抓取/解析/合并，但不写回云端
+const DRY_RUN = /^(1|true|yes|on)$/i.test(String(process.env.DRY_RUN || '').trim()) || process.argv.includes('--dry-run');
+// 本地小样本：MAX_API_PER_RUN=3 可把单轮大模型核验压到 3 条，方便快速验证
+const MAX_API_OVERRIDE = Number(process.env.MAX_API_PER_RUN || 0) || 0;
 
 const TARGET_BRAND_SET = TARGET_BRANDS_RAW.toLowerCase() === 'all'
   ? null
@@ -60,6 +64,11 @@ async function fbGet(path) {
 }
 
 async function fbPut(path, payload) {
+  if (DRY_RUN) {
+    const size = JSON.stringify(payload).length;
+    console.log(`[DRY-RUN] 跳过云端写入: ${path}（约 ${(size / 1024).toFixed(1)} KB，未改动线上数据）`);
+    return payload;
+  }
   const url = `${FIREBASE_DB_URL}/${path}.json`;
   const res = await fetch(url, {
     method: 'PUT',
@@ -755,7 +764,7 @@ async function queryPriceViaLlm(target, apiConfig, dateInfo, extraRequirement, p
 async function main() {
   const dateInfo = getBeijingDateInfo();
   const effectiveMode = RAW_MODE === 'auto' ? (dateInfo.day === 1 ? 'monthly_full' : 'daily_missing') : RAW_MODE;
-  console.log(`=== 启动方案一 XHR 直连采集引擎 | 北京时间: ${dateInfo.dateStr} (${dateInfo.quarter}) | 模式: ${effectiveMode} | 品牌范围: ${TARGET_BRANDS_RAW} ===`);
+  console.log(`=== 启动方案一 XHR 直连采集引擎 | 北京时间: ${dateInfo.dateStr} (${dateInfo.quarter}) | 模式: ${effectiveMode} | 品牌范围: ${TARGET_BRANDS_RAW}${DRY_RUN ? ' | DRY-RUN（不写云端）' : ''} ===`);
 
   const [cloudSettings, existingPm] = await Promise.all([
     fbGet(`artifacts/${SAFE_APP_ID}/settings/config`).catch(() => ({})),
@@ -1046,7 +1055,7 @@ async function main() {
       .map(x => x.t);
 
     let apiAttempted = 0;
-    const maxApiPerRun = effectiveMode === 'monthly_full' ? 40 : 12;
+    const maxApiPerRun = MAX_API_OVERRIDE || (effectiveMode === 'monthly_full' ? 40 : 12);
     pushLog(`[队列] 本轮联网核验候选 ${orderedTargets.length} 个（机型 ${modelSeeds.length} 款 × 全部件），上限 ${maxApiPerRun} 个`, 'info');
 
     for (const target of orderedTargets) {
@@ -1163,6 +1172,11 @@ async function main() {
     lastSyncAt: dateInfo.timestamp,
     lastSyncMode: effectiveMode
   };
+
+  if (DRY_RUN) {
+    console.log(`=== DRY-RUN 结束（未写入云端）| 变动 ${changedCount} | 无变动跳过 ${unchangedSkipped} | 失败入队 ${failedCount} | 本地价格记录 ${Object.keys(calibratedMap).length} 条 ===`);
+    return;
+  }
 
   await fbPut(`artifacts/${SAFE_APP_ID}/priceMonitor`, nextPayload);
   console.log(`=== 云端同步完成！变动归档: ${changedCount} | 无变动跳过: ${unchangedSkipped} | 透明失败入队: ${failedCount} ===`);

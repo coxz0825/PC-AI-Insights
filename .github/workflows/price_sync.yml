@@ -43,7 +43,7 @@ jobs:
 
       - name: 3. 安装 Playwright 及 Chromium 浏览器
         run: |
-          npm init -y >/dev/null 2>&1 || true
+          [ -f package.json ] || npm init -y
           npm install playwright
           npx playwright install chromium
           npx playwright install-deps chromium

@@ -16,8 +16,9 @@
 | `.github/workflows/price_sync.yml` | 每天 08:30 跑价格采集（每月 1 号全量，其余补缺） |
 | `config/base_models.json` | 由前端基础机型库导出，供采集端按「机型 × 国家 × 部件」排队 |
 | `config/xhr_endpoints.json` | **可选**：手抄的官网 XHR 接口，填了就走方案一直连 |
-| `tools/` | 一致性校验 / 机型库导出 / 解析器冒烟测试 |
+| `tools/` | 一致性校验 / 机型库导出 / 解析器冒烟 / 工作流结构 / 本地服务 / 自动点测 |
 | `scripts/run-local.ps1` | 本机跑采集（住宅 IP，绕开机房封锁） |
+| `TESTING.md` | 本地测试流程与上线前检查清单 |
 
 ## 部件体系
 
@@ -65,12 +66,13 @@
 ## 本地校验
 
 ```bash
-node tools/check-consistency.js   # 前后端部件表 / 别名 / 色板 / 机型库一致性
-node tools/test-extractor.js      # 官网 JSON -> 标准部件名 的解析回归
-node tools/export_models.js       # 改完 PM_BASE_MODELS 后重新导出机型库
+npm test                          # 一键自检：语法 / 部件一致性 / 解析器 / 工作流结构
+npm run serve                     # 本地预览 http://127.0.0.1:5173/index.html
+npm run smoke                     # 浏览器自动点测（需 playwright），截图到 test-artifacts/
+npm run scrape:dry -- --brands 华为  # 采集演练，不写云端
 ```
 
-改完 `index.html` 或 `price_scraper.js` 请至少跑前两条。
+改完 `index.html` 或 `price_scraper.js` 至少跑一遍 `npm test`。完整流程见 [TESTING.md](TESTING.md)。
 
 ## 已知边界
 
