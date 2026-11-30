@@ -1,0 +1,79 @@
+# PC-AI-Insights
+
+平板 / PC 行业研报 + 跨国备件价格监控。纯静态前端（Vue 3 CDN）+ Firebase Realtime Database + 两个 GitHub Actions 采集任务，无构建步骤。
+
+线上：<https://pc-ai-insights.vercel.app>
+
+## 目录结构
+
+| 路径 | 作用 |
+|---|---|
+| `index.html` | 整个前端（单文件 Vue 3）：宏观研报看板 / 部件价格监控 / 行业日历 / 管理后台 |
+| `config.js` | Firebase Web 配置（缺省时前端使用内置配置） |
+| `auto_task.js` | 每日研报生成（DeepSeek），写入 `reports/<日期>` |
+| `price_scraper.js` | 备件价格采集：XHR 直连 → Playwright 嗅探 → 大模型联网核验 → 增量写回 |
+| `.github/workflows/daily_report.yml` | 每天 08:00（北京时间）跑研报 |
+| `.github/workflows/price_sync.yml` | 每天 08:30 跑价格采集（每月 1 号全量，其余补缺） |
+| `config/base_models.json` | 由前端基础机型库导出，供采集端按「机型 × 国家 × 部件」排队 |
+| `config/xhr_endpoints.json` | **可选**：手抄的官网 XHR 接口，填了就走方案一直连 |
+| `tools/` | 一致性校验 / 机型库导出 / 解析器冒烟测试 |
+| `scripts/run-local.ps1` | 本机跑采集（住宅 IP，绕开机房封锁） |
+
+## 部件体系
+
+前端的 `PM_CATEGORY_PARTS` 与采集端的 `CATEGORY_PARTS` 必须完全一致，由 `tools/check-consistency.js` 强制校验。
+
+| 品类 | 部件数 | 部件 |
+|---|---|---|
+| 平板 | 9 | 屏幕总成、主板、电池、后盖/外壳、摄像头、充电口/小板、硬盘(SSD/存储)、内存、扬声器/麦克风 |
+| 笔记本 | 11 | 屏幕总成、主板、电池、键盘/C壳、风扇/散热模组、电源适配器、硬盘(SSD)、内存、后壳/D壳、摄像头、扬声器/网卡 |
+| 二合一 | 11 | 屏幕总成、主板、电池、磁吸键盘、支架/后盖、硬盘(SSD)、内存、摄像头、扬声器/麦克风、充电口/小板、电源适配器 |
+| 台式机 | 8 | 主板、电源模块、散热器/风扇、内存、硬盘(SSD)、显卡/扩展卡、机箱/后壳、扬声器/网卡 |
+| 显示器 | 7 | 屏幕面板、驱动主板、电源板、底座支架、后壳/外壳、摄像头、接口/线缆 |
+| 打印机 | 9 | 打印头/喷头、硒鼓/粉盒、定影组件、扫描模组、进纸组件、主板、电源板、后壳/外壳、内存 |
+| 配件类 | 4 | 配件本体换新、笔尖/替换头、接收器/线缆、键帽/转轴 |
+
+改名兼容：`PM_PART_ALIASES` 把旧部件名映射到现行名字，避免历史已入库实价丢失；被"拆分"的部件（如台式机 `内存/SSD模组` → `内存` + `硬盘(SSD)`）不继承，必须重新采集。官网其他叫法会以「扩展」标签兜底展示，不会静默丢弃。
+
+## 数据采集
+
+### 方式一：GitHub Actions（默认）
+
+仓库 Secrets 里配置 `DEEPSEEK_API_KEY`、`GEMINI_API_KEY`，`price_sync.yml` 每天自动跑；也可在 Actions 页面手动 `Run workflow`，填 `scrape_mode` / `target_brands`。
+
+### 方式二：本机定时跑（推荐用于国内官网）
+
+机房 IP 常被 Akamai / Cloudflare 拦，办公室/住宅网络成功率高得多：
+
+```powershell
+.\scripts\run-local.ps1 -Mode monthly_full
+# 首次调接口时开真浏览器看它点了什么
+.\scripts\run-local.ps1 -Headful
+```
+
+配合 Windows 任务计划程序，每月 1 号定时执行即可，结果照样写回同一个 Firebase。
+
+### 方案一：直连官网 XHR（最稳，优先做这个）
+
+1. 浏览器打开官网备件价页面，F12 → Network → Fetch/XHR；
+2. 点一次机型，找到返回价格 JSON 的那条请求，复制 URL / Method / Body；
+3. 复制 `config/xhr_endpoints.example.json` 为 `config/xhr_endpoints.json`，键名用 `price_scraper.js` 里 `XHR_SITE_PROFILES` 的 id（如 `华为__中国`）；
+4. 之后脚本每次先直连该接口，失败才回退 Playwright，Playwright 失败再回退大模型核验。
+
+探测到的接口也会自动回写云端 `xhrEndpoints`，下次无需人工再填。
+
+## 本地校验
+
+```bash
+node tools/check-consistency.js   # 前后端部件表 / 别名 / 色板 / 机型库一致性
+node tools/test-extractor.js      # 官网 JSON -> 标准部件名 的解析回归
+node tools/export_models.js       # 改完 PM_BASE_MODELS 后重新导出机型库
+```
+
+改完 `index.html` 或 `price_scraper.js` 请至少跑前两条。
+
+## 已知边界
+
+- 华为 / 小米 / OPPO / vivo / Apple：有公开价目接口，XHR 直连最有效；
+- 联想（需 MTM/SN）、惠普（PartSurfer 需 PN/SN）、戴尔（Service Tag）：官网不公开全量价表，只能靠补 SN + 大模型核验 + 人工录入；
+- 前端登录口令、大模型 Key 目前保存在客户端/云端配置里，公网部署前建议改为后端鉴权。

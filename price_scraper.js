@@ -12,6 +12,8 @@
  */
 
 const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
 
 // ==========================================
 // 1. 环境变量、北京时间与 Firebase REST 工具
@@ -139,6 +141,98 @@ const XHR_SITE_PROFILES = [
     xhrUrlKeywords: ['pricing', 'repair', 'estimate', 'service', 'ipad', 'mac', 'matrix'],
     clickCategories: ['iPad', '电池', '屏幕'],
     modelSelectors: ['select option', '.model-selector']
+  },
+  // ---- 以下品牌官网强依赖 SN/MTM 或为静态价目页：只做「单页 XHR 嗅探」，不盲目点选机型，避免空跑拉长任务时长 ----
+  {
+    id: '三星__中国',
+    brand: '三星',
+    country: '中国',
+    currency: 'CNY',
+    fxRate: 1,
+    portalUrl: 'https://www.samsung.com/cn/support/repair/',
+    defaultDoorFee: null,
+    snRequired: false,
+    xhrUrlKeywords: ['repair', 'price', 'spare', 'part', 'service', 'repairPrice', 'support'],
+    clickCategories: ['平板', '笔记本'],
+    modelSelectors: ['.product-item', '.model-item', 'li[data-model]']
+  },
+  {
+    id: '联想__中国',
+    brand: '联想',
+    country: '中国',
+    currency: 'CNY',
+    fxRate: 1,
+    portalUrl: 'https://newsupport.lenovo.com.cn/',
+    defaultDoorFee: null,
+    snRequired: true,
+    xhrUrlKeywords: ['spare', 'part', 'price', 'material', 'repair', 'warranty', 'query', 'product'],
+    clickCategories: [],
+    modelSelectors: []
+  },
+  {
+    id: '惠普__中国',
+    brand: '惠普',
+    country: '中国',
+    currency: 'CNY',
+    fxRate: 1,
+    portalUrl: 'https://support.hp.com/cn-zh',
+    defaultDoorFee: null,
+    snRequired: true,
+    xhrUrlKeywords: ['part', 'price', 'spare', 'product', 'repair', 'support'],
+    clickCategories: [],
+    modelSelectors: []
+  },
+  {
+    id: '戴尔__中国',
+    brand: '戴尔',
+    country: '中国',
+    currency: 'CNY',
+    fxRate: 1,
+    portalUrl: 'https://www.dell.com/support/home/zh-cn',
+    defaultDoorFee: null,
+    snRequired: true,
+    xhrUrlKeywords: ['part', 'price', 'spare', 'product', 'repair', 'support'],
+    clickCategories: [],
+    modelSelectors: []
+  },
+  {
+    id: '华硕__中国',
+    brand: '华硕',
+    country: '中国',
+    currency: 'CNY',
+    fxRate: 1,
+    portalUrl: 'https://www.asus.com.cn/support/',
+    defaultDoorFee: null,
+    snRequired: true,
+    xhrUrlKeywords: ['part', 'price', 'spare', 'product', 'repair', 'support'],
+    clickCategories: [],
+    modelSelectors: []
+  },
+  {
+    id: 'Google__日本',
+    brand: 'Google',
+    country: '日本',
+    currency: 'JPY',
+    fxRate: 0.048,
+    portalUrl: 'https://store.google.com/jp/repair',
+    defaultDoorFee: null,
+    snRequired: true,
+    xhrUrlKeywords: ['repair', 'price', 'part', 'estimate', 'service'],
+    clickCategories: [],
+    modelSelectors: []
+  },
+  {
+    id: 'AOC__中国',
+    brand: 'AOC',
+    country: '中国',
+    currency: 'CNY',
+    fxRate: 1,
+    portalUrl: 'https://www.aocmonitor.com.cn/service/',
+    defaultDoorFee: null,
+    snRequired: true,
+    xhrUrlKeywords: ['service', 'price', 'part', 'repair', 'warranty'],
+    clickCategories: [],
+    modelSelectors: []
   }
 ];
 
@@ -156,6 +250,61 @@ const OFFICIAL_PORTALS = {
   'AOC': 'https://www.aocmonitor.com.cn/service/',
   '华硕': 'https://www.asus.com.cn/support/'
 };
+
+// 与前端 index.html 的 PM_CATEGORY_PARTS 保持一致（tools/check-consistency.js 会校验）
+// 采集端按此表逐个部件发起核验，避免只抓「屏幕总成」一条导致覆盖率长期偏低
+const CATEGORY_PARTS = {
+  '平板': ['屏幕总成', '主板', '电池', '后盖/外壳', '摄像头', '充电口/小板', '硬盘(SSD/存储)', '内存', '扬声器/麦克风'],
+  '笔记本': ['屏幕总成', '主板', '电池', '键盘/C壳', '风扇/散热模组', '电源适配器', '硬盘(SSD)', '内存', '后壳/D壳', '摄像头', '扬声器/网卡'],
+  '二合一': ['屏幕总成', '主板', '电池', '磁吸键盘', '支架/后盖', '硬盘(SSD)', '内存', '摄像头', '扬声器/麦克风', '充电口/小板', '电源适配器'],
+  '台式机': ['主板', '电源模块', '散热器/风扇', '内存', '硬盘(SSD)', '显卡/扩展卡', '机箱/后壳', '扬声器/网卡'],
+  '显示器': ['屏幕面板', '驱动主板', '电源板', '底座支架', '后壳/外壳', '摄像头', '接口/线缆'],
+  '打印机': ['打印头/喷头', '硒鼓/粉盒', '定影组件', '扫描模组', '进纸组件', '主板', '电源板', '后壳/外壳', '内存'],
+  '配件类': ['配件本体换新', '笔尖/替换头', '接收器/线缆', '键帽/转轴']
+};
+
+function categoryParts(category) {
+  return CATEGORY_PARTS[category] || CATEGORY_PARTS['平板'];
+}
+
+// ---- 可选本地配置：不写死在代码里，改 JSON 即可生效 ----
+function loadLocalJson(relPath) {
+  try {
+    const p = path.join(__dirname, relPath);
+    if (!fs.existsSync(p)) return null;
+    return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (e) {
+    console.warn(`[local-config] 读取 ${relPath} 失败: ${e.message}`);
+    return null;
+  }
+}
+
+// 方案一落地：把浏览器 F12 -> Network 抄到的官网 XHR 接口写进 config/xhr_endpoints.json，
+// 键名与 XHR_SITE_PROFILES 的 id 一致（如 华为__中国），脚本会优先直连、不再依赖 Playwright 嗅探。
+function loadLocalXhrEndpoints() {
+  const raw = loadLocalJson('config/xhr_endpoints.json');
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (k.startsWith('_')) continue;
+    if (v && typeof v === 'object' && v.url) out[k] = { ...v, source: 'local-config' };
+  }
+  return out;
+}
+
+// 前端基础机型库导出（tools/export_models.js 生成），让采集端知道全部 40 款在售机型，而不仅是云端自定义机型
+function loadBaseModels() {
+  const raw = loadLocalJson('config/base_models.json');
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(m => m && m.brand && m.name)
+    .map(m => ({
+      brand: m.brand,
+      category: m.category || '平板',
+      name: m.name,
+      availableCountries: Array.isArray(m.availableCountries) && m.availableCountries.length ? m.availableCountries : ['中国']
+    }));
+}
 
 const PRIORITY_API_TARGETS = [
   { brand: '华为', country: '中国', category: '平板', model: 'MatePad Pro 13.2英寸 2025 [12GB+256GB / 曜金黑 / Wi-Fi]', part: '屏幕总成', portal: 'https://consumer.huawei.com/cn/support/sparepart-price/' },
@@ -196,20 +345,42 @@ function inferCategory(text, fallback = '平板') {
 function normalizePartName(rawPart, category) {
   const s = String(rawPart || '').trim();
   if (!s) return '核心备件';
-  if (/屏幕|显示屏|液晶|oled|lcd|display|screen|面板/i.test(s)) return category === '显示器' ? '屏幕面板' : '屏幕总成';
-  if (/主板|mainboard|motherboard|logic\s*board/i.test(s)) return '主板';
-  if (/电池|battery/i.test(s)) return '电池';
-  if (/硬盘|固态|ssd|hdd|storage/i.test(s)) return category === '平板' ? '硬盘(SSD/存储)' : '硬盘(SSD)';
-  if (/内存|ram|memory|ddr/i.test(s)) return '内存';
-  if (/后壳|后盖|d壳|外壳|底壳|back\s*cover|housing|rear\s*cover/i.test(s)) {
-    return category === '笔记本' ? '后壳/D壳' : (category === '平板' ? '后盖/外壳' : '后壳/外壳');
+  const cat = category || '平板';
+
+  if (/屏幕|显示屏|液晶|oled|lcd|display|screen|面板/i.test(s)) return cat === '显示器' ? '屏幕面板' : '屏幕总成';
+  if (/显卡|独显|图形卡|gpu|graphics|\bvga\b|扩展卡|pcie|extension\s*card/i.test(s)) return '显卡/扩展卡';
+  if (/驱动板|驱动主板|logic\s*board|主板|mainboard|motherboard|系统板/i.test(s)) return cat === '显示器' ? '驱动主板' : '主板';
+  if (/电池|battery/i.test(s)) return cat === '配件类' ? '配件本体换新' : '电池';
+  if (/硬盘|固态|ssd|hdd|nvme|emmc|ufs|存储|storage|磁盘/i.test(s)) return cat === '平板' ? '硬盘(SSD/存储)' : '硬盘(SSD)';
+  if (/内存|\bram\b|memory|ddr|lpddr/i.test(s)) return '内存';
+  if (/键盘|c壳|keyboard|磁吸/i.test(s)) return cat === '二合一' ? '磁吸键盘' : '键盘/C壳';
+  if (/后壳|后盖|底壳|外壳|机箱|d壳|back\s*cover|housing|rear\s*cover|chassis/i.test(s)) {
+    if (cat === '笔记本') return '后壳/D壳';
+    if (cat === '平板') return '后盖/外壳';
+    if (cat === '台式机') return '机箱/后壳';
+    return '后壳/外壳';
   }
-  if (/摄像|镜头|camera/i.test(s)) return '摄像头';
-  if (/键盘|c壳|keyboard/i.test(s)) return category === '二合一' ? '磁吸键盘' : '键盘/C壳';
-  if (/风扇|散热|fan|thermal/i.test(s)) return '风扇/散热模组';
-  if (/扬声|喇叭|麦克|网卡|天线|speaker|wifi/i.test(s)) return category === '平板' ? '扬声器/麦克风' : '扬声器/网卡';
-  if (/电源|适配|充电器|adapter|charger/i.test(s)) return '电源适配器';
-  if (/充电口|尾插|小板|usb/i.test(s)) return '充电口/小板';
+  if (/摄像|镜头|camera|webcam/i.test(s)) return '摄像头';
+  if (/散热|风扇|fan|thermal|heatsink/i.test(s)) return cat === '台式机' ? '散热器/风扇' : '风扇/散热模组';
+  if (/扬声|喇叭|speaker|麦克|\bmic\b/i.test(s)) return (cat === '平板' || cat === '二合一') ? '扬声器/麦克风' : '扬声器/网卡';
+  // 平板/二合一的无线网卡与天线多集成在主板上，按主板归档；其余品类单列「扬声器/网卡」
+  if (/网卡|wifi|wi-fi|无线|天线|wwan|lte/i.test(s)) return (cat === '平板' || cat === '二合一') ? '主板' : '扬声器/网卡';
+  if (/电源板|电源模块|psu|power\s*supply|电源|适配器|充电器|adapter|charger/i.test(s)) {
+    if (cat === '台式机') return '电源模块';
+    if (cat === '显示器' || cat === '打印机') return '电源板';
+    if (cat === '平板') return '充电口/小板';
+    if (cat === '配件类') return '配件本体换新';
+    return '电源适配器';
+  }
+  if (/充电口|尾插|小板|usb|type-?c/i.test(s)) return '充电口/小板';
+  if (/打印头|喷头|printhead/i.test(s)) return '打印头/喷头';
+  if (/硒鼓|粉盒|墨盒|碳粉|toner|ink\s*cartridge/i.test(s)) return '硒鼓/粉盒';
+  if (/定影|fuser/i.test(s)) return '定影组件';
+  if (/扫描|scanner|adf/i.test(s)) return '扫描模组';
+  if (/进纸|搓纸|paper\s*feed|pickup\s*roller/i.test(s)) return '进纸组件';
+  if (/底座|支架|stand|支架臂/i.test(s)) return cat === '显示器' ? '底座支架' : '支架/后盖';
+  if (/笔尖|替换头|nib|键帽|转轴|hinge/i.test(s)) return /笔尖|替换头|nib/i.test(s) ? '笔尖/替换头' : '键帽/转轴';
+  if (/线缆|数据线|接收器|cable|dongle|receiver/i.test(s)) return cat === '显示器' ? '接口/线缆' : '接收器/线缆';
   return s.slice(0, 24);
 }
 
@@ -230,9 +401,11 @@ function extractRecordsFromJsonPayload(payload, ctx, dateInfo) {
   const extracted = [];
   const seen = new Set();
 
-  const PART_KEYS = ['sparePartName', 'partName', 'materialName', 'componentName', 'accessoryName', 'repairItem', 'itemName', 'partsName', 'name', 'title'];
-  const PRICE_KEYS = ['price', 'sparePartPrice', 'materialPrice', 'guidePrice', 'repairPrice', 'outWarrantyPrice', 'unitPrice', 'amount', 'cost', 'salePrice', 'referencePrice'];
-  const MODEL_KEYS = ['modelName', 'productName', 'deviceName', 'marketingName', 'skuName', 'model', 'product'];
+  const PART_KEYS = ['sparePartName', 'partName', 'materialName', 'componentName', 'accessoryName', 'repairItem', 'itemName', 'partsName',
+    'ssdName', 'diskName', 'memoryName', 'cameraName', 'speakerName', 'gpuName', 'boardName', 'powerName', 'fanName', 'adapterName', 'housingName', 'caseName', 'screenName', 'batteryName', 'keyboardName',
+    'name', 'title'];
+  const PRICE_KEYS = ['price', 'sparePartPrice', 'materialPrice', 'guidePrice', 'repairPrice', 'outWarrantyPrice', 'unitPrice', 'amount', 'cost', 'salePrice', 'referencePrice', 'priceCny', 'salePriceCny'];
+  const MODEL_KEYS = ['modelName', 'productName', 'deviceName', 'marketingName', 'skuName', 'model', 'product', 'deviceModel', 'productModel', 'mtm'];
   const LABOR_KEYS = ['laborFee', 'labourFee', 'manualFee', 'serviceFee', '人工费'];
 
   function pickFirst(obj, keys) {
@@ -449,37 +622,43 @@ async function sniffAndScrapeOfficialXhr(profile, dateInfo, customPortalUrl) {
     });
 
     await page.goto(urlToVisit, { waitUntil: 'domcontentloaded', timeout: 45000 });
-    await page.waitForTimeout(3500);
+    await page.waitForTimeout(profile.snRequired ? 4500 : 3500);
 
-    for (const catName of profile.clickCategories) {
-      try {
-        activeCategoryHint = inferCategory(catName, '平板');
-        const catEl = page.locator(`text=${catName}`).first();
-        if (await catEl.isVisible({ timeout: 2000 })) {
-          await catEl.click().catch(() => {});
-          await page.waitForTimeout(1800);
+    // 强依赖 SN/MTM 的官网（联想/惠普/戴尔/华硕/Google/AOC）不做盲目点选：
+    // 点也点不出价格，反而把 40 分钟预算烧光，这里只做单页 XHR 观察。
+    if (!profile.snRequired) {
+      for (const catName of profile.clickCategories) {
+        try {
+          activeCategoryHint = inferCategory(catName, '平板');
+          const catEl = page.locator(`text=${catName}`).first();
+          if (await catEl.isVisible({ timeout: 2000 })) {
+            await catEl.click().catch(() => {});
+            await page.waitForTimeout(1800);
 
-          const selectorUnion = profile.modelSelectors.join(', ');
-          const modelItems = page.locator(selectorUnion);
-          const count = Math.min(await modelItems.count(), 8);
+            const selectorUnion = profile.modelSelectors.join(', ');
+            const modelItems = page.locator(selectorUnion);
+            const count = Math.min(await modelItems.count(), 8);
 
-          for (let i = 0; i < count; i++) {
-            const mText = (await modelItems.nth(i).innerText().catch(() => '')).trim().replace(/\s+/g, ' ');
-            if (!mText || mText.length > 60) continue;
-            activeModelHint = mText;
-            discoveredModels.add(`${activeCategoryHint}::${mText}`);
-            await modelItems.nth(i).click().catch(() => {});
-            await page.waitForTimeout(1200);
+            for (let i = 0; i < count; i++) {
+              const mText = (await modelItems.nth(i).innerText().catch(() => '')).trim().replace(/\s+/g, ' ');
+              if (!mText || mText.length > 60) continue;
+              activeModelHint = mText;
+              discoveredModels.add(`${activeCategoryHint}::${mText}`);
+              await modelItems.nth(i).click().catch(() => {});
+              await page.waitForTimeout(1200);
+            }
           }
+        } catch (catErr) {
+          logs.push(`${profile.brand} 品类[${catName}]交互跳过: ${catErr.message.slice(0, 70)}`);
         }
-      } catch (catErr) {
-        logs.push(`${profile.brand} 品类[${catName}]交互跳过: ${catErr.message.slice(0, 70)}`);
       }
     }
 
     if (results.length === 0) {
       status = 'failed';
-      errorReason = `${profile.brand} 官网未拦截到有效价格 XHR（可能被海外机房 IP 风控或需人工点选），建议本地运行 HEADLESS=false 或在前端粘贴官网原文解析`;
+      errorReason = profile.snRequired
+        ? `${profile.brand} 官网需 SN/MTM 才出价，单页未拦截到公开价目 XHR（可在前端「批量SN查价」或「官网网址与技术库」补 SN）`
+        : `${profile.brand} 官网未拦截到有效价格 XHR（可能被海外机房 IP 风控或需人工点选），建议本地运行 HEADLESS=false 或在前端粘贴官网原文解析`;
       logs.push(`[透明告警] ${errorReason}`);
     } else {
       logs.push(`[XHR抓包成功] ${profile.brand}(${profile.country}) 拦截 ${discoveredEndpoints.length} 个真实接口，提取 ${results.length} 条备件价，覆盖 ${discoveredModels.size} 款机型`);
@@ -515,7 +694,7 @@ async function queryPriceViaLlm(target, apiConfig, dateInfo, extraRequirement, p
 - 国家/地区：${target.country}
 - 品类：${target.category}
 - 最小机型：${target.model}
-- 备件：${target.part}
+- 备件：${target.part}（系统标准名，请以此为归档口径；官网原文叫法写进 note）
 - 官方入口参考：${target.portal}${snHint}${extraHint}
 
 【铁律 - 严禁违反】：
@@ -597,7 +776,12 @@ async function main() {
   const healthOverrides = pmState.healthOverrides && typeof pmState.healthOverrides === 'object' ? { ...pmState.healthOverrides } : {};
   const dailyChecks = pmState.dailyChecks && typeof pmState.dailyChecks === 'object' ? { ...pmState.dailyChecks } : {};
   const portalRegistry = pmState.portalRegistry && typeof pmState.portalRegistry === 'object' ? pmState.portalRegistry : {};
-  const xhrEndpoints = pmState.xhrEndpoints && typeof pmState.xhrEndpoints === 'object' ? { ...pmState.xhrEndpoints } : {};
+  // 云端已探测到的接口优先；本地 config/xhr_endpoints.json 作为冷启动兜底
+  const xhrEndpoints = {
+    ...loadLocalXhrEndpoints(),
+    ...(pmState.xhrEndpoints && typeof pmState.xhrEndpoints === 'object' ? pmState.xhrEndpoints : {})
+  };
+  const baseModels = loadBaseModels();
   const traverseLogs = Array.isArray(pmState.traverseLogs) ? [...pmState.traverseLogs] : [];
   const unresolvedIssues = Array.isArray(pmState.unresolvedIssues) ? [...pmState.unresolvedIssues] : [];
   const logs = Array.isArray(pmState.logs) ? [...pmState.logs] : [];
@@ -820,25 +1004,52 @@ async function main() {
   if (apiConfig.geminiKey || apiConfig.deepseekKey) {
     const dynamicTargets = PRIORITY_API_TARGETS.filter(t => isBrandSelected(t.brand));
 
-    for (const cm of customModels) {
-      if (cm.isOffline || !isBrandSelected(cm.brand)) continue;
-      const countries = Array.isArray(cm.availableCountries) && cm.availableCountries.length ? cm.availableCountries : ['中国'];
+    // 机型全集 = 前端基础机型库(config/base_models.json) + 云端自定义机型，去重后「逐国家 × 逐部件」展开，
+    // 保证同一款机型不会只抓屏幕总成一条，而是把它所属品类的全部部件都排进核验队列。
+    const modelSeeds = [];
+    const seedSeen = new Set();
+    for (const m of [...baseModels, ...customModels]) {
+      if (!m || !m.brand || !m.name) continue;
+      if (m.isOffline || !isBrandSelected(m.brand)) continue;
+      const k = `${m.brand}__${m.name}`;
+      if (seedSeen.has(k)) continue;
+      seedSeen.add(k);
+      modelSeeds.push(m);
+    }
+    for (const seed of modelSeeds) {
+      const category = seed.category || '平板';
+      const countries = Array.isArray(seed.availableCountries) && seed.availableCountries.length ? seed.availableCountries : ['中国'];
       for (const cName of countries) {
-        dynamicTargets.push({
-          brand: cm.brand,
-          country: cName,
-          category: cm.category || '平板',
-          model: cm.name,
-          part: cm.category === '显示器' ? '屏幕面板' : '屏幕总成',
-          portal: OFFICIAL_PORTALS[cm.brand] || 'https://www.google.com'
-        });
+        for (const part of categoryParts(category)) {
+          dynamicTargets.push({
+            brand: seed.brand,
+            country: cName,
+            category,
+            model: seed.name,
+            part,
+            portal: OFFICIAL_PORTALS[seed.brand] || 'https://www.google.com'
+          });
+        }
       }
     }
 
-    let apiAttempted = 0;
-    const maxApiPerRun = effectiveMode === 'monthly_full' ? 30 : 10;
+    // 轮转排序：未核验的优先、最久未核验的靠前，保证每轮都往新的机型/部件推进，而不是永远只跑前 30 条
+    const uniqTargets = new Map();
+    dynamicTargets.forEach(t => uniqTargets.set(makeRowKey(t.brand, t.model, t.country, t.part), t));
+    const orderedTargets = Array.from(uniqTargets.values())
+      .map(t => {
+        const prev = calibratedMap[makeRowKey(t.brand, t.model, t.country, t.part)];
+        return { t, hasPrice: !!(prev && prev.priceCny > 0), last: (prev && prev.lastCheckedAt) || '', notSold: !!(prev && prev.notSold) };
+      })
+      .filter(x => !x.notSold)
+      .sort((a, b) => (a.hasPrice - b.hasPrice) || String(a.last).localeCompare(String(b.last)))
+      .map(x => x.t);
 
-    for (const target of dynamicTargets) {
+    let apiAttempted = 0;
+    const maxApiPerRun = effectiveMode === 'monthly_full' ? 40 : 12;
+    pushLog(`[队列] 本轮联网核验候选 ${orderedTargets.length} 个（机型 ${modelSeeds.length} 款 × 全部件），上限 ${maxApiPerRun} 个`, 'info');
+
+    for (const target of orderedTargets) {
       if (apiAttempted >= maxApiPerRun) break;
       const key = makeRowKey(target.brand, target.model, target.country, target.part);
       const existing = calibratedMap[key];

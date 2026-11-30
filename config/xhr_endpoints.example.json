@@ -1,0 +1,12 @@
+{
+  "_readme": "把浏览器 F12 -> Network -> Fetch/XHR 里抄到的官网真实接口填到这里（键名用 price_scraper.js 中 XHR_SITE_PROFILES 的 id，例如 华为__中国）。复制本文件为 xhr_endpoints.json 再改；脚本会优先直连这些接口，失败才回退 Playwright 嗅探。以 _ 开头的键会被忽略。",
+  "_example": {
+    "华为__中国": {
+      "url": "https://把真实的官网接口地址粘贴到这里",
+      "method": "POST",
+      "body": { "pageNum": 1, "pageSize": 100 },
+      "fallbackModel": "可选：接口不带机型时填一个默认机型名",
+      "headers": { "Referer": "https://consumer.huawei.com/cn/support/sparepart-price/" }
+    }
+  }
+}

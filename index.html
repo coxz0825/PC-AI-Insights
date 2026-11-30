@@ -553,7 +553,7 @@
                                         <td class="p-2.5 font-bold whitespace-nowrap">{{ row.brand }}<div class="text-[10px] text-slate-400">{{ row.category }}</div></td>
                                         <td class="p-2.5 font-bold text-slate-800 max-w-xs"><span v-if="row.isOffline" class="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded mr-1">已下线</span>{{ row.model }}</td>
                                         <td class="p-2.5 text-center font-bold">{{ row.country }}</td>
-                                        <td class="p-2.5 font-bold">{{ row.part }}</td>
+                                        <td class="p-2.5 font-bold">{{ row.part }}<span v-if="row.isExtra" class="ml-1 bg-slate-200 text-slate-600 text-[9px] px-1 rounded" title="官网原叫法，未归入标准部件表">扩展</span></td>
                                         <td class="p-2.5 text-right font-mono">
                                             <template v-if="row.priceCny">
                                                 <div class="font-black text-emerald-700 text-sm">¥{{ row.priceCny }}</div>
@@ -796,7 +796,7 @@
                                                 </div>
                                                 <div class="font-bold text-slate-800 truncate" :title="row.model">{{ row.model }}</div>
                                             </td>
-                                            <td class="p-2 font-bold whitespace-nowrap">{{ row.part }}</td>
+                                            <td class="p-2 font-bold whitespace-nowrap">{{ row.part }}<span v-if="row.isExtra" class="ml-1 bg-slate-200 text-slate-600 text-[9px] px-1 rounded font-bold" title="官网原叫法，未归入标准部件表">扩展</span></td>
                                             <td class="p-2 text-right font-mono text-slate-500 whitespace-nowrap">{{ row.launchPriceCny ? '¥' + row.launchPriceCny : '-' }}</td>
                                             <td class="p-2 text-right font-mono whitespace-nowrap">
                                                 <template v-if="row.priceCny">
@@ -1172,14 +1172,37 @@ const PM_COUNTRIES = [
     { name: '土耳其', currency: 'TRY', rateToCny: 0.21 }
 ];
 const PM_CATEGORIES = ['平板', '笔记本', '二合一', '台式机', '显示器', '打印机', '配件类'];
+// 部件体系 v2：在原有分类上补齐 SSD / 内存 / 后壳 / 摄像头 / 扬声器·网卡 / 显卡 等高频维修件
+// 兼容策略：仅“改名/归并”的部件通过 PM_PART_ALIASES 继承历史已入库实价；
+//           “拆分”出来的部件（如 台式机 内存/SSD模组 -> 内存 + 硬盘(SSD)）必须重新采集，避免把合价错当单价。
 const PM_CATEGORY_PARTS = {
-    '平板': ['屏幕总成', '主板', '电池', '后盖/外壳', '摄像头', '充电口/小板'],
-    '笔记本': ['屏幕总成', '主板', '电池', '键盘/C壳', '风扇/散热模组', '电源适配器'],
-    '二合一': ['屏幕总成', '主板', '电池', '磁吸键盘', '支架/后盖'],
-    '台式机': ['主板', '电源模块', '散热器/风扇', '内存/SSD模组'],
-    '显示器': ['屏幕面板', '驱动主板', '电源板', '底座支架'],
-    '打印机': ['打印头/喷头', '硒鼓/粉盒', '定影组件', '扫描模组', '进纸组件'],
-    '配件类': ['配件本体换新', '笔尖/替换头', '接收器/线缆', '键帽/转轴']
+    '平板': ['屏幕总成', '主板', '电池', '后盖/外壳', '摄像头', '充电口/小板', '硬盘(SSD/存储)', '内存', '扬声器/麦克风'],                       // 9 类
+    '笔记本': ['屏幕总成', '主板', '电池', '键盘/C壳', '风扇/散热模组', '电源适配器', '硬盘(SSD)', '内存', '后壳/D壳', '摄像头', '扬声器/网卡'], // 11 类
+    '二合一': ['屏幕总成', '主板', '电池', '磁吸键盘', '支架/后盖', '硬盘(SSD)', '内存', '摄像头', '扬声器/麦克风', '充电口/小板', '电源适配器'], // 11 类
+    '台式机': ['主板', '电源模块', '散热器/风扇', '内存', '硬盘(SSD)', '显卡/扩展卡', '机箱/后壳', '扬声器/网卡'],                                // 8 类
+    '显示器': ['屏幕面板', '驱动主板', '电源板', '底座支架', '后壳/外壳', '摄像头', '接口/线缆'],                                                // 7 类
+    '打印机': ['打印头/喷头', '硒鼓/粉盒', '定影组件', '扫描模组', '进纸组件', '主板', '电源板', '后壳/外壳', '内存'],                            // 9 类
+    '配件类': ['配件本体换新', '笔尖/替换头', '接收器/线缆', '键帽/转轴']                                                                        // 4 类
+};
+
+// 历史部件名 -> 现行标准名：只收录旧版 normalizePartName 真正会写出的名字，
+// 这样改名/归并后已入库实价不会丢；纯“拆分”的部件不在此列，必须重新采集。
+const PM_PART_ALIASES = {
+    '后盖/外壳': ['后壳/外壳'],
+    '后壳/外壳': ['后盖/外壳'],
+    '机箱/后壳': ['后壳/外壳'],
+    '硬盘(SSD)': ['硬盘(SSD/存储)'],
+    '硬盘(SSD/存储)': ['硬盘(SSD)'],
+    '扬声器/麦克风': ['扬声器/网卡'],
+    '扬声器/网卡': ['扬声器/麦克风'],
+    '驱动主板': ['主板'],
+    '电源模块': ['电源适配器'],
+    '电源板': ['电源适配器'],
+    '散热器/风扇': ['风扇/散热模组'],
+    '风扇/散热模组': ['散热器/风扇'],
+    '磁吸键盘': ['键盘/C壳'],
+    '支架/后盖': ['后盖/外壳'],
+    '接口/线缆': ['接收器/线缆']
 };
 const PM_SUBTABS = [
     { id: 'overview', label: '总览', icon: 'fa-chart-pie' },
@@ -1193,8 +1216,9 @@ const PM_SUBTABS = [
     { id: 'fulltable', label: '全量价格总表', icon: 'fa-table' },
     { id: 'portals', label: '官网网址与技术库', icon: 'fa-sitemap' }
 ];
-const PM_SERIES_COLORS = ['#0284c7', '#7c3aed', '#059669', '#d97706', '#db2777', '#4f46e5', '#0d9488'];
-const PM_SERIES_SYMBOLS = ['circle', 'rect', 'triangle', 'diamond', 'pin', 'arrow', 'roundRect'];
+// 部件扩充到 11 类后，走势图需要 12 色循环，保证每条曲线颜色/标记不重复
+const PM_SERIES_COLORS = ['#0284c7', '#7c3aed', '#059669', '#d97706', '#db2777', '#4f46e5', '#0d9488', '#dc2626', '#65a30d', '#0891b2', '#9333ea', '#ea580c'];
+const PM_SERIES_SYMBOLS = ['circle', 'rect', 'triangle', 'diamond', 'pin', 'arrow', 'roundRect', 'circle', 'rect', 'triangle', 'diamond', 'pin'];
 
 const PM_OFFICIAL_PORTALS = {
     '华为': { default: 'https://consumer.huawei.com/cn/support/sparepart-price/', '中国': 'https://consumer.huawei.com/cn/support/sparepart-price/', '马来西亚': 'https://consumer.huawei.com/my/support/sparepart-price/', '阿联酋': 'https://consumer.huawei.com/ae-en/support/sparepart-price/', '沙特': 'https://consumer.huawei.com/sa-en/support/sparepart-price/', '德国': 'https://consumer.huawei.com/de/support/sparepart-price/', '法国': 'https://consumer.huawei.com/fr/support/sparepart-price/', '意大利': 'https://consumer.huawei.com/it/support/sparepart-price/', '西班牙': 'https://consumer.huawei.com/es/support/sparepart-price/', '日本': 'https://consumer.huawei.com/jp/support/sparepart-price/', '菲律宾': 'https://consumer.huawei.com/ph/support/sparepart-price/', '墨西哥': 'https://consumer.huawei.com/mx/support/sparepart-price/', '哥伦比亚': 'https://consumer.huawei.com/co/support/sparepart-price/', '土耳其': 'https://consumer.huawei.com/tr/support/sparepart-price/' },
@@ -1472,54 +1496,108 @@ const App = {
 
         // 全量价格槽位构建
         const pmRecords = shallowRef([]);
+        // 同一条槽位允许按历史部件名回溯读取，保证改名后已入库实价不丢
+        const getPartCandidates = (part) => [part, ...(PM_PART_ALIASES[part] || [])];
+        const lookupPartRecord = (brand, model, country, part) => {
+            for (const p of getPartCandidates(part)) {
+                const key = makeRowKey(brand, model, country, p);
+                if (pmCalibratedMap.value[key]) return { key, value: pmCalibratedMap.value[key] };
+            }
+            return null;
+        };
+        const lookupGapIssue = (brand, model, country, part) => {
+            for (const p of getPartCandidates(part)) {
+                const issue = pmGapIssues.value[makeRowKey(brand, model, country, p)];
+                if (issue && issue.status === 'open') return issue;
+            }
+            return null;
+        };
+        const clearGapIssue = (brand, model, country, part) => {
+            getPartCandidates(part).forEach(p => { delete pmGapIssues.value[makeRowKey(brand, model, country, p)]; });
+        };
+        // 读取历史价格（含部件改名前的旧键），用于续接 historyAnchors
+        const getRowPrev = (row) => {
+            const hit = lookupPartRecord(row.brand, row.model, row.country, row.part);
+            return hit ? hit.value : null;
+        };
+        // 采集端可能写入标准部件表之外的官网叫法（如「摄像头支架」「天线组件」），这里兜底展示，
+        // 避免“明明抓到了、页面上却看不到”。归并到标准部件的旧名（别名）不再重复展示。
+        const EXTRA_PART_IGNORE = new Set(['核心备件', '内存/SSD模组']);
+        const buildExtraPartIndex = () => {
+            const idx = new Map();
+            const aliasValues = new Set(Object.values(PM_PART_ALIASES).flat());
+            for (const [k, v] of Object.entries(pmCalibratedMap.value || {})) {
+                if (!v || v.notSold) continue;
+                const segs = String(k).split('__');
+                if (segs.length < 4) continue;
+                const part = segs[segs.length - 1];
+                if (!part || EXTRA_PART_IGNORE.has(part) || aliasValues.has(part)) continue;
+                const prefix = segs.slice(0, -1).join('__');
+                if (!idx.has(prefix)) idx.set(prefix, new Set());
+                idx.get(prefix).add(part);
+            }
+            return idx;
+        };
+        const buildPmRow = (m, cName, part, cal, gap, isExtra = false) => {
+            const cMeta = PM_COUNTRIES.find(c => c.name === cName) || { name: cName, currency: 'CNY', rateToCny: 1 };
+            const anchors = Array.isArray(cal?.historyAnchors) ? cal.historyAnchors : [];
+            const priceSamples = anchors.map(a => Number(a.priceCny)).filter(v => v > 0);
+            if (cal?.launchPriceCny > 0) priceSamples.push(Number(cal.launchPriceCny));
+            if (cal?.priceCny > 0) priceSamples.push(Number(cal.priceCny));
+            const minPriceCny = priceSamples.length ? Math.min(...priceSamples) : null;
+            const maxPriceCny = priceSamples.length ? Math.max(...priceSamples) : null;
+            const fluctuationPct = (minPriceCny && maxPriceCny && minPriceCny > 0) ? Math.round(((maxPriceCny - minPriceCny) / minPriceCny) * 100) : 0;
+            return {
+                rowKey: makeRowKey(m.brand, m.name, cName, part),
+                brand: m.brand,
+                category: m.category,
+                model: m.name,
+                isOffline: !!m.isOffline,
+                offlineSince: m.offlineSince || '',
+                country: cName,
+                currency: cal?.currency || cMeta.currency,
+                part,
+                isExtra,
+                priceCny: cal?.priceCny || null,
+                origPrice: cal?.origPrice || null,
+                taxIncluded: cal?.taxIncluded !== false,
+                laborFee: cal?.laborFee || null,
+                serviceFee: cal?.serviceFee || null,
+                doorFee: cal?.doorFee || null,
+                inspectFee: cal?.inspectFee || null,
+                launchPriceCny: cal?.launchPriceCny || (anchors[0]?.priceCny || null),
+                minPriceCny,
+                maxPriceCny,
+                fluctuationPct,
+                lastCheckedAt: cal?.lastCheckedAt || '',
+                devicePromoPriceCny: cal?.devicePromoPriceCny || null,
+                sourceUrl: cal?.sourceUrl || getOfficialPortalUrl(m.brand, cName),
+                note: cal?.note || '',
+                historyAnchors: anchors,
+                gapIssue: (gap && gap.status === 'open') ? gap : null
+            };
+        };
         const rebuildPmRecords = () => {
             const list = [];
+            const extraIndex = buildExtraPartIndex();
             for (const m of pmAllModels.value) {
                 const parts = PM_CATEGORY_PARTS[m.category] || PM_CATEGORY_PARTS['平板'];
                 const countries = Array.isArray(m.availableCountries) && m.availableCountries.length ? m.availableCountries : ['中国'];
                 for (const cName of countries) {
-                    const cMeta = PM_COUNTRIES.find(c => c.name === cName) || { name: cName, currency: 'CNY', rateToCny: 1 };
                     for (const part of parts) {
-                        const rowKey = makeRowKey(m.brand, m.name, cName, part);
-                        const cal = pmCalibratedMap.value[rowKey];
+                        const calHit = lookupPartRecord(m.brand, m.name, cName, part);
+                        const cal = calHit ? calHit.value : null;
                         if (cal && cal.notSold) continue;
-                        const anchors = Array.isArray(cal?.historyAnchors) ? cal.historyAnchors : [];
-                        const priceSamples = anchors.map(a => Number(a.priceCny)).filter(v => v > 0);
-                        if (cal?.launchPriceCny > 0) priceSamples.push(Number(cal.launchPriceCny));
-                        if (cal?.priceCny > 0) priceSamples.push(Number(cal.priceCny));
-                        const minPriceCny = priceSamples.length ? Math.min(...priceSamples) : null;
-                        const maxPriceCny = priceSamples.length ? Math.max(...priceSamples) : null;
-                        const fluctuationPct = (minPriceCny && maxPriceCny && minPriceCny > 0) ? Math.round(((maxPriceCny - minPriceCny) / minPriceCny) * 100) : 0;
-                        const gap = pmGapIssues.value[rowKey];
-
-                        list.push({
-                            rowKey,
-                            brand: m.brand,
-                            category: m.category,
-                            model: m.name,
-                            isOffline: !!m.isOffline,
-                            offlineSince: m.offlineSince || '',
-                            country: cName,
-                            currency: cal?.currency || cMeta.currency,
-                            part,
-                            priceCny: cal?.priceCny || null,
-                            origPrice: cal?.origPrice || null,
-                            taxIncluded: cal?.taxIncluded !== false,
-                            laborFee: cal?.laborFee || null,
-                            serviceFee: cal?.serviceFee || null,
-                            doorFee: cal?.doorFee || null,
-                            inspectFee: cal?.inspectFee || null,
-                            launchPriceCny: cal?.launchPriceCny || (anchors[0]?.priceCny || null),
-                            minPriceCny,
-                            maxPriceCny,
-                            fluctuationPct,
-                            lastCheckedAt: cal?.lastCheckedAt || '',
-                            devicePromoPriceCny: cal?.devicePromoPriceCny || null,
-                            sourceUrl: cal?.sourceUrl || getOfficialPortalUrl(m.brand, cName),
-                            note: cal?.note || '',
-                            historyAnchors: anchors,
-                            gapIssue: (gap && gap.status === 'open') ? gap : null
-                        });
+                        list.push(buildPmRow(m, cName, part, cal, lookupGapIssue(m.brand, m.name, cName, part), false));
+                    }
+                    const extras = extraIndex.get(`${m.brand}__${m.name}__${cName}`);
+                    if (extras) {
+                        for (const part of extras) {
+                            if (parts.includes(part)) continue;
+                            const cal = pmCalibratedMap.value[makeRowKey(m.brand, m.name, cName, part)];
+                            if (!cal || cal.notSold) continue;
+                            list.push(buildPmRow(m, cName, part, cal, lookupGapIssue(m.brand, m.name, cName, part), true));
+                        }
                     }
                 }
             }
@@ -2022,10 +2100,10 @@ const App = {
 
                 if (data.isSoldInCountry === false) {
                     pmCalibratedMap.value[row.rowKey] = { notSold: true, note: '核实该国未上市', lastCheckedAt: actualTodayStr.value };
-                    delete pmGapIssues.value[row.rowKey];
+                    clearGapIssue(row.brand, row.model, row.country, row.part);
                     pmTraverseLogs.value.unshift({ time: nowStr, brand: row.brand, country: row.country, url: portalUrl, usedPlaywright: false, status: 'skip', reason: '核实该机型在该国未上市，已剔除' });
                 } else if (data.priceCny > 0 && /^https?:\/\//i.test(data.sourceUrl || '')) {
-                    const prev = pmCalibratedMap.value[row.rowKey];
+                    const prev = getRowPrev(row);
                     const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
                     const newCny = Number(data.priceCny);
                     const newDevicePromo = data.devicePromoPriceCny ? Number(data.devicePromoPriceCny) : null;
@@ -2035,7 +2113,7 @@ const App = {
                         anchors.push({ date: actualTodayStr.value, quarter: '2026Q4', priceCny: newCny, origPrice: Number(data.origPrice || newCny), currency: data.currency || row.currency, devicePromoPriceCny: newDevicePromo, note: prev ? `价格变动 (${prev.priceCny} -> ${newCny})` : (data.note || 'API首次核验归档') });
                     }
                     pmCalibratedMap.value[row.rowKey] = { ...prev, ...data, priceCny: newCny, origPrice: Number(data.origPrice || newCny), historyAnchors: anchors, lastCheckedAt: actualTodayStr.value };
-                    delete pmGapIssues.value[row.rowKey];
+                    clearGapIssue(row.brand, row.model, row.country, row.part);
                     pmHealthOverrides.value[`${row.brand}__${row.country}`] = { status: 'ok', reason: `API核验成功 (${actualTodayStr.value})` };
                     pmTraverseLogs.value.unshift({ time: nowStr, brand: row.brand, country: row.country, url: data.sourceUrl, usedPlaywright: false, status: 'ok', reason: isUnchanged ? `${row.part} 维持 ¥${newCny} (无变动跳过锚点)` : `${row.part} 入库 ¥${newCny} 并已存云端` });
                 } else {
@@ -2133,13 +2211,13 @@ const App = {
             });
             if (!form) return;
             if (form.priceCny > 0) {
-                const prev = pmCalibratedMap.value[row.rowKey];
+                const prev = getRowPrev(row);
                 const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
                 if (!prev || Number(prev.priceCny) !== form.priceCny) {
                     anchors.push({ date: actualTodayStr.value, quarter: '2026Q4', priceCny: form.priceCny, origPrice: form.origPrice, currency: row.currency, note: form.note || '管理员官网人工核验' });
                 }
                 pmCalibratedMap.value[row.rowKey] = { ...prev, priceCny: form.priceCny, origPrice: form.origPrice, sourceUrl: form.sourceUrl, note: form.note || '管理员官网人工核验', currency: row.currency, taxIncluded: true, historyAnchors: anchors, lastCheckedAt: actualTodayStr.value };
-                delete pmGapIssues.value[row.rowKey];
+                clearGapIssue(row.brand, row.model, row.country, row.part);
                 pmHealthOverrides.value[`${row.brand}__${row.country}`] = { status: 'ok', reason: `人工核验入库 (${actualTodayStr.value})` };
             } else {
                 pmGapIssues.value[row.rowKey] = { rowKey: row.rowKey, brand: row.brand, country: row.country, model: row.model, part: row.part, missingType: form.missingType, effortsMade: form.note || '管理员人工标记缺失项', adminActionGuide: '待补齐对应资料后重新核验或录入', status: 'open', updatedAt: Date.now() };

@@ -1,0 +1,607 @@
+[
+  {
+    "brand": "华为",
+    "category": "平板",
+    "name": "MatePad Pro 13.2英寸 2025 [12GB+256GB / 曜金黑 / Wi-Fi]",
+    "availableCountries": [
+      "中国",
+      "马来西亚",
+      "阿联酋",
+      "沙特",
+      "德国",
+      "法国",
+      "意大利",
+      "西班牙",
+      "菲律宾",
+      "墨西哥",
+      "哥伦比亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "华为",
+    "category": "平板",
+    "name": "MatePad 11.5\"S 柔光版 [8GB+256GB / 羽砂紫]",
+    "availableCountries": [
+      "中国",
+      "马来西亚",
+      "阿联酋",
+      "沙特",
+      "德国",
+      "法国",
+      "菲律宾",
+      "墨西哥"
+    ]
+  },
+  {
+    "brand": "华为",
+    "category": "笔记本",
+    "name": "MateBook X Pro 2024 酷睿Ultra9 [32GB+2TB / 拂晓粉]",
+    "availableCountries": [
+      "中国",
+      "马来西亚",
+      "阿联酋",
+      "沙特",
+      "德国",
+      "法国",
+      "意大利",
+      "西班牙",
+      "墨西哥"
+    ]
+  },
+  {
+    "brand": "华为",
+    "category": "二合一",
+    "name": "MateBook E Go 2023 [16GB+512GB / 星云灰]",
+    "availableCountries": [
+      "中国"
+    ]
+  },
+  {
+    "brand": "华为",
+    "category": "台式机",
+    "name": "MateStation X 2023 一体机 [i9 / 16GB+1TB]",
+    "availableCountries": [
+      "中国"
+    ]
+  },
+  {
+    "brand": "华为",
+    "category": "显示器",
+    "name": "MateView GT 34英寸 曲面显示器 [标准版]",
+    "availableCountries": [
+      "中国",
+      "德国",
+      "法国",
+      "日本",
+      "马来西亚"
+    ]
+  },
+  {
+    "brand": "华为",
+    "category": "打印机",
+    "name": "PixLab X1 激光多功能打印机 [白色]",
+    "availableCountries": [
+      "中国"
+    ]
+  },
+  {
+    "brand": "华为",
+    "category": "配件类",
+    "name": "HUAWEI M-Pencil (第三代) 星闪手写笔",
+    "availableCountries": [
+      "中国",
+      "马来西亚",
+      "阿联酋",
+      "沙特",
+      "德国",
+      "法国"
+    ]
+  },
+  {
+    "brand": "Apple",
+    "category": "平板",
+    "name": "iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "Apple",
+    "category": "平板",
+    "name": "iPad Air 11英寸 (M2) [128GB / 星光色 / Wi-Fi]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "Apple",
+    "category": "笔记本",
+    "name": "MacBook Pro 14英寸 (M4) [16GB+512GB / 深空黑]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "Apple",
+    "category": "台式机",
+    "name": "Mac mini (M4) [16GB+256GB]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "Apple",
+    "category": "显示器",
+    "name": "Studio Display 27英寸 5K [标准玻璃 / 可调倾斜度支架]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "Apple",
+    "category": "配件类",
+    "name": "Apple Pencil Pro [MX2D3CH/A]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "联想",
+    "category": "平板",
+    "name": "拯救者 Y700 2025 [16GB+512GB / 碳晶黑]",
+    "availableCountries": [
+      "中国",
+      "日本",
+      "马来西亚"
+    ]
+  },
+  {
+    "brand": "联想",
+    "category": "笔记本",
+    "name": "ThinkPad X1 Carbon Gen 12 [Ultra7 / 32GB+1TB]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "联想",
+    "category": "二合一",
+    "name": "YOGA Book 9i 双屏 [Ultra7 / 32GB+1TB]",
+    "availableCountries": [
+      "中国",
+      "德国",
+      "法国",
+      "日本",
+      "阿联酋",
+      "马来西亚"
+    ]
+  },
+  {
+    "brand": "联想",
+    "category": "台式机",
+    "name": "ThinkCentre M75q Gen 5 迷你主机",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "联想",
+    "category": "打印机",
+    "name": "小新熊猫 Pro 黑白激光一体机",
+    "availableCountries": [
+      "中国"
+    ]
+  },
+  {
+    "brand": "惠普",
+    "category": "笔记本",
+    "name": "战66 七代 14英寸 锐龙版 [16GB+1TB]",
+    "availableCountries": [
+      "中国"
+    ]
+  },
+  {
+    "brand": "惠普",
+    "category": "笔记本",
+    "name": "EliteBook 840 G11 [Ultra7 / 16GB+512GB]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "惠普",
+    "category": "打印机",
+    "name": "HP LaserJet M233sdw 自动双面激光一体机",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "戴尔",
+    "category": "笔记本",
+    "name": "XPS 13 9340 [Ultra7 / 16GB+1TB / 石墨灰]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "戴尔",
+    "category": "显示器",
+    "name": "UltraSharp U2723QE 27英寸 4K USB-C Hub",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "戴尔",
+    "category": "配件类",
+    "name": "Dell WD22TB4 雷电4扩展坞",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "三星",
+    "category": "平板",
+    "name": "Galaxy Tab S10 Ultra [12GB+256GB / 月岩灰]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "三星",
+    "category": "笔记本",
+    "name": "Galaxy Book4 Ultra [Ultra7 / 16GB+1TB]",
+    "availableCountries": [
+      "德国",
+      "法国",
+      "意大利",
+      "西班牙",
+      "日本",
+      "阿联酋",
+      "沙特"
+    ]
+  },
+  {
+    "brand": "三星",
+    "category": "显示器",
+    "name": "玄龙骑士 Odyssey OLED G8 32英寸 4K",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "小米",
+    "category": "平板",
+    "name": "Xiaomi Pad 7 Pro [12GB+256GB / 青杉绿]",
+    "availableCountries": [
+      "中国",
+      "马来西亚",
+      "德国",
+      "法国",
+      "西班牙",
+      "意大利",
+      "日本",
+      "菲律宾",
+      "阿联酋",
+      "墨西哥",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "小米",
+    "category": "笔记本",
+    "name": "Redmi Book Pro 14 2024 [Ultra5 / 16GB+1TB]",
+    "availableCountries": [
+      "中国"
+    ]
+  },
+  {
+    "brand": "小米",
+    "category": "打印机",
+    "name": "米家连供喷墨打印一体机",
+    "availableCountries": [
+      "中国"
+    ]
+  },
+  {
+    "brand": "OPPO",
+    "category": "平板",
+    "name": "OPPO Pad 3 Pro [12GB+256GB / 夜幕蓝]",
+    "availableCountries": [
+      "中国",
+      "马来西亚",
+      "菲律宾",
+      "阿联酋",
+      "法国",
+      "西班牙"
+    ]
+  },
+  {
+    "brand": "vivo",
+    "category": "平板",
+    "name": "vivo Pad3 Pro [12GB+256GB / 春潮蓝]",
+    "availableCountries": [
+      "中国"
+    ]
+  },
+  {
+    "brand": "Google",
+    "category": "平板",
+    "name": "Pixel Tablet [128GB / Porcelain]",
+    "availableCountries": [
+      "日本",
+      "德国",
+      "法国",
+      "意大利",
+      "西班牙"
+    ]
+  },
+  {
+    "brand": "AOC",
+    "category": "显示器",
+    "name": "AOC U27U3D 27英寸 4K 专业设计显示器",
+    "availableCountries": [
+      "中国",
+      "德国",
+      "法国",
+      "日本",
+      "马来西亚",
+      "菲律宾",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "AOC",
+    "category": "显示器",
+    "name": "AOC Q27G3XMN 27英寸 2K MiniLED 电竞显示器",
+    "availableCountries": [
+      "中国",
+      "德国",
+      "法国",
+      "日本",
+      "墨西哥"
+    ]
+  },
+  {
+    "brand": "华硕",
+    "category": "笔记本",
+    "name": "灵耀14 2024 [Ultra7 / 32GB+1TB / 冰川银]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "华硕",
+    "category": "显示器",
+    "name": "ProArt 创艺27 Pro (PA279CRV) 27英寸 4K",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  },
+  {
+    "brand": "华硕",
+    "category": "台式机",
+    "name": "ROG NUC 970 迷你电竞主机 [Ultra9 / RTX4070]",
+    "availableCountries": [
+      "中国",
+      "阿联酋",
+      "沙特",
+      "法国",
+      "菲律宾",
+      "德国",
+      "日本",
+      "墨西哥",
+      "哥伦比亚",
+      "意大利",
+      "西班牙",
+      "马来西亚",
+      "土耳其"
+    ]
+  }
+]
