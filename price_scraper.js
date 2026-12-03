@@ -786,7 +786,8 @@ async function queryPriceViaLlm(target, apiConfig, dateInfo, extraRequirement, p
         Authorization: `Bearer ${apiConfig.deepseekKey}`
       },
       body: JSON.stringify({
-        model: apiConfig.deepseekModel || 'deepseek-chat',
+        model: apiConfig.priceModel || 'deepseek-chat',
+        max_tokens: 1200,
         messages: [{ role: 'user', content: prompt }]
       })
     }, 60000);
@@ -832,7 +833,11 @@ async function main() {
     geminiKey: (process.env.GEMINI_API_KEY || cloudSettings?.geminiApiKey || '').trim(),
     deepseekKey: (process.env.DEEPSEEK_API_KEY || cloudSettings?.deepseekApiKey || '').trim(),
     deepseekBaseUrl: cloudSettings?.deepseekBaseUrl || 'https://api.deepseek.com',
-    deepseekModel: cloudSettings?.deepseekModel || 'deepseek-chat'
+    deepseekModel: cloudSettings?.deepseekModel || 'deepseek-chat',
+    // 备件核价是「短输入、结构化小输出」，必须用非推理模型：
+    // 实测 deepseek-v4-pro 单次 55s+ 且 3000 token 全花在 reasoning 上、content 为空（超时/解析必挂），
+    // deepseek-chat 同样问题 0.5s 返回 JSON。可用 PRICE_LLM_MODEL 覆盖。
+    priceModel: (process.env.PRICE_LLM_MODEL || cloudSettings?.priceLlmModel || 'deepseek-chat').trim()
   };
 
   const pmState = existingPm && typeof existingPm === 'object' ? existingPm : {};

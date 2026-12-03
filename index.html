@@ -1086,6 +1086,11 @@
                                 <div><label class="text-xs font-bold text-sky-800">Base URL</label><input type="text" v-model="settings.deepseekBaseUrl" class="w-full mt-1 px-3 py-2 border border-sky-200 rounded text-xs font-mono"></div>
                                 <div><label class="text-xs font-bold text-sky-800">Model Name</label><input type="text" v-model="settings.deepseekModel" class="w-full mt-1 px-3 py-2 border border-sky-200 rounded text-xs font-mono"></div>
                             </div>
+                            <div>
+                                <label class="text-xs font-bold text-sky-800">备件核价模型</label>
+                                <input type="text" v-model="settings.priceLlmModel" placeholder="deepseek-chat" class="w-full mt-1 px-3 py-2 border border-sky-200 rounded text-xs font-mono">
+                                <p class="text-[10px] text-slate-500 mt-1">只用于备件核价/官网核对，建议用非推理模型（deepseek-chat）；推理模型单次 50s+ 会拖垮批量任务。</p>
+                            </div>
                             <div><label class="text-xs font-bold text-sky-800">DeepSeek API Key</label><input type="password" v-model="settings.deepseekApiKey" placeholder="sk-..." class="w-full mt-1 px-3 py-2 border border-sky-200 rounded text-sm"></div>
                         </div>
                     </section>
@@ -1124,7 +1129,7 @@
 import { createApp, ref, shallowRef, reactive, computed, onMounted, watch, nextTick } from 'https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.esm-browser.prod.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
-import { getDatabase, ref as dbRef, onValue, set } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
+import { getDatabase, ref as dbRef, onValue, set, get } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
 
 // ==========================================
 // 1. Firebase 初始化 (强制绑定新加坡节点 & 下划线路径)
@@ -1399,6 +1404,8 @@ const DEFAULT_SETTINGS = {
     geminiApiKey: '',
     deepseekBaseUrl: 'https://api.deepseek.com',
     deepseekModel: 'deepseek-chat',
+    // 备件核价专用模型：必须是非推理模型（推理模型单次 50s+ 且容易把 token 全花在 reasoning 上）
+    priceLlmModel: 'deepseek-chat',
     deepseekApiKey: ''
 };
 
@@ -1937,7 +1944,7 @@ const App = {
                 Swal.fire({ title: '大模型联网核对准确官网网址...', text: `${brand} · ${country}`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
                 const prompt = `请帮我核查厂商「${brand}」在「${country}」地区的官方公开维修/备件价格查询页面网址，以及该页面的技术展示方式（例如是否为动态JS页、是否需要输入SN/MTM等）。
 严禁编造不存在的 URL！仅返回纯 JSON：{"url":"https://...","techDetail":"技术展示细节","fetchMethod":"推荐获取方法","missingNote":"如该国官网不公开备件价请说明"}`;
-                const raw = await callConfiguredLlm(prompt);
+                const raw = await callConfiguredLlm(prompt, { model: settings.priceLlmModel || 'deepseek-chat', maxTokens: 1200 });
                 const info = parseJsonSafely(raw);
                 if (!/^https?:\/\//i.test(info.url || '')) throw new Error('大模型未返回有效的官网链接');
                 const key = `${brand}__${country}`;
@@ -2010,16 +2017,30 @@ const App = {
         // ==========================================
         // 4. 云端持久化 & 大模型核验闭环 (零虚构 + 遗留工单)
         // ==========================================
+        // 合并云端与本地：按 lastCheckedAt 取较新者，避免页面用「打开时的旧快照」覆盖后台刚写入的价格
+        const mergeCalibratedMap = (cloudMap = {}, localMap = {}) => {
+            const merged = { ...cloudMap };
+            Object.entries(localMap || {}).forEach(([k, v]) => {
+                const old = merged[k];
+                if (!old || String(v?.lastCheckedAt || '') >= String(old?.lastCheckedAt || '')) merged[k] = v;
+            });
+            return merged;
+        };
         const persistPriceMonitorData = async () => {
+            let cloud = {};
+            try {
+                const snap = await get(dbRef(db, `artifacts/${safeAppId}/priceMonitor`));
+                cloud = snap.val() || {};
+            } catch (_) {}
             const payload = {
                 customBrands: pmCustomBrands.value,
                 customModels: pmCustomModels.value,
                 offlineModels: pmOfflineModels.value,
-                calibratedMap: pmCalibratedMap.value,
-                healthOverrides: pmHealthOverrides.value,
-                dailyChecks: pmDailyChecks.value,
+                calibratedMap: mergeCalibratedMap(cloud.calibratedMap, pmCalibratedMap.value),
+                healthOverrides: { ...(cloud.healthOverrides || {}), ...pmHealthOverrides.value },
+                dailyChecks: { ...(cloud.dailyChecks || {}), ...pmDailyChecks.value },
                 modelRequests: pmModelRequests.value,
-                portalRegistry: pmPortalRegistry.value,
+                portalRegistry: { ...(cloud.portalRegistry || {}), ...pmPortalRegistry.value },
                 gapIssues: pmGapIssues.value,
                 snPool: pmSnPool.value,
                 traverseLogs: pmTraverseLogs.value.slice(0, 150),
@@ -2055,7 +2076,8 @@ const App = {
             return JSON.parse(clean);
         };
 
-        const callConfiguredLlm = async (prompt) => {
+        // opts.model：价格类任务用非推理模型（deepseek-v4-pro 这类会 55s+ 且把 token 全花在 reasoning 上）
+        const callConfiguredLlm = async (prompt, opts = {}) => {
             if (settings.llmProvider === 'gemini') {
                 if (!settings.geminiApiKey) throw new Error('请先在【研报模型配置】中填入 Gemini API Key');
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${settings.geminiApiKey.trim()}`;
@@ -2071,10 +2093,13 @@ const App = {
                 if (!settings.deepseekApiKey) throw new Error('请先在【研报模型配置】中填入 DeepSeek API Key');
                 let endpoint = (settings.deepseekBaseUrl || 'https://api.deepseek.com').replace(/\/+$/, '');
                 if (!endpoint.endsWith('/chat/completions')) endpoint += '/chat/completions';
+                const model = opts.model || settings.deepseekModel || 'deepseek-chat';
+                const body = { model, messages: [{ role: 'user', content: prompt }] };
+                if (opts.maxTokens) body.max_tokens = opts.maxTokens;
                 const res = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.deepseekApiKey.trim()}` },
-                    body: JSON.stringify({ model: settings.deepseekModel || 'deepseek-chat', messages: [{ role: 'user', content: prompt }] })
+                    body: JSON.stringify(body)
                 });
                 if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}`);
                 const json = await res.json();
@@ -2104,7 +2129,7 @@ const App = {
 
 仅输出纯 JSON：{"isSoldInCountry":true,"priceCny":null,"origPrice":null,"currency":"${row.currency}","taxIncluded":true,"launchPriceCny":null,"devicePromoPriceCny":null,"laborFee":null,"serviceFee":null,"doorFee":null,"inspectFee":null,"sourceUrl":"${portalUrl}","note":"说明","missingType":"","effortsMade":"","adminActionGuide":""}`;
 
-                const raw = await callConfiguredLlm(prompt);
+                const raw = await callConfiguredLlm(prompt, { model: settings.priceLlmModel || 'deepseek-chat', maxTokens: 1200 });
                 const data = parseJsonSafely(raw);
 
                 if (data.isSoldInCountry === false) {
@@ -2328,7 +2353,7 @@ const App = {
 【铁律】：严禁编造价格！只能返回有真实 http(s):// 来源链接的公开价格，查不到的部件不要放进 parts 数组。
 仅返回纯 JSON：{"brand":"厂商","category":"笔记本","model":"最小机型标准名","sourceUrl":"https://...","parts":[{"part":"屏幕总成","priceCny":1200,"origPrice":1200,"currency":"CNY","taxIncluded":true,"laborFee":null,"note":"说明"}],"note":"总体说明"}`;
 
-                    const data = parseJsonSafely(await callConfiguredLlm(prompt));
+                    const data = parseJsonSafely(await callConfiguredLlm(prompt, { model: settings.priceLlmModel || 'deepseek-chat', maxTokens: 1200 }));
                     const brand = data.brand || it.brand || '未知厂商';
                     const category = PM_CATEGORIES.includes(data.category) ? data.category : '笔记本';
                     const modelName = data.model || it.modelHint || `${brand} SN:${it.sn}`;
@@ -2478,7 +2503,7 @@ ${form.rawText.slice(0, 6000)}
 
 仅输出纯 JSON：{"model":"机型标准名","category":"品类(平板/笔记本/二合一/台式机/显示器/打印机/配件类)","parts":[{"part":"备件名称(尽量归类为屏幕总成/主板/电池/后盖/外壳/摄像头/键盘/C壳等)","origPrice":299,"priceCny":299,"currency":"${cMeta.currency}","laborFee":null,"doorFee":null,"note":"原文备注"}]}`;
 
-                const parsed = parseJsonSafely(await callConfiguredLlm(prompt));
+                const parsed = parseJsonSafely(await callConfiguredLlm(prompt, { model: settings.priceLlmModel || 'deepseek-chat', maxTokens: 1200 }));
                 const modelName = form.model || parsed.model || `${form.brand} 官网解析机型`;
                 const category = PM_CATEGORIES.includes(parsed.category) ? parsed.category : '平板';
                 if (!pmAllModels.value.some(m => m.brand === form.brand && m.name === modelName)) {
@@ -2521,7 +2546,7 @@ ${form.rawText.slice(0, 6000)}
                 Swal.fire({ title: '正在调用大模型核查机型与上市国家...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
                 const prompt = `请核查3C产品「${kw.trim()}」的品牌、品类（平板/笔记本/二合一/台式机/显示器/打印机/配件类）、官方最小售卖机型标准名称，以及在以下13国中实际正式上市的国家列表：[${ALL_13.join('、')}]。
 仅返回纯 JSON：{"brand":"厂商名","category":"平板","name":"官方最小售卖机型标准名","availableCountries":["中国"]}`;
-                const info = parseJsonSafely(await callConfiguredLlm(prompt));
+                const info = parseJsonSafely(await callConfiguredLlm(prompt, { model: settings.priceLlmModel || 'deepseek-chat', maxTokens: 1200 }));
                 const brand = (info.brand || '').trim() || '其他厂商';
                 const category = PM_CATEGORIES.includes(info.category) ? info.category : '平板';
                 const name = (info.name || '').trim() || kw.trim();
@@ -2747,7 +2772,7 @@ ${form.rawText.slice(0, 6000)}
                 const siteNames = (settings.coreWebsites || []).map(w => `${w.name}(${w.description})`).join('；');
                 const prompt = `你是平板与PC行业首席分析师。请针对日期 ${currentViewDate.value} 生成最新宏观行业研报，覆盖模块：${modNames}；核心生态：${siteNames}。
 仅返回纯 JSON：{"summary":"宏观执行摘要","modules":[{"name":"模块名","sentiment":"positive|neutral|negative","deconstructedIntents":["热词1","热词2"],"content":"深度正文","sources":[{"title":"来源","url":"https://..."}]}],"websites":[{"name":"生态名","content":"动向正文"}],"chartData":[{"name":"平板","value":80},{"name":"AI PC","value":92}]}`;
-                const parsed = parseJsonSafely(await callConfiguredLlm(prompt));
+                const parsed = parseJsonSafely(await callConfiguredLlm(prompt, { maxTokens: 4000 }));
                 const newReport = { id: currentViewDate.value, date: currentViewDate.value, ...parsed, updatedAt: Date.now() };
                 reports.value = [newReport, ...reports.value.filter(r => r.date !== newReport.date)];
                 await set(dbRef(db, `artifacts/${safeAppId}/reports/${currentViewDate.value}`), newReport);
