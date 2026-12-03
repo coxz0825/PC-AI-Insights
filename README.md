@@ -58,7 +58,7 @@
 
 1. 浏览器打开官网备件价页面，F12 → Network → Fetch/XHR；
 2. 点一次机型，找到返回价格 JSON 的那条请求，复制 URL / Method / Body；
-3. 复制 `config/xhr_endpoints.example.json` 为 `config/xhr_endpoints.json`，键名用 `price_scraper.js` 里 `XHR_SITE_PROFILES` 的 id（如 `华为__中国`）；
+3. 复制 `config/xhr_endpoints.template.json` 为 `config/xhr_endpoints.json`，键名用模板里预置的 id（如 `华为__中国`）；
 4. 之后脚本每次先直连该接口，失败才回退 Playwright，Playwright 失败再回退大模型核验。
 
 探测到的接口也会自动回写云端 `xhrEndpoints`，下次无需人工再填。

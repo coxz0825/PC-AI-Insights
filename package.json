@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node tools/test-all.js",
     "check": "node tools/check-consistency.js",
+    "check:xhr": "node tools/check-xhr-endpoints.js",
     "serve": "node tools/dev-server.js",
     "smoke": "node tools/smoke-ui.js",
     "models": "node tools/export_models.js",

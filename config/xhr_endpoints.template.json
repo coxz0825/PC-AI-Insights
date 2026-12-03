@@ -1,0 +1,16 @@
+{
+  "_readme": "复制本文件为 config/xhr_endpoints.json 后逐条填写。键名固定用下面这些 id（与 price_scraper.js 的 XHR_SITE_PROFILES 对应），url 留空表示该站点先不直连。填完运行：npm run check:xhr",
+  "_example_note": "method 一般 POST/GET；body 为 POST 的 JSON 体（GET 可省略）；headers 里常用 Referer，不要在这里放 Cookie/Token（仓库是公开的）。",
+  "华为__中国": { "url": "", "method": "POST", "body": {}, "headers": { "Referer": "https://consumer.huawei.com/cn/support/sparepart-price/" } },
+  "小米__中国": { "url": "", "method": "GET", "headers": { "Referer": "https://www.mi.com/service/materialprice" } },
+  "OPPO__中国": { "url": "", "method": "POST", "body": {}, "headers": { "Referer": "https://support.oppo.com/cn/spare-parts-price/" } },
+  "vivo__中国": { "url": "", "method": "POST", "body": {}, "headers": { "Referer": "https://www.vivo.com.cn/service/accessory" } },
+  "Apple__中国": { "url": "", "method": "GET", "headers": { "Referer": "https://support.apple.com/zh-cn/ipad/repair" } },
+  "三星__中国": { "url": "", "method": "POST", "body": {}, "headers": { "Referer": "https://www.samsung.com/cn/support/repair/" } },
+  "联想__中国": { "url": "", "method": "POST", "body": {}, "headers": { "Referer": "https://newsupport.lenovo.com.cn/" } },
+  "惠普__中国": { "url": "", "method": "GET", "headers": { "Referer": "https://support.hp.com/cn-zh" } },
+  "戴尔__中国": { "url": "", "method": "GET", "headers": { "Referer": "https://www.dell.com/support/home/zh-cn" } },
+  "华硕__中国": { "url": "", "method": "POST", "body": {}, "headers": { "Referer": "https://www.asus.com.cn/support/" } },
+  "Google__日本": { "url": "", "method": "GET", "headers": { "Referer": "https://store.google.com/jp/repair" } },
+  "AOC__中国": { "url": "", "method": "GET", "headers": { "Referer": "https://www.aocmonitor.com.cn/service/" } }
+}

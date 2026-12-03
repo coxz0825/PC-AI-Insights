@@ -92,8 +92,72 @@ $env:DRY_RUN='1'; $env:TARGET_BRANDS='华为'; $env:MAX_API_PER_RUN='3'; node pr
 - `HEADLESS=false`：开真浏览器，肉眼观察它在点哪个品类/机型（调试 XHR 接口时最有用）；
 - 需要 Playwright（与第 3 步同一份依赖）。
 
-想验证「方案一：直连 XHR」，把 F12 抄到的接口填进 `config/xhr_endpoints.json`（从 `.example.json` 复制），
-再 dry-run 一次，日志里应出现 `[XHR直连成功]`。
+想验证「方案一：直连 XHR」，把 F12 抄到的接口填进 `config/xhr_endpoints.json`（从模板复制），
+再 dry-run 一次，日志里应出现 `[XHR直连成功]`。抓取与填写步骤见 4.1。
+
+## 4.1 方案一：官网 XHR 接口怎么抓、怎么填
+
+目标：让脚本绕过 Playwright，直接请求官网后台的 JSON 接口，一次就能拉回全品类报价。
+
+### 第 1 步：找到"带价格的那条请求"
+
+1. Chrome 打开官网备件价页面（例：`https://consumer.huawei.com/cn/support/sparepart-price/`）；
+2. `F12` → **Network** → 筛选 **Fetch/XHR** → 清空记录；
+3. 在页面上正常操作一次：点品类 → 选机型 → 选颜色/配置（这一步才会触发后台查询）；
+4. 在请求列表里逐条点开 **Preview / Response**，找返回 JSON、且能看到「备件名 + 价格」的那条；
+   - 小技巧：`Ctrl+F` 搜一个你在页面上看到的价格数字（比如 `599`），能搜到的那条基本就是；
+   - 优先选**不需要登录**就能返回数据的接口，带 Cookie/签名的接口几天就过期。
+
+### 第 2 步：把 cURL 翻译成 JSON 配置
+
+右键该请求 → **Copy → Copy as cURL**，然后对照下表：
+
+| cURL 里的部分 | 填到 `xhr_endpoints.json` 的字段 |
+|---|---|
+| `curl 'https://...'` | `url` |
+| `-X POST`（没有就是 GET） | `method` |
+| `-H 'Referer: https://...'` | `headers.Referer` |
+| `-H 'Content-Type: application/json'` | 脚本会自动补，可省略 |
+| `--data-raw '{"pageNum":1,...}'` | `body`（JSON 对象；表单编码就原样放字符串） |
+
+**不要**抄 `Cookie`、`Authorization`、`x-csrf-token` 这类会过期或泄露的头部。
+
+### 第 3 步：填写并自检
+
+```powershell
+copy config\xhr_endpoints.template.json config\xhr_endpoints.json
+# 编辑 config\xhr_endpoints.json，只填你抓到的站点，其余 url 留空即可
+npm run check:xhr              # 只校验格式，不发请求
+npm run check:xhr -- --live    # 真实请求一次，并用采集端同一套解析器数条数
+```
+
+理想输出：
+
+```
+共 12 条配置：可直连 1 条，空 url 11 条
+  ✔ 华为__中国: HTTP 200 · 320ms · 812.4 KB · 解析 3261 条
+      e.g. MatePad Pro 13.2英寸 2025 | 屏幕总成 | CNY 5199 → CNY 5199
+✅ 全部接口可用
+```
+
+### 第 4 步：让采集脚本用上
+
+```powershell
+npm run scrape:dry -- --brands 华为
+```
+
+日志里出现 `[XHR直连成功] ... 提取 N 条真实报价` 就说明通了。
+
+### 常见问题
+
+| 现象 | 原因 / 处理 |
+|---|---|
+| 返回 HTML 而不是 JSON | 被风控或需要登录：换接口、补 `Referer`，或改本地 `HEADLESS=false` 跑 |
+| 请求 403 / 412 | 需要 Cookie 或签名，不适合直连；这类站点继续用 Playwright 嗅探 |
+| 解析 0 条 | 字段名不常见：把响应 JSON 前 2KB 发我，加一条字段映射即可 |
+| 只能按机型查 | 一条接口对应一个机型：先填 `fallbackModel` 固定机型，或继续用嗅探自动发现 |
+| 只返回第一页 | 当前实现只请求一页：把 `body` 里的 `pageSize` 调大（如 200/500） |
+| 提交到仓库后 Actions 用不了 | `config/xhr_endpoints.json` 默认在 `.gitignore` 里；确认无 token 后删掉该行再提交 |
 
 ## 5. 测试通过后上线
 

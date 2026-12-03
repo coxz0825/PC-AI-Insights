@@ -39,7 +39,7 @@ function runNode(args) {
 step('关键文件完整性', () => {
   const need = ['index.html', 'config.js', 'price_scraper.js', 'auto_task.js',
     '.github/workflows/daily_report.yml', '.github/workflows/price_sync.yml',
-    'config/base_models.json', 'config/xhr_endpoints.example.json', 'README.md'];
+    'config/base_models.json', 'config/xhr_endpoints.template.json', 'README.md'];
   const missing = need.filter(f => !fs.existsSync(path.join(root, f)));
   if (missing.length) throw new Error('缺少 ' + missing.join(', '));
   return `${need.length} 个文件`;
