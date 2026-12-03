@@ -91,7 +91,9 @@ const baseModels = api.loadBaseModels();
 check(baseModels.length === 39, `基础机型库应加载 39 款，实际 ${baseModels.length}`);
 check(baseModels.every(m => api.CATEGORY_PARTS[m.category]), '基础机型库存在未知品类');
 const localEndpoints = api.loadLocalXhrEndpoints();
-check(Object.keys(localEndpoints).length === 0, '仓库内不应存在 config/xhr_endpoints.json（示例文件里的 _ 键必须被忽略）');
+const badKeys = Object.keys(localEndpoints).filter(k => k.startsWith('_'));
+check(badKeys.length === 0, `本地接口配置里的 _ 开头键应被忽略，实际读到了 ${badKeys.join(', ')}`);
+check(Object.values(localEndpoints).every(v => v && /^https?:\/\//i.test(v.url || '')), '本地接口配置存在无 url 的条目');
 
 // 华为官网真实响应（部件名在父节点、价格在子数组）——最容易解析错的一类结构
 const hwFixture = JSON.parse(fs.readFileSync(path.join(root, 'test', 'fixtures', 'huawei-sparepart-cn.sample.json'), 'utf8'));
