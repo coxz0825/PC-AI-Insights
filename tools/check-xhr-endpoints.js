@@ -125,7 +125,8 @@ const dateInfo = { dateStr: new Date().toISOString().slice(0, 10), quarter: '202
         fallbackCategory: cfg.fallbackCategory || '平板'
       }, dateInfo);
       if (!rows.length) {
-        warnings.push(`${id}: 请求成功但没有解析到价目（可能字段名不匹配，把响应样例发我加映射）`);
+        if (!cfg.fallbackModel) warnings.push(`${id}: 未填 fallbackModel —— 响应里若没有机型名，必然解析 0 条`);
+        warnings.push(`${id}: 请求成功但没有解析到价目（多半是 body 参数不对，或字段名不匹配）`);
         console.log(`  ⚠ ${id}: HTTP ${res.status} · ${ms}ms · ${(text.length / 1024).toFixed(1)} KB · 解析 0 条`);
       } else {
         console.log(`  ✔ ${id}: HTTP ${res.status} · ${ms}ms · ${(text.length / 1024).toFixed(1)} KB · 解析 ${rows.length} 条`);
