@@ -84,6 +84,22 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
   }
 }
 
+// 华为目录接口是 JSONP（callback({...})），这里统一剥壳后再解析
+async function fetchJsonLoose(url, timeoutMs = 25000) {
+  const res = await fetchWithTimeout(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      'Accept': 'application/json, text/javascript, */*; q=0.01',
+      'Referer': 'https://consumer.huawei.com/'
+    }
+  }, timeoutMs);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const text = await res.text();
+  const i = text.indexOf('(');
+  const j = text.lastIndexOf(')');
+  return JSON.parse(i >= 0 && j > i ? text.slice(i + 1, j) : text);
+}
+
 async function fbGet(path, retries = 2) {
   const url = `${FIREBASE_DB_URL}/${path}.json`;
   let lastErr;
@@ -117,6 +133,68 @@ async function fbPut(path, payload) {
     throw new Error(`Firebase PUT ${path} 失败: HTTP ${res.status} ${errText.slice(0, 120)}`);
   }
   return await res.json();
+}
+
+
+// 从官网「设备分类树」自动枚举 SKU：lv2 品类 -> lv3 系列 -> lv4 产品 -> lv5 配置 -> lv6 具体 SKU
+async function discoverCatalogSkus(catalogCfg, budget, onLog) {
+  const base = String(catalogCfg.baseUrl || '').replace(/\/+$/, '');
+  if (!base) return [];
+  const qs = catalogCfg.query || 'sparePartFlag=Y&channelCode=WEBSITE&countryCode=CN&langCode=zh-cn&country=CN&language=zh-cn&siteCode=zh_CN';
+  const maxRequests = Number(catalogCfg.maxRequests) || 400;
+  const maxSkus = Number(catalogCfg.maxSkus) || 200;
+  let requests = 0;
+  const out = [];
+
+  const list = async (level, productId) => {
+    if (requests >= maxRequests) return [];
+    if (budget && budget()) return [];
+    requests++;
+    const url = `${base}/queryNewCommodityList/1000?productLevel=${level}&productId=${encodeURIComponent(productId)}&${qs}`;
+    try {
+      const j = await fetchJsonLoose(url);
+      return (j.responseData && j.responseData.productList) || [];
+    } catch (e) {
+      onLog && onLog(`目录拉取失败 ${level}/${productId}: ${e.message.slice(0, 80)}`, 'warn');
+      return [];
+    }
+  };
+
+  const lv2 = await list('lv2', catalogCfg.rootProductId || 'CMCG10000001');
+  const wanted = Array.isArray(catalogCfg.categories) ? catalogCfg.categories : [];
+  const cats = wanted.length ? lv2.filter(x => wanted.some(c => String(x.displayName || '').includes(c))) : lv2;
+  for (const c of cats) {
+    const lv3 = await list('lv3', c.productId);
+    for (const s of lv3) {
+      const lv4 = await list('lv4', s.productId);
+      for (const p of lv4) {
+        const lv5 = await list('lv5', p.productId);
+        for (const v of lv5) {
+          if (out.length >= maxSkus) break;
+          const lv6 = await list('lv6', v.productId);
+          for (const sku of lv6) {
+            // lv6 的 productId 就是官网的 skuCode（如 53014HSC），displayName 是机型 + 颜色
+            const display = String(sku.displayName || '').trim();
+            const code = String(sku.productId || '').trim();
+            if (!code) continue;
+            if (out.some(x => x.sku === code)) continue;
+            out.push({
+              sku: code,
+              model: display.replace(/\([^()]*\)\s*$/, '').trim(),
+              source: 'catalog',
+              discoveredAt: (new Date()).toISOString().slice(0, 10)
+            });
+            if (out.length >= maxSkus) break;
+          }
+        }
+        if (out.length >= maxSkus) break;
+      }
+      if (out.length >= maxSkus) break;
+    }
+    if (out.length >= maxSkus) break;
+  }
+  onLog && onLog(`[编目] 目录遍历完成：${requests} 次请求，得到 ${out.length} 个 SKU`, 'info');
+  return out;
 }
 
 // 生成统一主键，确保与前端 index.html 完全一致
@@ -885,11 +963,24 @@ async function main() {
   const healthOverrides = pmState.healthOverrides && typeof pmState.healthOverrides === 'object' ? { ...pmState.healthOverrides } : {};
   const dailyChecks = pmState.dailyChecks && typeof pmState.dailyChecks === 'object' ? { ...pmState.dailyChecks } : {};
   const portalRegistry = pmState.portalRegistry && typeof pmState.portalRegistry === 'object' ? pmState.portalRegistry : {};
-  // 云端已探测到的接口优先；本地 config/xhr_endpoints.json 作为冷启动兜底
-  const xhrEndpoints = {
-    ...loadLocalXhrEndpoints(),
-    ...(pmState.xhrEndpoints && typeof pmState.xhrEndpoints === 'object' ? pmState.xhrEndpoints : {})
-  };
+  // 云端已探测到的接口 + 本地 config/xhr_endpoints.json：本地显式配置优先（含 catalog），但保留云端编目
+  const cloudEndpoints = pmState.xhrEndpoints && typeof pmState.xhrEndpoints === 'object' ? pmState.xhrEndpoints : {};
+  const xhrEndpoints = { ...cloudEndpoints };
+  for (const [id, localCfg] of Object.entries(loadLocalXhrEndpoints())) {
+    const prev = xhrEndpoints[id] || {};
+    const mergedCatalog = [];
+    const seenSku = new Set();
+    const allCatalog = [
+      ...(Array.isArray(prev.skuCatalog) ? prev.skuCatalog : []),
+      ...(Array.isArray(localCfg.skuCatalog) ? localCfg.skuCatalog : [])
+    ];
+    for (const e of allCatalog) {
+      if (!e || !e.sku || seenSku.has(e.sku)) continue;
+      seenSku.add(e.sku);
+      mergedCatalog.push(e);
+    }
+    xhrEndpoints[id] = { ...prev, ...localCfg, skuCatalog: mergedCatalog };
+  }
   const baseModels = loadBaseModels();
   const traverseLogs = Array.isArray(pmState.traverseLogs) ? [...pmState.traverseLogs] : [];
   const unresolvedIssues = Array.isArray(pmState.unresolvedIssues) ? [...pmState.unresolvedIssues] : [];
@@ -1031,8 +1122,29 @@ async function main() {
     }
 
     const portalUrl = getPortalUrl(profile.brand, profile.country, profile.portalUrl);
-    const savedEndpoint = xhrEndpoints[healthKey];
+    let savedEndpoint = xhrEndpoints[healthKey];
     let directSuccess = false;
+
+    // 配置了 catalog（官网设备分类树）时，先自动枚举 SKU 并写回云端；之后任何一轮都能批量直连
+    if (savedEndpoint && savedEndpoint.catalog) {
+      const prev = Array.isArray(savedEndpoint.skuCatalog) ? savedEndpoint.skuCatalog : [];
+      const updatedAt = savedEndpoint.catalogUpdatedAt ? new Date(savedEndpoint.catalogUpdatedAt).getTime() : 0;
+      const ageDays = updatedAt ? (Date.now() - updatedAt) / 86400000 : 999;
+      const refreshDays = Number(savedEndpoint.catalog.refreshDays) || 7;
+      const needRefresh = !prev.length || effectiveMode === 'monthly_full' || ageDays > refreshDays;
+      if (needRefresh) {
+        const found = await discoverCatalogSkus(savedEndpoint.catalog, budgetExhausted, pushLog);
+        if (found.length) {
+          const merged = [...prev];
+          for (const s of found) if (!merged.some(m => m.sku === s.sku)) merged.push(s);
+          savedEndpoint = { ...savedEndpoint, skuCatalog: merged, catalogUpdatedAt: dateInfo.dateStr };
+          xhrEndpoints[healthKey] = savedEndpoint;
+          pushLog(`[编目] ${profile.brand} 目录新增 ${found.length} 个 SKU，累计 ${merged.length}，已写回云端`, 'info');
+        }
+      } else {
+        pushLog(`[编目] ${profile.brand} 目录 ${prev.length} 个 SKU（${savedEndpoint.catalogUpdatedAt} 更新，未到刷新周期）`, 'info');
+      }
+    }
 
     if (savedEndpoint && savedEndpoint.url) {
       // 支持两种形态：单次请求；或 body 里写 {sku} + skuCatalog 批量（一次扫多台机型）
