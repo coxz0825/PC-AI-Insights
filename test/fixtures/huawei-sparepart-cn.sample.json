@@ -81,6 +81,19 @@
         ]
       },
       {
+        "classifyCode": "00069",
+        "classifyName": "其他",
+        "itemTypeInfoList": [
+          {
+            "sparePartTypeLocalDesc": "前壳（不含显示屏）",
+            "sparePartTypeCode": "380",
+            "serviceItemPrice": [
+              { "priceTypeLocalDesc": " ", "labourCost": "80", "priceTypeCode": "1", "totalPrice": "843", "price": "763", "itemCode": "02355WGY", "remarks": "" }
+            ]
+          }
+        ]
+      },
+      {
         "classifyCode": "00067",
         "classifyName": "主板",
         "itemTypeInfoList": [

@@ -393,6 +393,10 @@ function normalizePartName(rawPart, category) {
   if (!s) return '核心备件';
   const cat = category || '平板';
 
+  // 「前壳（不含显示屏）」里带着"显示屏"三个字，必须先于屏幕规则判定；
+  // 它不在标准部件表里，原样保留（前端会以「扩展」展示），不要硬塞进屏幕总成/键盘
+  if (/前壳|不含显示屏/i.test(s)) return s.slice(0, 24);
+
   if (/屏幕|显示屏|液晶|oled|lcd|display|screen|面板/i.test(s)) return cat === '显示器' ? '屏幕面板' : '屏幕总成';
   if (/显卡|独显|图形卡|gpu|graphics|\bvga\b|扩展卡|pcie|extension\s*card/i.test(s)) return '显卡/扩展卡';
   if (/驱动板|驱动主板|logic\s*board|主板|mainboard|motherboard|系统板/i.test(s)) return cat === '显示器' ? '驱动主板' : '主板';

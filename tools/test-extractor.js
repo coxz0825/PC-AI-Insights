@@ -105,13 +105,21 @@ const hwRows = api.extractRecordsFromJsonPayload(hwFixture, {
   fallbackModel: 'MateBook X Pro 2024 [32GB+2TB / 拂晓粉]',
   fallbackCategory: '笔记本'
 }, dateInfo);
-check(hwRows.length === 7, `华为样例应解析 7 条（同部件多价位只留第一条），实际 ${hwRows.length}`);
+check(hwRows.length === 8, `华为样例应解析 8 条（同部件多价位只留第一条），实际 ${hwRows.length}`);
 const hwExpect = { '屏幕总成': 2244, '电池': 349, '键盘/C壳': 999, '硬盘(SSD)': 2519, '后壳/D壳': 489, '主板': 4274, '摄像头': 217 };
 for (const r of hwRows) {
-  if (!(r.part in hwExpect)) { errors.push(`华为样例出现未映射部件: ${r.part}（原文 ${r.rawPartName}）`); continue; }
-  if (r.priceCny !== hwExpect[r.part]) errors.push(`华为样例 ${r.part} 价格 ${r.priceCny}，期望 ${hwExpect[r.part]}`);
-  if (!api.CATEGORY_PARTS['笔记本'].includes(r.part)) errors.push(`华为样例 ${r.part} 不在笔记本部件表`);
+  if (r.part in hwExpect) {
+    if (r.priceCny !== hwExpect[r.part]) errors.push(`华为样例 ${r.part} 价格 ${r.priceCny}，期望 ${hwExpect[r.part]}`);
+    if (!api.CATEGORY_PARTS['笔记本'].includes(r.part)) errors.push(`华为样例 ${r.part} 不在笔记本部件表`);
+  } else if (r.part !== r.rawPartName) {
+    errors.push(`华为样例出现错误归类: ${r.part}（原文 ${r.rawPartName}）`);
+  }
 }
+// 「前壳（不含显示屏）」含"显示屏"字样，必须保留为扩展部件，不能抢走屏幕总成
+check(hwRows.some(r => r.part === '前壳（不含显示屏）' && r.priceCny === 763), '前壳（不含显示屏）应原样保留 763');
+check(!hwRows.some(r => r.part === '屏幕总成' && r.priceCny === 763), '前壳不得被归成屏幕总成');
+const screen = hwRows.find(r => r.part === '屏幕总成');
+check(screen && screen.priceCny === 2244, `屏幕总成应为 2244，实际 ${screen && screen.priceCny}`);
 const kb = hwRows.find(r => r.part === '键盘/C壳');
 check(kb && kb.laborFee === 80, `键盘人工费应为 80，实际 ${kb && kb.laborFee}`);
 

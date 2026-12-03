@@ -152,7 +152,7 @@ $env:DRY_RUN='1'; $env:TARGET_BRANDS='华为'; $env:MAX_API_PER_RUN='3'; node pr
 解析结果（`npm run check:xhr -- --live` 会打印）：
 
 ```
-✔ 华为__中国: HTTP 200 · 解析 7 条
+✔ 华为__中国: HTTP 200 · 解析 13 条
     e.g. 键盘组件 | 键盘/C壳 | CNY 999 → CNY 999
 ```
 
