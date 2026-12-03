@@ -33,11 +33,12 @@ const NEW_PARTS = ['硬盘(SSD)', '内存', '后壳/D壳', '摄像头', '扬声�
 (async () => {
   fs.mkdirSync(ARTIFACTS, { recursive: true });
 
-  const server = createServer(root);
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const port = server.address().port;
-  const base = `http://127.0.0.1:${port}`;
-  console.log(`本地服务: ${base}`);
+  // BASE_URL 存在时直接测线上地址（上线后回归用）
+  const REMOTE = process.env.BASE_URL || '';
+  const server = REMOTE ? null : createServer(root);
+  if (server) await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = REMOTE || `http://127.0.0.1:${server.address().port}`;
+  console.log(`${REMOTE ? '线上地址' : '本地服务'}: ${base}`);
 
   const browser = await chromium.launch({ headless: !HEADED, executablePath: process.env.PW_EXECUTABLE || undefined });
   const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, locale: 'zh-CN' });
@@ -128,7 +129,7 @@ const NEW_PARTS = ['硬盘(SSD)', '内存', '后壳/D壳', '摄像头', '扬声�
   if (slotCount && slotCount < 1000) console.log(`  ⚠ 槽位数 ${slotCount} 偏少，检查机型库/部件表是否被裁剪`);
 
   await browser.close();
-  await new Promise(resolve => server.close(resolve));
+  if (server) await new Promise(resolve => server.close(resolve));
 
   const problems = [...pageErrors.map(e => `页面异常: ${e}`), ...consoleErrors.map(e => `控制台错误: ${e}`)];
   console.log('');
