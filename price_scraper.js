@@ -36,6 +36,20 @@ const DRY_RUN = /^(1|true|yes|on)$/i.test(String(process.env.DRY_RUN || '').trim
 // 本地小样本：MAX_API_PER_RUN=3 可把单轮大模型核验压到 3 条，方便快速验证
 const MAX_API_OVERRIDE = Number(process.env.MAX_API_PER_RUN || 0) || 0;
 
+// 单轮总预算：到点后不再开启新任务，先把已有结果写回云端。
+// 背景：GitHub Actions 到 timeout-minutes 会把 job 直接掐掉，脚本原来只在最后一次性 PUT，
+// 于是跑满 60 分钟 = 一条都没存下（2026-12-03 第 10 次运行就是这样被取消的）。
+const RUN_BUDGET_MS = Number(process.env.RUN_BUDGET_MS || 45 * 60 * 1000);
+const STARTED_AT = Date.now();
+const DEADLINE = STARTED_AT + RUN_BUDGET_MS;
+const timeLeftMs = () => DEADLINE - Date.now();
+const budgetExhausted = () => timeLeftMs() <= 0;
+const elapsedSec = () => Math.round((Date.now() - STARTED_AT) / 1000);
+// 单个站点 Playwright 嗅探的硬上限，避免一个打不开的官网吃掉整轮预算
+const SNIFF_TIMEOUT_MS = Number(process.env.SNIFF_TIMEOUT_MS || 120 * 1000);
+const MAX_MODELS_PER_CATEGORY = Number(process.env.MAX_MODELS_PER_CATEGORY || 4);
+const MAX_CLICK_CATEGORIES = Number(process.env.MAX_CLICK_CATEGORIES || 4);
+
 const TARGET_BRAND_SET = TARGET_BRANDS_RAW.toLowerCase() === 'all'
   ? null
   : new Set(TARGET_BRANDS_RAW.split(/[,，\s]+/).map(s => s.trim()).filter(Boolean));
@@ -56,11 +70,34 @@ function getBeijingDateInfo() {
   return { year, month, day, quarter, dateStr, timeStr, timestamp: Date.now() };
 }
 
-async function fbGet(path) {
+// 所有外网请求都带超时：没有超时的 fetch 是整轮超时的头号元凶（尤其 Gemini 联网搜索）
+async function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error(`请求超时 ${Math.round(timeoutMs / 1000)}s: ${String(url).slice(0, 120)}`);
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fbGet(path, retries = 2) {
   const url = `${FIREBASE_DB_URL}/${path}.json`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Firebase GET ${path} 失败: HTTP ${res.status}`);
-  return await res.json();
+  let lastErr;
+  for (let i = 0; i <= retries; i++) {
+    try {
+      const res = await fetchWithTimeout(url, {}, 20000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (e) {
+      lastErr = e;
+      if (i < retries) await new Promise(r => setTimeout(r, 2000));
+    }
+  }
+  throw new Error(`Firebase GET ${path} 失败: ${lastErr && lastErr.message}`);
 }
 
 async function fbPut(path, payload) {
@@ -70,11 +107,11 @@ async function fbPut(path, payload) {
     return payload;
   }
   const url = `${FIREBASE_DB_URL}/${path}.json`;
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
-  });
+  }, 30000);
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
     throw new Error(`Firebase PUT ${path} 失败: HTTP ${res.status} ${errText.slice(0, 120)}`);
@@ -512,7 +549,7 @@ async function replaySavedXhrEndpoint(endpointCfg, profile, dateInfo) {
       }
     }
 
-    const res = await fetch(endpointCfg.url, fetchOpts);
+    const res = await fetchWithTimeout(endpointCfg.url, fetchOpts, 25000);
     if (!res.ok) {
       return { ok: false, results: [], reason: `直连 XHR 返回 HTTP ${res.status}，将回退 Playwright 重新嗅探` };
     }
@@ -564,6 +601,8 @@ async function sniffAndScrapeOfficialXhr(profile, dateInfo, customPortalUrl) {
     console.log(`[XHR-Sniffer] 启动 Chromium 访问 ${profile.brand}(${profile.country}): ${urlToVisit}`);
     browser = await chromium.launch({
       headless: HEADLESS_MODE,
+      // 本机浏览器版本与 playwright 自带版本不一致时，可用 PW_EXECUTABLE 指定现成的 chrome.exe
+      executablePath: process.env.PW_EXECUTABLE || undefined,
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-blink-features=AutomationControlled']
     });
 
@@ -574,6 +613,7 @@ async function sniffAndScrapeOfficialXhr(profile, dateInfo, customPortalUrl) {
     });
 
     const page = await context.newPage();
+    page.setDefaultTimeout(15000);
     let activeCategoryHint = '平板';
     let activeModelHint = '';
 
@@ -633,10 +673,15 @@ async function sniffAndScrapeOfficialXhr(profile, dateInfo, customPortalUrl) {
     await page.goto(urlToVisit, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForTimeout(profile.snRequired ? 4500 : 3500);
 
+    // 单站点耗时上限：打不开/被风控的官网最多占 SNIFF_TIMEOUT_MS，超时就带着已抓到的数据返回
+    const sniffDeadline = Date.now() + SNIFF_TIMEOUT_MS;
+    const sniffTimedOut = () => Date.now() > sniffDeadline;
+
     // 强依赖 SN/MTM 的官网（联想/惠普/戴尔/华硕/Google/AOC）不做盲目点选：
     // 点也点不出价格，反而把 40 分钟预算烧光，这里只做单页 XHR 观察。
     if (!profile.snRequired) {
-      for (const catName of profile.clickCategories) {
+      for (const catName of profile.clickCategories.slice(0, MAX_CLICK_CATEGORIES)) {
+        if (sniffTimedOut()) { logs.push(`${profile.brand} 单站点超时（${Math.round(SNIFF_TIMEOUT_MS / 1000)}s），提前结束嗅探`); break; }
         try {
           activeCategoryHint = inferCategory(catName, '平板');
           const catEl = page.locator(`text=${catName}`).first();
@@ -646,9 +691,10 @@ async function sniffAndScrapeOfficialXhr(profile, dateInfo, customPortalUrl) {
 
             const selectorUnion = profile.modelSelectors.join(', ');
             const modelItems = page.locator(selectorUnion);
-            const count = Math.min(await modelItems.count(), 8);
+            const count = Math.min(await modelItems.count(), MAX_MODELS_PER_CATEGORY);
 
             for (let i = 0; i < count; i++) {
+              if (sniffTimedOut()) break;
               const mText = (await modelItems.nth(i).innerText().catch(() => '')).trim().replace(/\s+/g, ' ');
               if (!mText || mText.length > 60) continue;
               activeModelHint = mText;
@@ -719,21 +765,21 @@ async function queryPriceViaLlm(target, apiConfig, dateInfo, extraRequirement, p
   let rawText = '';
   if (apiConfig.geminiKey) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiConfig.geminiKey}`;
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         tools: [{ google_search: {} }]
       })
-    });
+    }, 60000);
     if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
     const json = await res.json();
     rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
   } else if (apiConfig.deepseekKey) {
     let endpoint = (apiConfig.deepseekBaseUrl || 'https://api.deepseek.com').replace(/\/+$/, '');
     if (!endpoint.endsWith('/chat/completions')) endpoint += '/chat/completions';
-    const res = await fetch(endpoint, {
+    const res = await fetchWithTimeout(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -743,7 +789,7 @@ async function queryPriceViaLlm(target, apiConfig, dateInfo, extraRequirement, p
         model: apiConfig.deepseekModel || 'deepseek-chat',
         messages: [{ role: 'user', content: prompt }]
       })
-    });
+    }, 60000);
     if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}`);
     const json = await res.json();
     rawText = json?.choices?.[0]?.message?.content || '';
@@ -765,11 +811,22 @@ async function main() {
   const dateInfo = getBeijingDateInfo();
   const effectiveMode = RAW_MODE === 'auto' ? (dateInfo.day === 1 ? 'monthly_full' : 'daily_missing') : RAW_MODE;
   console.log(`=== 启动方案一 XHR 直连采集引擎 | 北京时间: ${dateInfo.dateStr} (${dateInfo.quarter}) | 模式: ${effectiveMode} | 品牌范围: ${TARGET_BRANDS_RAW}${DRY_RUN ? ' | DRY-RUN（不写云端）' : ''} ===`);
+  console.log(`[预算] 本轮上限 ${Math.round(RUN_BUDGET_MS / 1000)}s，到点先落盘再退出；单站点嗅探上限 ${Math.round(SNIFF_TIMEOUT_MS / 1000)}s；单轮核验上限 ${MAX_API_OVERRIDE || (effectiveMode === 'monthly_full' ? 40 : 12)} 条`);
 
+  let cloudStateLoaded = false;
   const [cloudSettings, existingPm] = await Promise.all([
     fbGet(`artifacts/${SAFE_APP_ID}/settings/config`).catch(() => ({})),
-    fbGet(`artifacts/${SAFE_APP_ID}/priceMonitor`).catch(() => ({}))
+    fbGet(`artifacts/${SAFE_APP_ID}/priceMonitor`)
+      .then(v => { cloudStateLoaded = true; return v; })
+      .catch(() => null)
   ]);
+
+  // 读不到云端时绝不能继续：本地是空状态，最后的 PUT 会用空数据覆盖整个 priceMonitor（历史价格全没）
+  if (!cloudStateLoaded && !DRY_RUN) {
+    console.error('❌ 无法读取云端 priceMonitor（网络/权限异常），为避免空数据覆盖历史，本次中止。请稍后重跑。');
+    process.exit(2);
+  }
+  if (!cloudStateLoaded) console.warn('[DRY-RUN] 云端读取失败，按空状态继续演练（不会写回）');
 
   const apiConfig = {
     geminiKey: (process.env.GEMINI_API_KEY || cloudSettings?.geminiApiKey || '').trim(),
@@ -821,6 +878,34 @@ async function main() {
     const item = { ...issue, updatedAt: `${dateInfo.dateStr} ${dateInfo.timeStr}`, status: 'open' };
     if (existsIdx >= 0) unresolvedIssues[existsIdx] = item;
     else unresolvedIssues.unshift(item);
+  };
+
+  // 增量落盘：把当前内存状态写回云端。原来只在最后 PUT 一次，跑满 60 分钟被 GitHub 掐掉就一条不剩。
+  const buildPayload = () => ({
+    ...pmState,
+    calibratedMap,
+    customModels,
+    offlineModels,
+    healthOverrides,
+    dailyChecks,
+    portalRegistry,
+    xhrEndpoints,
+    traverseLogs: traverseLogs.slice(0, 150),
+    unresolvedIssues: unresolvedIssues.slice(0, 100),
+    logs: logs.slice(0, 200),
+    lastSyncAt: Date.now(),
+    lastSyncMode: effectiveMode
+  });
+  let lastFlushAt = 0;
+  const flushToCloud = async (reason, force = false) => {
+    if (!force && Date.now() - lastFlushAt < 60000) return;
+    lastFlushAt = Date.now();
+    try {
+      await fbPut(`artifacts/${SAFE_APP_ID}/priceMonitor`, buildPayload());
+      pushLog(`[增量落盘] ${reason} · 已用 ${elapsedSec()}s · 本地累计 ${Object.keys(calibratedMap).length} 条价格`, 'info');
+    } catch (e) {
+      pushLog(`[增量落盘失败] ${reason}: ${e.message.slice(0, 120)}`, 'error');
+    }
   };
 
   function mergeVerifiedPrice(item) {
@@ -890,6 +975,10 @@ async function main() {
   // 步骤 A：五大官网「直连 XHR JSON -> 失败则 Playwright 自动抓包嗅探」
   for (const profile of XHR_SITE_PROFILES) {
     if (!isBrandSelected(profile.brand)) continue;
+    if (budgetExhausted()) {
+      pushLog(`[预算] 已用 ${elapsedSec()}s，跳过剩余 XHR 站点并先落盘`, 'warn');
+      break;
+    }
 
     const healthKey = profile.id;
     const shouldRun = effectiveMode === 'monthly_full' || healthOverrides[healthKey]?.status !== 'ok';
@@ -1009,6 +1098,8 @@ async function main() {
     }
   }
 
+  await flushToCloud(`XHR 直连/嗅探阶段结束（已用 ${elapsedSec()}s）`, true);
+
   // 步骤 B：其余品牌/海外站点联网 API 补充核验
   if (apiConfig.geminiKey || apiConfig.deepseekKey) {
     const dynamicTargets = PRIORITY_API_TARGETS.filter(t => isBrandSelected(t.brand));
@@ -1058,7 +1149,12 @@ async function main() {
     const maxApiPerRun = MAX_API_OVERRIDE || (effectiveMode === 'monthly_full' ? 40 : 12);
     pushLog(`[队列] 本轮联网核验候选 ${orderedTargets.length} 个（机型 ${modelSeeds.length} 款 × 全部件），上限 ${maxApiPerRun} 个`, 'info');
 
+    let consecutiveFailures = 0;
     for (const target of orderedTargets) {
+      if (budgetExhausted()) {
+        pushLog(`[预算] 已用 ${elapsedSec()}s，停止新的联网核验并落盘`, 'warn');
+        break;
+      }
       if (apiAttempted >= maxApiPerRun) break;
       const key = makeRowKey(target.brand, target.model, target.country, target.part);
       const existing = calibratedMap[key];
@@ -1078,6 +1174,7 @@ async function main() {
         const healthKey = `${target.brand}__${target.country}`;
 
         if (res.isSoldInCountry === false) {
+          consecutiveFailures = 0;
           calibratedMap[key] = { notSold: true, note: '经核实该国未上市', lastCheckedAt: dateInfo.dateStr };
           pushTraverseLog({
             brand: target.brand,
@@ -1111,6 +1208,7 @@ async function main() {
             sourceLevel: res.sourceLevel || 'official',
             note: res.note || 'API 联网核验'
           });
+          consecutiveFailures = 0;
           healthOverrides[healthKey] = { status: 'ok', reason: `API 核验成功 (${dateInfo.dateStr})`, updatedAt: dateInfo.dateStr };
           pushTraverseLog({
             brand: target.brand,
@@ -1140,8 +1238,16 @@ async function main() {
         }
       } catch (err) {
         failedCount++;
+        consecutiveFailures++;
         pushLog(`[API异常] ${target.brand} ${target.country}: ${err.message}`, 'error');
+        // 连续异常（多为 Key 失效 / 网络不通）继续跑只是烧预算，提前收工
+        if (consecutiveFailures >= 5) {
+          pushLog('[熔断] 连续 5 次联网核验异常，提前结束 API 阶段', 'error');
+          break;
+        }
       }
+      // 每 10 条落一次盘（内部还有 60 秒节流），保证中途超时也不丢已核验结果
+      if (apiAttempted % 10 === 0) await flushToCloud(`联网核验 ${apiAttempted}/${orderedTargets.length}`);
     }
   } else {
     pushLog('未检测到 GEMINI_API_KEY / DEEPSEEK_API_KEY，跳过缺失项 API 补抓', 'warn');
@@ -1157,29 +1263,15 @@ async function main() {
     note: dailyChecks[dateInfo.dateStr]?.note || `${effectiveMode === 'monthly_full' ? '月度全量' : '每日缺漏补抓'}：变动 ${changedCount} 条，无变动跳过 ${unchangedSkipped} 条`
   };
 
-  const nextPayload = {
-    ...pmState,
-    calibratedMap,
-    customModels,
-    offlineModels,
-    healthOverrides,
-    dailyChecks,
-    portalRegistry,
-    xhrEndpoints,
-    traverseLogs: traverseLogs.slice(0, 150),
-    unresolvedIssues: unresolvedIssues.slice(0, 100),
-    logs: logs.slice(0, 200),
-    lastSyncAt: dateInfo.timestamp,
-    lastSyncMode: effectiveMode
-  };
+  const nextPayload = buildPayload();
 
   if (DRY_RUN) {
-    console.log(`=== DRY-RUN 结束（未写入云端）| 变动 ${changedCount} | 无变动跳过 ${unchangedSkipped} | 失败入队 ${failedCount} | 本地价格记录 ${Object.keys(calibratedMap).length} 条 ===`);
+    console.log(`=== DRY-RUN 结束（未写入云端）| 变动 ${changedCount} | 无变动跳过 ${unchangedSkipped} | 失败入队 ${failedCount} | 本地价格记录 ${Object.keys(calibratedMap).length} 条 | 用时 ${elapsedSec()}s ===`);
     return;
   }
 
   await fbPut(`artifacts/${SAFE_APP_ID}/priceMonitor`, nextPayload);
-  console.log(`=== 云端同步完成！变动归档: ${changedCount} | 无变动跳过: ${unchangedSkipped} | 透明失败入队: ${failedCount} ===`);
+  console.log(`=== 云端同步完成（用时 ${elapsedSec()}s）！变动归档: ${changedCount} | 无变动跳过: ${unchangedSkipped} | 透明失败入队: ${failedCount} ===`);
 }
 
 main().catch((err) => {

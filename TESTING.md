@@ -87,6 +87,8 @@ $env:DRY_RUN='1'; $env:TARGET_BRANDS='华为'; $env:MAX_API_PER_RUN='3'; node pr
 
 - `--dry-run` / `DRY_RUN=1`：照常抓取、解析、合并，最后**跳过写回 Firebase**，只打印统计；
 - `MAX_API_PER_RUN=3`：把大模型核验压到 3 条，方便几分钟内跑完；
+- `RUN_BUDGET_MS=600000`：单轮总预算（默认 45 分钟）。到点不再开新任务，**先把已有结果增量写回云端再退出**；
+- `SNIFF_TIMEOUT_MS` / `MAX_MODELS_PER_CATEGORY` / `MAX_CLICK_CATEGORIES`：单站点嗅探上限与每类点选数量（默认 120s / 4 / 4）；
 - `HEADLESS=false`：开真浏览器，肉眼观察它在点哪个品类/机型（调试 XHR 接口时最有用）；
 - 需要 Playwright（与第 3 步同一份依赖）。
 
