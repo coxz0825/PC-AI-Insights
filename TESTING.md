@@ -135,6 +135,28 @@ $env:DRY_RUN='1'; $env:TARGET_BRANDS='华为'; $env:MAX_API_PER_RUN='3'; node pr
 
 > 华为这类"按机型查询"的接口，响应体里**不带机型名**，所以 `fallbackModel` 必填；一个机型一条配置。
 
+### 批量：一台接口查多台机型
+
+很多官网的价格接口是「一个 skuCode 查一台」。把 body 里的 skuCode 写成 `{sku}` 占位符，再配 `skuCatalog`，脚本就会逐台请求、按各自机型名归档：
+
+```json
+{
+  "华为__中国": {
+    "url": "https://.../queryMaterialPrice/1000",
+    "method": "POST",
+    "body": { "countryCode": "CN", "languageCode": "zh-cn", "siteCode": "zh_CN", "skuCode": "{sku}", "timeZone": "GMT+08:00" },
+    "fallbackModel": "默认机型名（catalog 条目没写 model 时用）",
+    "fallbackCategory": "笔记本",
+    "maxSkusPerRun": 60,
+    "skuCatalog": [
+      { "sku": "53014HSC", "model": "HUAWEI MateBook X Pro 微绒典藏版 Linux版 酷睿 Ultra U7 集显 16GB+1TB 触屏" }
+    ]
+  }
+}
+```
+
+skuCatalog 不用手写也行：脚本用 Playwright 点机型时会从请求体里读到 `skuCode`，自动把「sku ↔ 机型名」写进云端 `xhrEndpoints.skuCatalog`，下一轮就能无浏览器批量直连。
+
 ### 真实样例：华为备件接口
 
 响应是嵌套结构（部件名在父节点、价格在子数组），脚本已经能直接解析：

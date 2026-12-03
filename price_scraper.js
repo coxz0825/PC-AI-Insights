@@ -124,6 +124,14 @@ function makeRowKey(brand, model, country, part) {
   return `${brand}__${model}__${country}__${part}`.replace(/[.#$\[\]\/]/g, '_');
 }
 
+// 把请求体里的 {sku} 占位符替换成具体机型编码（支持对象和字符串两种 body）
+function renderSkuBody(body, sku) {
+  if (body === undefined || body === null) return body;
+  if (typeof body === 'string') return body.split('{sku}').join(String(sku));
+  const rendered = JSON.stringify(body).split('{sku}').join(String(sku));
+  try { return JSON.parse(rendered); } catch (_) { return body; }
+}
+
 // ==========================================
 // 2. 五大 XHR 官网目标配置 (华为 / 小米 / OPPO / vivo / Apple)
 // ==========================================
@@ -601,6 +609,7 @@ async function sniffAndScrapeOfficialXhr(profile, dateInfo, customPortalUrl) {
   const results = [];
   const discoveredModels = new Set();
   const discoveredEndpoints = [];
+  const discoveredSkus = [];
   const logs = [];
   let status = 'ok';
   let errorReason = '';
@@ -643,6 +652,23 @@ async function sniffAndScrapeOfficialXhr(profile, dateInfo, customPortalUrl) {
 
         const rawText = await response.text().catch(() => '');
         if (!rawText || rawText.length < 20) return;
+
+        // 自动编目：官网按 skuCode 查价，点机型时的请求体里就带着它 —— 记下来，下次不用开浏览器就能批量查
+        const postData = req.postData();
+        if (postData && activeModelHint) {
+          try {
+            const reqBody = JSON.parse(postData);
+            const sku = reqBody.skuCode || reqBody.skuId || reqBody.materialCode || reqBody.productCode;
+            if (sku && !discoveredSkus.some(s => s.sku === String(sku))) {
+              discoveredSkus.push({
+                sku: String(sku),
+                model: activeModelHint.trim().replace(/\s+/g, ' '),
+                source: 'page-click',
+                discoveredAt: dateInfo.dateStr
+              });
+            }
+          } catch (_) {}
+        }
 
         let json;
         try {
@@ -741,6 +767,7 @@ async function sniffAndScrapeOfficialXhr(profile, dateInfo, customPortalUrl) {
     results,
     discoveredModels: Array.from(discoveredModels),
     discoveredEndpoints,
+    discoveredSkus,
     status,
     errorReason,
     logs
@@ -1008,22 +1035,57 @@ async function main() {
     let directSuccess = false;
 
     if (savedEndpoint && savedEndpoint.url) {
-      const replay = await replaySavedXhrEndpoint(savedEndpoint, { ...profile, portalUrl }, dateInfo);
-      if (replay.ok && replay.results.length > 0) {
+      // 支持两种形态：单次请求；或 body 里写 {sku} + skuCatalog 批量（一次扫多台机型）
+      const catalog = Array.isArray(savedEndpoint.skuCatalog)
+        ? savedEndpoint.skuCatalog.filter(e => e && e.sku)
+        : [];
+      const needsSku = JSON.stringify(savedEndpoint.body || '').includes('{sku}');
+      const jobs = [];
+      if (!needsSku) jobs.push({ cfg: savedEndpoint, label: savedEndpoint.fallbackModel || '默认' });
+      if (needsSku) {
+        const maxSkus = Number(savedEndpoint.maxSkusPerRun) || 60;
+        for (const entry of catalog.slice(0, maxSkus)) {
+          jobs.push({
+            cfg: {
+              ...savedEndpoint,
+              body: renderSkuBody(savedEndpoint.body, entry.sku),
+              fallbackModel: entry.model || savedEndpoint.fallbackModel
+            },
+            label: entry.model || entry.sku
+          });
+        }
+        if (!jobs.length) pushLog(`[XHR] ${profile.brand} 配置用了 {sku} 占位符，但 skuCatalog 为空（先在页面点一遍让其自动编目，或手工填 skuCatalog）`, 'warn');
+      }
+
+      let okJobs = 0;
+      let rowsTotal = 0;
+      const failReasons = [];
+      for (const job of jobs) {
+        if (budgetExhausted()) break;
+        const replay = await replaySavedXhrEndpoint(job.cfg, { ...profile, portalUrl }, dateInfo);
+        if (replay.ok && replay.results.length > 0) {
+          okJobs++;
+          rowsTotal += replay.results.length;
+          registerDiscoveredModels(profile.brand, profile.country, replay.results);
+        } else {
+          failReasons.push(`${job.label}: ${replay.reason}`);
+        }
+      }
+
+      if (okJobs > 0) {
         directSuccess = true;
-        registerDiscoveredModels(profile.brand, profile.country, replay.results);
         xhrEndpoints[healthKey] = {
           ...savedEndpoint,
           lastReplayAt: dateInfo.dateStr,
-          lastHitCount: replay.results.length,
+          lastHitCount: rowsTotal,
           status: 'ok'
         };
         healthOverrides[healthKey] = {
           status: 'ok',
-          reason: `${replay.reason} (${dateInfo.dateStr})`,
+          reason: `直连成功 ${okJobs}/${jobs.length} 个机型，共 ${rowsTotal} 条 (${dateInfo.dateStr})`,
           updatedAt: dateInfo.dateStr
         };
-        pushLog(`[XHR直连成功] ${profile.brand}(${profile.country}): ${replay.reason}`, 'info');
+        pushLog(`[XHR直连成功] ${profile.brand}(${profile.country}): ${okJobs}/${jobs.length} 个机型，共提取 ${rowsTotal} 条真实报价`, 'info');
         pushTraverseLog({
           brand: profile.brand,
           country: profile.country,
@@ -1032,17 +1094,29 @@ async function main() {
           engine: 'Direct XHR Fetch',
           usedPlaywright: false,
           status: 'ok',
-          reason: replay.reason,
+          reason: `${okJobs}/${jobs.length} 个机型，共 ${rowsTotal} 条`,
           savedToCloud: true
         });
-      } else {
-        pushLog(`[XHR直连回退] ${profile.brand}(${profile.country}): ${replay.reason}`, 'warn');
+      } else if (jobs.length) {
+        pushLog(`[XHR直连回退] ${profile.brand}(${profile.country}): ${failReasons.slice(0, 3).join(' | ')}`, 'warn');
       }
     }
 
     if (!directSuccess) {
       const sniff = await sniffAndScrapeOfficialXhr(profile, dateInfo, portalUrl);
       sniff.logs.forEach(m => pushLog(m, sniff.status === 'ok' ? 'info' : 'warn'));
+
+      // 自动编目：把这次点出来的 skuCode ↔ 机型名存进云端，下一轮就能直接批量查、不用再开浏览器
+      if (sniff.discoveredSkus && sniff.discoveredSkus.length) {
+        const prevCatalog = Array.isArray(xhrEndpoints[healthKey]?.skuCatalog) ? xhrEndpoints[healthKey].skuCatalog : [];
+        const merged = [...prevCatalog];
+        let added = 0;
+        for (const s of sniff.discoveredSkus) {
+          if (!merged.some(m => m.sku === s.sku)) { merged.push(s); added++; }
+        }
+        xhrEndpoints[healthKey] = { ...(xhrEndpoints[healthKey] || {}), skuCatalog: merged };
+        pushLog(`[编目] ${profile.brand} 新识别 ${added} 个 SKU（累计 ${merged.length} 个，下一轮可直接批量直连）`, 'info');
+      }
 
       pushTraverseLog({
         brand: profile.brand,
@@ -1064,6 +1138,7 @@ async function main() {
         const bestEp = sniff.discoveredEndpoints.sort((a, b) => b.hitCount - a.hitCount)[0];
         if (bestEp) {
           xhrEndpoints[healthKey] = {
+            ...(xhrEndpoints[healthKey] || {}),
             url: bestEp.url,
             method: bestEp.method,
             body: bestEp.body,

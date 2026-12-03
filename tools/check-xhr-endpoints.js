@@ -95,46 +95,66 @@ const dateInfo = { dateStr: new Date().toISOString().slice(0, 10), quarter: '202
       'Accept': 'application/json, text/plain, */*',
       ...(cfg.headers || {})
     };
-    const opts = { method, headers };
-    if (method !== 'GET' && cfg.body !== undefined) {
-      opts.body = typeof cfg.body === 'string' ? cfg.body : JSON.stringify(cfg.body);
-      if (!Object.keys(headers).some(h => h.toLowerCase() === 'content-type')) headers['Content-Type'] = 'application/json';
+    if (!Object.keys(headers).some(h => h.toLowerCase() === 'content-type')) headers['Content-Type'] = 'application/json';
+
+    // body 里写 {sku} 时，按 skuCatalog 逐台展开（--live 最多试前 5 台）
+    const renderSkuBody = (body, sku) => {
+      if (typeof body === 'string') return body.split('{sku}').join(String(sku));
+      return JSON.parse(JSON.stringify(body).split('{sku}').join(String(sku)));
+    };
+    const needsSku = JSON.stringify(cfg.body || '').includes('{sku}');
+    const cases = [];
+    if (needsSku) {
+      const catalog = Array.isArray(cfg.skuCatalog) ? cfg.skuCatalog.filter(e => e && e.sku) : [];
+      if (!catalog.length) warnings.push(`${id}: body 含 {sku} 但 skuCatalog 为空，无法请求`);
+      for (const e of catalog.slice(0, 5)) {
+        cases.push({ body: renderSkuBody(cfg.body, e.sku), fallbackModel: e.model || cfg.fallbackModel || '', label: e.model || e.sku });
+      }
+    } else {
+      cases.push({ body: cfg.body, fallbackModel: cfg.fallbackModel || '', label: cfg.fallbackModel || '默认' });
     }
 
-    const started = Date.now();
-    try {
-      const res = await fetch(cfg.url, opts);
-      const text = await res.text();
-      const ms = Date.now() - started;
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      let json;
+    for (const c of cases) {
+      const opts = { method, headers };
+      if (method !== 'GET' && c.body !== undefined) {
+        opts.body = typeof c.body === 'string' ? c.body : JSON.stringify(c.body);
+      }
+      const started = Date.now();
       try {
-        json = JSON.parse(text);
-      } catch (_) {
-        throw new Error(`返回不是 JSON（content-type=${res.headers.get('content-type') || '?'}），前 80 字：${text.slice(0, 80).replace(/\s+/g, ' ')}`);
+        const res = await fetch(cfg.url, opts);
+        const text = await res.text();
+        const ms = Date.now() - started;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch (_) {
+          throw new Error(`返回不是 JSON（content-type=${res.headers.get('content-type') || '?'}），前 80 字：${text.slice(0, 80).replace(/\s+/g, ' ')}`);
+        }
+        const rows = api.extractRecordsFromJsonPayload(json, {
+          brand: profile.brand,
+          country: profile.country,
+          currency: profile.currency,
+          fxRate: profile.fxRate,
+          portalUrl: profile.portalUrl,
+          xhrUrl: cfg.url,
+          defaultDoorFee: profile.defaultDoorFee ?? null,
+          fallbackModel: c.fallbackModel,
+          fallbackCategory: cfg.fallbackCategory || '平板'
+        }, dateInfo);
+        const tag = id + (needsSku ? ' · ' + c.label : '');
+        if (!rows.length) {
+          if (!c.fallbackModel) warnings.push(`${tag}: 未填 fallbackModel —— 响应里若没有机型名，必然解析 0 条`);
+          warnings.push(`${tag}: 请求成功但没有解析到价目（多半是 body 参数不对，或字段名不匹配）`);
+          console.log(`  ⚠ ${tag}: HTTP ${res.status} · ${ms}ms · ${(text.length / 1024).toFixed(1)} KB · 解析 0 条`);
+        } else {
+          console.log(`  ✔ ${tag}: HTTP ${res.status} · ${ms}ms · ${(text.length / 1024).toFixed(1)} KB · 解析 ${rows.length} 条`);
+          rows.slice(0, 3).forEach(r => console.log(`      e.g. ${r.model} | ${r.part} | ${r.currency} ${r.origPrice} → CNY ${r.priceCny}`));
+        }
+      } catch (e) {
+        failed++;
+        console.error(`  ✘ ${id} · ${c.label}: ${e.message}`);
       }
-      const rows = api.extractRecordsFromJsonPayload(json, {
-        brand: profile.brand,
-        country: profile.country,
-        currency: profile.currency,
-        fxRate: profile.fxRate,
-        portalUrl: profile.portalUrl,
-        xhrUrl: cfg.url,
-        defaultDoorFee: profile.defaultDoorFee ?? null,
-        fallbackModel: cfg.fallbackModel || '',
-        fallbackCategory: cfg.fallbackCategory || '平板'
-      }, dateInfo);
-      if (!rows.length) {
-        if (!cfg.fallbackModel) warnings.push(`${id}: 未填 fallbackModel —— 响应里若没有机型名，必然解析 0 条`);
-        warnings.push(`${id}: 请求成功但没有解析到价目（多半是 body 参数不对，或字段名不匹配）`);
-        console.log(`  ⚠ ${id}: HTTP ${res.status} · ${ms}ms · ${(text.length / 1024).toFixed(1)} KB · 解析 0 条`);
-      } else {
-        console.log(`  ✔ ${id}: HTTP ${res.status} · ${ms}ms · ${(text.length / 1024).toFixed(1)} KB · 解析 ${rows.length} 条`);
-        rows.slice(0, 3).forEach(r => console.log(`      e.g. ${r.model} | ${r.part} | ${r.currency} ${r.origPrice} → CNY ${r.priceCny}`));
-      }
-    } catch (e) {
-      failed++;
-      console.error(`  ✘ ${id}: ${e.message}`);
     }
   }
   console.log('');
