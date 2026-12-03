@@ -406,6 +406,8 @@ function normalizePartName(rawPart, category) {
     if (cat === '台式机') return '机箱/后壳';
     return '后壳/外壳';
   }
+  // 华为把「前壳（不含显示屏）」单列，笔记本上它其实就是键盘面（C 壳）；A/B 壳仍交给上面的后壳判定
+  if (/前壳/i.test(s)) return cat === '笔记本' || cat === '二合一' ? '键盘/C壳' : '后壳/外壳';
   if (/摄像|镜头|camera|webcam/i.test(s)) return '摄像头';
   if (/散热|风扇|fan|thermal|heatsink/i.test(s)) return cat === '台式机' ? '散热器/风扇' : '风扇/散热模组';
   if (/扬声|喇叭|speaker|麦克|\bmic\b/i.test(s)) return (cat === '平板' || cat === '二合一') ? '扬声器/麦克风' : '扬声器/网卡';
@@ -448,11 +450,13 @@ function extractRecordsFromJsonPayload(payload, ctx, dateInfo) {
   const seen = new Set();
 
   const PART_KEYS = ['sparePartName', 'partName', 'materialName', 'componentName', 'accessoryName', 'repairItem', 'itemName', 'partsName',
+    // 华为官网备件查询：部件名写在父节点 sparePartTypeLocalDesc，价格在子节点 serviceItemPrice[].price
+    'sparePartTypeLocalDesc', 'sparePartTypeName', 'partTypeName', 'materialTypeName',
     'ssdName', 'diskName', 'memoryName', 'cameraName', 'speakerName', 'gpuName', 'boardName', 'powerName', 'fanName', 'adapterName', 'housingName', 'caseName', 'screenName', 'batteryName', 'keyboardName',
-    'name', 'title'];
+    'name', 'title', 'classifyName'];
   const PRICE_KEYS = ['price', 'sparePartPrice', 'materialPrice', 'guidePrice', 'repairPrice', 'outWarrantyPrice', 'unitPrice', 'amount', 'cost', 'salePrice', 'referencePrice', 'priceCny', 'salePriceCny'];
   const MODEL_KEYS = ['modelName', 'productName', 'deviceName', 'marketingName', 'skuName', 'model', 'product', 'deviceModel', 'productModel', 'mtm'];
-  const LABOR_KEYS = ['laborFee', 'labourFee', 'manualFee', 'serviceFee', '人工费'];
+  const LABOR_KEYS = ['laborFee', 'labourFee', 'laborCost', 'labourCost', 'manualFee', 'serviceFee', '人工费'];
 
   function pickFirst(obj, keys) {
     for (const k of keys) {
@@ -463,10 +467,10 @@ function extractRecordsFromJsonPayload(payload, ctx, dateInfo) {
     return null;
   }
 
-  function walk(node, inheritedModel, inheritedCat, depth = 0) {
+  function walk(node, inheritedModel, inheritedCat, inheritedPart, depth = 0) {
     if (!node || depth > 8) return;
     if (Array.isArray(node)) {
-      for (const item of node) walk(item, inheritedModel, inheritedCat, depth + 1);
+      for (const item of node) walk(item, inheritedModel, inheritedCat, inheritedPart, depth + 1);
       return;
     }
     if (typeof node !== 'object') return;
@@ -474,7 +478,8 @@ function extractRecordsFromJsonPayload(payload, ctx, dateInfo) {
     const localModel = pickFirst(node, MODEL_KEYS) || inheritedModel;
     const localCat = inferCategory(localModel || inheritedCat, inheritedCat);
 
-    const rawPart = pickFirst(node, PART_KEYS);
+    // 部件名可能写在父节点、价格写在子数组里，所以要像机型一样向下继承
+    const rawPart = pickFirst(node, PART_KEYS) || inheritedPart;
     const rawPrice = pickFirst(node, PRICE_KEYS);
     const numericPrice = parseNumericPrice(rawPrice);
 
@@ -489,7 +494,8 @@ function extractRecordsFromJsonPayload(payload, ctx, dateInfo) {
         const rawLabor = pickFirst(node, LABOR_KEYS);
         const laborFee = parseNumericPrice(rawLabor);
 
-        const dedupKey = `${modelName}__${normalizedPart}__${priceCny}`;
+        // 同一部件在官网可能列多个价位（如屏幕"优惠价/全新"），只保留第一条，避免覆盖成"价格变动"
+        const dedupKey = `${modelName}__${normalizedPart}`;
         if (!seen.has(dedupKey)) {
           seen.add(dedupKey);
           extracted.push({
@@ -517,12 +523,12 @@ function extractRecordsFromJsonPayload(payload, ctx, dateInfo) {
 
     for (const val of Object.values(node)) {
       if (val && typeof val === 'object') {
-        walk(val, localModel, localCat, depth + 1);
+        walk(val, localModel, localCat, rawPart ? String(rawPart).trim() : inheritedPart, depth + 1);
       }
     }
   }
 
-  walk(payload, ctx.fallbackModel || '', ctx.fallbackCategory || '平板', 0);
+  walk(payload, ctx.fallbackModel || '', ctx.fallbackCategory || '平板', '', 0);
   return extracted;
 }
 
@@ -570,7 +576,8 @@ async function replaySavedXhrEndpoint(endpointCfg, profile, dateInfo) {
       portalUrl: profile.portalUrl,
       xhrUrl: endpointCfg.url,
       defaultDoorFee: profile.defaultDoorFee,
-      fallbackModel: endpointCfg.fallbackModel || ''
+      fallbackModel: endpointCfg.fallbackModel || '',
+      fallbackCategory: endpointCfg.fallbackCategory || ''
     }, dateInfo);
 
     if (results.length === 0) {

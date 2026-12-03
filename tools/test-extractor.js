@@ -93,6 +93,26 @@ check(baseModels.every(m => api.CATEGORY_PARTS[m.category]), '基础机型库存
 const localEndpoints = api.loadLocalXhrEndpoints();
 check(Object.keys(localEndpoints).length === 0, '仓库内不应存在 config/xhr_endpoints.json（示例文件里的 _ 键必须被忽略）');
 
+// 华为官网真实响应（部件名在父节点、价格在子数组）——最容易解析错的一类结构
+const hwFixture = JSON.parse(fs.readFileSync(path.join(root, 'test', 'fixtures', 'huawei-sparepart-cn.sample.json'), 'utf8'));
+const hwRows = api.extractRecordsFromJsonPayload(hwFixture, {
+  brand: '华为', country: '中国', currency: 'CNY', fxRate: 1,
+  portalUrl: 'https://consumer.huawei.com/cn/support/sparepart-price/',
+  xhrUrl: 'https://consumer.huawei.com/api/sparePart/query',
+  defaultDoorFee: 99,
+  fallbackModel: 'MateBook X Pro 2024 [32GB+2TB / 拂晓粉]',
+  fallbackCategory: '笔记本'
+}, dateInfo);
+check(hwRows.length === 7, `华为样例应解析 7 条（同部件多价位只留第一条），实际 ${hwRows.length}`);
+const hwExpect = { '屏幕总成': 2244, '电池': 349, '键盘/C壳': 999, '硬盘(SSD)': 2519, '后壳/D壳': 489, '主板': 4274, '摄像头': 217 };
+for (const r of hwRows) {
+  if (!(r.part in hwExpect)) { errors.push(`华为样例出现未映射部件: ${r.part}（原文 ${r.rawPartName}）`); continue; }
+  if (r.priceCny !== hwExpect[r.part]) errors.push(`华为样例 ${r.part} 价格 ${r.priceCny}，期望 ${hwExpect[r.part]}`);
+  if (!api.CATEGORY_PARTS['笔记本'].includes(r.part)) errors.push(`华为样例 ${r.part} 不在笔记本部件表`);
+}
+const kb = hwRows.find(r => r.part === '键盘/C壳');
+check(kb && kb.laborFee === 80, `键盘人工费应为 80，实际 ${kb && kb.laborFee}`);
+
 if (errors.length) {
   console.error('❌ 冒烟测试失败:');
   errors.forEach(e => console.error('  ✘ ' + e));

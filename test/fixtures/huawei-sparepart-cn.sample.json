@@ -1,0 +1,111 @@
+{
+  "responseDesc": "success",
+  "responseCode": "200",
+  "responseData": {
+    "countryCode": "CN",
+    "currency": "CNY",
+    "languageCode": "zh-cn",
+    "monetarySymbol": "￥",
+    "maxLabourCost": "100.0",
+    "serviceMaClassifyList": [
+      {
+        "classifyCode": "00001",
+        "classifyName": "屏幕组件",
+        "itemTypeInfoList": [
+          {
+            "sparePartTypeLocalDesc": "屏幕组件（优惠价）",
+            "sparePartTypeCode": "236",
+            "serviceItemPrice": [
+              { "priceTypeLocalDesc": " ", "labourCost": "80", "priceTypeCode": "23", "totalPrice": "2324", "price": "2244", "itemCode": "23021492", "remarks": "更换下来的原装旧件，将无偿回收。" }
+            ]
+          },
+          {
+            "sparePartTypeLocalDesc": "屏幕组件",
+            "sparePartTypeCode": "8",
+            "serviceItemPrice": [
+              { "priceTypeLocalDesc": " ", "labourCost": "80", "priceTypeCode": "24", "totalPrice": "3124", "price": "3044", "itemCode": "23021492", "remarks": "全新屏幕，现场更换。" }
+            ]
+          }
+        ]
+      },
+      {
+        "classifyCode": "00072",
+        "classifyName": "电池",
+        "itemTypeInfoList": [
+          {
+            "sparePartTypeLocalDesc": "电池",
+            "sparePartTypeCode": "12",
+            "serviceItemPrice": [
+              { "priceTypeLocalDesc": " ", "labourCost": "0", "priceTypeCode": "3", "totalPrice": "349", "price": "349", "itemCode": "24024075", "link": "https://consumer.huawei.com/cn/support/battery-service/", "remarks": "一口价换电池活动。" }
+            ]
+          }
+        ]
+      },
+      {
+        "classifyCode": "00047",
+        "classifyName": "键盘组件",
+        "itemTypeInfoList": [
+          {
+            "sparePartTypeLocalDesc": "键盘组件",
+            "sparePartTypeCode": "23",
+            "serviceItemPrice": [
+              { "priceTypeLocalDesc": "更换价格", "labourCost": "80", "priceTypeCode": "1", "totalPrice": "1079", "price": "999", "itemCode": "02356YRR", "remarks": "" }
+            ]
+          }
+        ]
+      },
+      {
+        "classifyCode": "00043",
+        "classifyName": "硬盘",
+        "itemTypeInfoList": [
+          {
+            "sparePartTypeLocalDesc": "固态硬盘",
+            "sparePartTypeCode": "26",
+            "serviceItemPrice": [
+              { "priceTypeLocalDesc": "更换价格", "labourCost": "80", "priceTypeCode": "1", "totalPrice": "2599", "price": "2519", "itemCode": "06211096-004", "remarks": "" }
+            ]
+          }
+        ]
+      },
+      {
+        "classifyCode": "00002",
+        "classifyName": "后壳",
+        "itemTypeInfoList": [
+          {
+            "sparePartTypeLocalDesc": "后壳组件（D壳）",
+            "sparePartTypeCode": "170",
+            "serviceItemPrice": [
+              { "priceTypeLocalDesc": " ", "labourCost": "80", "priceTypeCode": "1", "totalPrice": "569", "price": "489", "itemCode": "51670932", "remarks": "" }
+            ]
+          }
+        ]
+      },
+      {
+        "classifyCode": "00067",
+        "classifyName": "主板",
+        "itemTypeInfoList": [
+          {
+            "sparePartTypeLocalDesc": "主板",
+            "sparePartTypeCode": "9",
+            "serviceItemPrice": [
+              { "priceTypeLocalDesc": "更换价格", "labourCost": "100", "priceTypeCode": "1", "totalPrice": "4374", "price": "4274", "itemCode": "03036DAK", "remarks": "" }
+            ]
+          }
+        ]
+      },
+      {
+        "classifyCode": "00005",
+        "classifyName": "摄像头",
+        "itemTypeInfoList": [
+          {
+            "sparePartTypeLocalDesc": "摄像头组件",
+            "sparePartTypeCode": "24",
+            "serviceItemPrice": [
+              { "priceTypeLocalDesc": "更换价格", "labourCost": "80", "priceTypeCode": "1", "totalPrice": "297", "price": "217", "itemCode": "02356EYG", "remarks": "" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

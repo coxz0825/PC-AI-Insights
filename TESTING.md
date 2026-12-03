@@ -122,6 +122,57 @@ $env:DRY_RUN='1'; $env:TARGET_BRANDS='华为'; $env:MAX_API_PER_RUN='3'; node pr
 
 **不要**抄 `Cookie`、`Authorization`、`x-csrf-token` 这类会过期或泄露的头部。
 
+### 配置字段说明
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `url` | 是 | 接口地址（含 query 参数） |
+| `method` | 否 | `GET` / `POST`，默认 GET |
+| `body` | 否 | POST 的请求体（JSON 对象；表单编码就放字符串） |
+| `headers` | 否 | 一般只需要 `Referer` |
+| `fallbackModel` | **响应里没有机型时必填** | 归档用的机型名，**必须和前端机型下拉里的全名一致**（否则数据会挂到另一个 key 上、页面看不到） |
+| `fallbackCategory` | 建议填 | `笔记本` / `平板` / `二合一` / `台式机` / `显示器` / `打印机` / `配件类`，决定部件归一化规则 |
+
+> 华为这类"按机型查询"的接口，响应体里**不带机型名**，所以 `fallbackModel` 必填；一个机型一条配置。
+
+### 真实样例：华为备件接口
+
+响应是嵌套结构（部件名在父节点、价格在子数组），脚本已经能直接解析：
+
+```json
+{ "responseData": { "serviceMaClassifyList": [ {
+  "classifyName": "键盘组件",
+  "itemTypeInfoList": [ {
+    "sparePartTypeLocalDesc": "键盘组件",
+    "serviceItemPrice": [ { "price": "999", "labourCost": "80", "totalPrice": "1079" } ]
+  } ]
+} ] } }
+```
+
+解析结果（`npm run check:xhr -- --live` 会打印）：
+
+```
+✔ 华为__中国: HTTP 200 · 解析 7 条
+    e.g. 键盘组件 | 键盘/C壳 | CNY 999 → CNY 999
+```
+
+对应配置：
+
+```json
+{
+  "华为__中国": {
+    "url": "https://consumer.huawei.com/cn/support/api/sparePart/query?...",
+    "method": "POST",
+    "body": { "modelCode": "..." },
+    "headers": { "Referer": "https://consumer.huawei.com/cn/support/sparepart-price/" },
+    "fallbackModel": "MateBook X Pro 2024 酷睿Ultra9 [32GB+2TB / 拂晓粉]",
+    "fallbackCategory": "笔记本"
+  }
+}
+```
+
+价格取 `price`（备件价），`labourCost` 记为人工费，`totalPrice` 不重复计；同一部件有"优惠价/全新"两个价位时保留页面第一条。
+
 ### 第 3 步：填写并自检
 
 ```powershell
