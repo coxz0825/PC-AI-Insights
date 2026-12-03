@@ -1,0 +1,43 @@
+{
+  "_readme": "catalog 会自动遍历官网设备分类树(lv2..lv6)枚举 SKU；body 里的 {sku} 会按 skuCatalog 逐个替换后查价。",
+  "华为__中国": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "CN",
+      "languageCode": "zh-cn",
+      "siteCode": "zh_CN",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+08:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/"
+    },
+    "fallbackModel": "HUAWEI MateBook X Pro 微绒典藏版 Linux版 酷睿 Ultra U7 集显 16GB+1TB 触屏",
+    "fallbackCategory": "笔记本",
+    "maxSkusPerRun": 1200,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "笔记本",
+        "平板",
+        "显示器",
+        "台式机",
+        "打印机",
+        "配件"
+      ],
+      "maxSkus": 1200,
+      "maxRequests": 3500,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=CN&langCode=zh-cn&country=CN&language=zh-cn&siteCode=zh_CN"
+    },
+    "skuCatalog": [
+      {
+        "sku": "53014HSC",
+        "model": "HUAWEI MateBook X Pro 微绒典藏版 Linux版 酷睿 Ultra U7 集显 16GB+1TB 触屏"
+      }
+    ]
+  }
+}

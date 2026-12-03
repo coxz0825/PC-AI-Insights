@@ -1588,9 +1588,18 @@ const App = {
             const list = [];
             const extraIndex = buildExtraPartIndex();
             for (const m of pmAllModels.value) {
-                const parts = PM_CATEGORY_PARTS[m.category] || PM_CATEGORY_PARTS['平板'];
+                const allParts = PM_CATEGORY_PARTS[m.category] || PM_CATEGORY_PARTS['平板'];
                 const countries = Array.isArray(m.availableCountries) && m.availableCountries.length ? m.availableCountries : ['中国'];
                 for (const cName of countries) {
+                    // 采集端记录了「真实有报价的部件」就只渲染这些；老数据没有标记时，按实际有价自动收窄，
+                    // 避免 1000+ 机型 × 11 类产生上万条空槽（前端读取和渲染都变重）
+                    let parts;
+                    if (Array.isArray(m.parts) && m.parts.length) {
+                        parts = allParts.filter(p => m.parts.includes(p));
+                    } else {
+                        const withData = allParts.filter(p => !!lookupPartRecord(m.brand, m.name, cName, p));
+                        parts = withData.length ? withData : allParts;
+                    }
                     for (const part of parts) {
                         const calHit = lookupPartRecord(m.brand, m.name, cName, part);
                         const cal = calHit ? calHit.value : null;

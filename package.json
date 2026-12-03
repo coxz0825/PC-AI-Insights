@@ -11,7 +11,8 @@
     "smoke": "node tools/smoke-ui.js",
     "models": "node tools/export_models.js",
     "scrape": "node price_scraper.js",
-    "scrape:dry": "node price_scraper.js --dry-run"
+    "scrape:dry": "node price_scraper.js --dry-run",
+    "slim:cloud": "node tools/slim-cloud.js"
   },
   "engines": {
     "node": ">=18"

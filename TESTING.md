@@ -135,6 +135,28 @@ $env:DRY_RUN='1'; $env:TARGET_BRANDS='华为'; $env:MAX_API_PER_RUN='3'; node pr
 
 > 华为这类"按机型查询"的接口，响应体里**不带机型名**，所以 `fallbackModel` 必填；一个机型一条配置。
 
+### 自动编目：从官网目录树枚举全部 SKU
+
+华为这类站点有「设备分类树」接口，可以自动枚举所有机型，不用手工抄 SKU：
+
+```json
+"catalog": {
+  "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+  "rootProductId": "CMCG10000001",
+  "categories": ["笔记本", "平板", "显示器"],
+  "maxSkus": 1200,
+  "maxRequests": 3500,
+  "refreshDays": 7
+}
+```
+
+脚本会走 lv2 品类 → lv3 系列 → lv4 产品 → lv5 配置 → lv6 具体 SKU（lv6 的 productId 就是 skuCode），
+把结果写回云端 `xhrEndpoints.skuCatalog`，然后按 `{sku}` 模板批量查价。
+
+- 编目默认 7 天刷新一次（monthly 模式强制刷新）；
+- 单轮查价数量由 `maxSkusPerRun` 控制，按「最久未查」轮转，品类多也不会饿死后面的；
+- 查不到的 SKU 会记进 failReasons，不会污染已有价格。
+
 ### 批量：一台接口查多台机型
 
 很多官网的价格接口是「一个 skuCode 查一台」。把 body 里的 skuCode 写成 `{sku}` 占位符，再配 `skuCatalog`，脚本就会逐台请求、按各自机型名归档：

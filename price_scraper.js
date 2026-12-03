@@ -1075,14 +1075,16 @@ async function main() {
     });
 
     const allPrices = anchors.map(a => Number(a.priceCny)).filter(v => v > 0);
+    // 精简落库：去掉每行冗余字段（xhrEndpoint/verifiedAt/sourceLevel），只留前端真正会用的
+    const { xhrEndpoint, verifiedAt, sourceLevel, ...itemSlim } = item;
     calibratedMap[key] = {
       ...prev,
-      ...item,
+      ...itemSlim,
       priceCny: Number(item.priceCny),
       minPriceCny: allPrices.length ? Math.min(...allPrices) : Number(item.priceCny),
       maxPriceCny: allPrices.length ? Math.max(...allPrices) : Number(item.priceCny),
       lastCheckedAt: dateInfo.dateStr,
-      historyAnchors: anchors
+      historyAnchors: anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors
     };
     changedCount++;
     return 'changed';
@@ -1091,18 +1093,24 @@ async function main() {
   function registerDiscoveredModels(brand, country, items) {
     items.forEach(item => {
       mergeVerifiedPrice(item);
-      const exists = customModels.some(m => m.brand === brand && m.name === item.model);
-      if (!exists) {
-        customModels.push({
-          id: `xhr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          brand,
-          category: item.category,
-          name: item.model,
-          availableCountries: [country],
-          source: 'xhr_official',
-          isOffline: false
-        });
+      const exists = customModels.find(m => m.brand === brand && m.name === item.model);
+      if (exists) {
+        // 记录该机型实际有报价的部件，前端只渲染这些槽位（避免 11 类全量空槽）
+        const parts = new Set(Array.isArray(exists.parts) ? exists.parts : []);
+        parts.add(item.part);
+        exists.parts = Array.from(parts);
+        return;
       }
+      customModels.push({
+        id: `xhr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        brand,
+        category: item.category,
+        name: item.model,
+        availableCountries: [country],
+        parts: [item.part],
+        source: 'xhr_official',
+        isOffline: false
+      });
     });
   }
 
@@ -1156,8 +1164,14 @@ async function main() {
       if (!needsSku) jobs.push({ cfg: savedEndpoint, label: savedEndpoint.fallbackModel || '默认' });
       if (needsSku) {
         const maxSkus = Number(savedEndpoint.maxSkusPerRun) || 60;
-        for (const entry of catalog.slice(0, maxSkus)) {
+        // 轮转：最久没查过的 SKU 排前面，保证品类一多也能分批覆盖，而不是永远只查前 N 个
+        const lastChecked = savedEndpoint.skuLastChecked || {};
+        const ordered = [...catalog].sort((a, b) =>
+          String(lastChecked[a.sku] || '').localeCompare(String(lastChecked[b.sku] || ''))
+        );
+        for (const entry of ordered.slice(0, maxSkus)) {
           jobs.push({
+            sku: entry.sku,
             cfg: {
               ...savedEndpoint,
               body: renderSkuBody(savedEndpoint.body, entry.sku),
@@ -1172,9 +1186,11 @@ async function main() {
       let okJobs = 0;
       let rowsTotal = 0;
       const failReasons = [];
+      const checkedSkus = {};
       for (const job of jobs) {
         if (budgetExhausted()) break;
         const replay = await replaySavedXhrEndpoint(job.cfg, { ...profile, portalUrl }, dateInfo);
+        if (job.sku) checkedSkus[job.sku] = dateInfo.dateStr;
         if (replay.ok && replay.results.length > 0) {
           okJobs++;
           rowsTotal += replay.results.length;
@@ -1182,6 +1198,13 @@ async function main() {
         } else {
           failReasons.push(`${job.label}: ${replay.reason}`);
         }
+      }
+      if (Object.keys(checkedSkus).length) {
+        savedEndpoint = {
+          ...savedEndpoint,
+          skuLastChecked: { ...(savedEndpoint.skuLastChecked || {}), ...checkedSkus }
+        };
+        xhrEndpoints[healthKey] = savedEndpoint;
       }
 
       if (okJobs > 0) {
