@@ -1123,11 +1123,9 @@ async function main() {
     }
 
     const healthKey = profile.id;
-    const shouldRun = effectiveMode === 'monthly_full' || healthOverrides[healthKey]?.status !== 'ok';
-    if (!shouldRun) {
-      pushLog(`[跳过] ${profile.brand}(${profile.country}) 本周期已有正常 XHR 记录`, 'info');
-      continue;
-    }
+    // 注意：直连 XHR + SKU 批量是「日常刷新」的主路径，必须每天都跑；
+    // 只有 Playwright 嗅探才需要根据健康度跳过（见下面的 allowSniff）。
+    const allowSniff = effectiveMode === 'monthly_full' || healthOverrides[healthKey]?.status !== 'ok';
 
     const portalUrl = getPortalUrl(profile.brand, profile.country, profile.portalUrl);
     let savedEndpoint = xhrEndpoints[healthKey];
@@ -1237,7 +1235,11 @@ async function main() {
       }
     }
 
-    if (!directSuccess) {
+    if (!directSuccess && !allowSniff) {
+      pushLog(`[跳过嗅探] ${profile.brand}(${profile.country}) 直连未成功，但本周期已有正常记录`, 'info');
+    }
+
+    if (!directSuccess && allowSniff) {
       const sniff = await sniffAndScrapeOfficialXhr(profile, dateInfo, portalUrl);
       sniff.logs.forEach(m => pushLog(m, sniff.status === 'ok' ? 'info' : 'warn'));
 
