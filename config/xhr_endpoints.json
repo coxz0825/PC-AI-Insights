@@ -38,5 +38,18 @@
         "model": "HUAWEI MateBook X Pro 微绒典藏版 Linux版 酷睿 Ultra U7 集显 16GB+1TB 触屏"
       }
     ]
+  },
+  "联想__中国": {
+    "_note": "按主机编号(SN)查备件价：catalog 里每个 SN 一条，model 写机型名；先把真实 SN 填进 skuCatalog",
+    "url": "https://newsupport.lenovo.com.cn/api/SmartFault/getSmartFaultPrice?machineNo={sku}",
+    "method": "GET",
+    "headers": {
+      "Referer": "https://newsupport.lenovo.com.cn/pricesearchpc-search.html"
+    },
+    "adapter": "lenovo-smartfault",
+    "fallbackCategory": "笔记本",
+    "fallbackModel": "",
+    "maxSkusPerRun": 500,
+    "skuCatalog": []
   }
 }

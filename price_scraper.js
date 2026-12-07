@@ -565,6 +565,51 @@ function parseNumericPrice(val) {
   return null;
 }
 
+// 联想「智能故障备件价」接口：{ data: { 屏幕: { machinePriceData: { standard:{media_price,name}, preference, depot }, faultPrice:{price} } } }
+function extractLenovoSmartFault(payload, ctx, dateInfo) {
+  const data = payload && payload.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const [category, node] of Object.entries(data)) {
+    if (!node || typeof node !== 'object') continue;
+    const mp = node.machinePriceData || {};
+    // 同一部件可能有 标准/特惠/返厂 三种口径，取第一个有价的，避免同部件多行互相覆盖
+    const variant = [['standard', mp.standard], ['preference', mp.preference], ['depot', mp.depot]]
+      .find(([, v]) => v && parseNumericPrice(v.media_price) !== null);
+    let price = variant ? parseNumericPrice(variant[1].media_price) : null;
+    let label = variant ? (variant[1].name || variant[0]) : '';
+    if (price === null && node.faultPrice) {
+      price = parseNumericPrice(node.faultPrice.price);
+      label = '维修价';
+    }
+    if (price === null) continue;
+    const part = normalizePartName(category, ctx.fallbackCategory || '笔记本');
+    const model = ctx.fallbackModel || ctx.fallbackSn || category;
+    const dedup = `${model}__${part}`;
+    if (seen.has(dedup)) continue;
+    seen.add(dedup);
+    out.push({
+      brand: ctx.brand,
+      country: ctx.country,
+      category: ctx.fallbackCategory || '笔记本',
+      model,
+      part,
+      rawPartName: category,
+      priceCny: price,
+      origPrice: price,
+      currency: 'CNY',
+      taxIncluded: true,
+      laborFee: null,
+      doorFee: null,
+      sourceUrl: ctx.portalUrl,
+      note: `联想备件价（${label || '标准'}）`,
+      verifiedAt: dateInfo.dateStr
+    });
+  }
+  return out;
+}
+
 function extractRecordsFromJsonPayload(payload, ctx, dateInfo) {
   const extracted = [];
   const seen = new Set();
@@ -688,17 +733,25 @@ async function replaySavedXhrEndpoint(endpointCfg, profile, dateInfo) {
       return { ok: false, results: [], reason: '直连 XHR 返回非 JSON（可能触发风控页），将回退 Playwright' };
     }
 
-    const results = extractRecordsFromJsonPayload(json, {
-      brand: profile.brand,
-      country: profile.country,
-      currency: profile.currency,
-      fxRate: profile.fxRate,
-      portalUrl: profile.portalUrl,
-      xhrUrl: endpointCfg.url,
-      defaultDoorFee: profile.defaultDoorFee,
-      fallbackModel: endpointCfg.fallbackModel || '',
-      fallbackCategory: endpointCfg.fallbackCategory || ''
-    }, dateInfo);
+    const results = (endpointCfg.adapter === 'lenovo-smartfault'
+      ? extractLenovoSmartFault(json, {
+          brand: profile.brand,
+          country: profile.country,
+          portalUrl: profile.portalUrl,
+          fallbackModel: endpointCfg.fallbackModel || '',
+          fallbackCategory: endpointCfg.fallbackCategory || '笔记本'
+        }, dateInfo)
+      : extractRecordsFromJsonPayload(json, {
+          brand: profile.brand,
+          country: profile.country,
+          currency: profile.currency,
+          fxRate: profile.fxRate,
+          portalUrl: profile.portalUrl,
+          xhrUrl: endpointCfg.url,
+          defaultDoorFee: profile.defaultDoorFee,
+          fallbackModel: endpointCfg.fallbackModel || '',
+          fallbackCategory: endpointCfg.fallbackCategory || ''
+        }, dateInfo));
 
     if (results.length === 0) {
       return { ok: false, results: [], reason: '直连 XHR 响应成功但未解析到价目行，将回退 Playwright 重新嗅探' };
@@ -1187,7 +1240,8 @@ async function main() {
       const catalog = Array.isArray(savedEndpoint.skuCatalog)
         ? savedEndpoint.skuCatalog.filter(e => e && e.sku)
         : [];
-      const needsSku = JSON.stringify(savedEndpoint.body || '').includes('{sku}');
+      const needsSku = JSON.stringify(savedEndpoint.body || '').includes('{sku}')
+        || String(savedEndpoint.url || '').includes('{sku}');
       const jobs = [];
       if (!needsSku) jobs.push({ cfg: savedEndpoint, label: savedEndpoint.fallbackModel || '默认' });
       if (needsSku) {
@@ -1202,6 +1256,7 @@ async function main() {
             sku: entry.sku,
             cfg: {
               ...savedEndpoint,
+              url: String(savedEndpoint.url).split('{sku}').join(encodeURIComponent(entry.sku)),
               body: renderSkuBody(savedEndpoint.body, entry.sku),
               fallbackModel: entry.model || savedEndpoint.fallbackModel
             },

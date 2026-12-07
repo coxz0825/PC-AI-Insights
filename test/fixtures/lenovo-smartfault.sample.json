@@ -1,0 +1,30 @@
+{
+  "statusCode": 200,
+  "message": "success",
+  "data": {
+    "屏幕": {
+      "machinePriceData": {
+        "standard": { "name": "原厂标准备件", "media_price": 1299 },
+        "preference": null,
+        "depot": { "name": "原厂返厂维修", "media_price": 999 }
+      },
+      "faultPrice": { "price": "1499", "pc_link": "https://newsupport.lenovo.com.cn/" }
+    },
+    "电池": {
+      "machinePriceData": {
+        "standard": { "name": "原厂标准备件", "media_price": "299" }
+      },
+      "faultPrice": { "price": "399" }
+    },
+    "主板": {
+      "machinePriceData": {
+        "preference": { "name": "原厂特惠部件", "media_price": 2599 }
+      }
+    },
+    "键盘": {
+      "machinePriceData": {
+        "depot": { "name": "原厂返厂维修", "media_price": 399 }
+      }
+    }
+  }
+}

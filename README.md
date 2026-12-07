@@ -129,3 +129,30 @@ UID 在 Firebase Console → Authentication → Users 查看；采集脚本用 `
 | `FIREBASE_AUTH=off` | 关闭自动登录（规则未收紧时用） |
 | `FIREBASE_ID_TOKEN=...` | 指定现成令牌（规则改成 UID 白名单时用） |
 | `FIREBASE_API_KEY=...` | 覆盖默认 Web API Key（公开信息） |
+
+## 新增品牌（接入一个新官网）
+
+一个品牌只需要三样东西：**机型/SKU 清单**、**SKU 标识**、**按 SKU 查价的接口**。
+在 `config/xhr_endpoints.json` 里加一段即可（键名用 `品牌__国家`，需与 `price_scraper.js` 的 `XHR_SITE_PROFILES` 对齐）。
+
+### 联想（已完成适配，等真实 SN 验证）
+
+页面：<https://newsupport.lenovo.com.cn/pricesearchpc-search.html>（按主机编号查询）
+
+```json
+"联想__中国": {
+  "url": "https://newsupport.lenovo.com.cn/api/SmartFault/getSmartFaultPrice?machineNo={sku}",
+  "method": "GET",
+  "adapter": "lenovo-smartfault",
+  "fallbackCategory": "笔记本",
+  "skuCatalog": [{ "sku": "你的机器SN", "model": "ThinkPad X1 Carbon Gen 12" }]
+}
+```
+
+- `{sku}` 会被 `skuCatalog[].sku` 逐个替换；
+- `adapter: lenovo-smartfault` 负责把「屏幕/电池/主板…」结构解析成标准部件；
+- 用 `npm run check:xhr -- --live` 可先验证单个 SN 能解析出几条。
+
+### 苹果（待抓接口）
+
+苹果维修价页面是服务端渲染 HTML，优先走「粘贴官网文本 → AI 结构化」；若要自动化，再补 `mode: "html"` 通道。

@@ -66,7 +66,7 @@ if (!usable.length) {
 const src = fs.readFileSync(path.join(root, 'price_scraper.js'), 'utf8');
 const cut = src.indexOf('async function main()');
 const code = src.slice(0, cut) + `
-;globalThis.__api = { extractRecordsFromJsonPayload, XHR_SITE_PROFILES, OFFICIAL_PORTALS };`;
+;globalThis.__api = { extractRecordsFromJsonPayload, extractLenovoSmartFault, XHR_SITE_PROFILES, OFFICIAL_PORTALS };`;
 const sandbox = {
   require: (m) => (m === 'playwright' ? { chromium: {} } : require(m)),
   console, process, __dirname: root, fetch
@@ -131,7 +131,9 @@ const dateInfo = { dateStr: new Date().toISOString().slice(0, 10), quarter: '202
         } catch (_) {
           throw new Error(`返回不是 JSON（content-type=${res.headers.get('content-type') || '?'}），前 80 字：${text.slice(0, 80).replace(/\s+/g, ' ')}`);
         }
-        const rows = api.extractRecordsFromJsonPayload(json, {
+        const rows = cfg.adapter === 'lenovo-smartfault'
+          ? api.extractLenovoSmartFault(json, { brand: profile.brand, country: profile.country, portalUrl: profile.portalUrl, fallbackModel: c.fallbackModel, fallbackCategory: cfg.fallbackCategory || '笔记本' }, dateInfo)
+          : api.extractRecordsFromJsonPayload(json, {
           brand: profile.brand,
           country: profile.country,
           currency: profile.currency,

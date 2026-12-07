@@ -11,7 +11,7 @@ const cut = src.indexOf('async function main()');
 if (cut < 0) throw new Error('未找到 main()');
 
 const code = src.slice(0, cut) + `
-;globalThis.__api = { normalizePartName, extractRecordsFromJsonPayload, inferCategory, CATEGORY_PARTS, categoryParts, makeRowKey, loadBaseModels, loadLocalXhrEndpoints };
+;globalThis.__api = { normalizePartName, extractRecordsFromJsonPayload, extractLenovoSmartFault, inferCategory, CATEGORY_PARTS, categoryParts, makeRowKey, loadBaseModels, loadLocalXhrEndpoints };
 `;
 
 const sandbox = {
@@ -122,6 +122,21 @@ const screen = hwRows.find(r => r.part === '屏幕总成');
 check(screen && screen.priceCny === 2244, `屏幕总成应为 2244，实际 ${screen && screen.priceCny}`);
 const kb = hwRows.find(r => r.part === '键盘/C壳');
 check(kb && kb.laborFee === 80, `键盘人工费应为 80，实际 ${kb && kb.laborFee}`);
+
+// 联想「智能故障备件价」：按分类给 machinePriceData.standard/preference/depot
+const lenovoFixture = JSON.parse(fs.readFileSync(path.join(root, 'test', 'fixtures', 'lenovo-smartfault.sample.json'), 'utf8'));
+const lvRows = api.extractLenovoSmartFault(lenovoFixture, {
+  brand: '联想', country: '中国',
+  portalUrl: 'https://newsupport.lenovo.com.cn/pricesearchpc-search.html',
+  fallbackModel: 'ThinkPad X1 Carbon Gen 12', fallbackCategory: '笔记本'
+}, dateInfo);
+check(lvRows.length === 4, `联想样例应解析 4 条，实际 ${lvRows.length}`);
+const lvExpect = { '屏幕总成': 1299, '电池': 299, '主板': 2599, '键盘/C壳': 399 };
+for (const r of lvRows) {
+  if (!(r.part in lvExpect)) { errors.push(`联想样例出现未映射部件: ${r.part}（原文 ${r.rawPartName}）`); continue; }
+  if (r.priceCny !== lvExpect[r.part]) errors.push(`联想样例 ${r.part} 价格 ${r.priceCny}，期望 ${lvExpect[r.part]}`);
+  if (!api.CATEGORY_PARTS['笔记本'].includes(r.part)) errors.push(`联想样例 ${r.part} 不在笔记本部件表`);
+}
 
 if (errors.length) {
   console.error('❌ 冒烟测试失败:');
