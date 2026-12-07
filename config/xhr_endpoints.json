@@ -16,7 +16,7 @@
     },
     "fallbackModel": "HUAWEI MateBook X Pro 微绒典藏版 Linux版 酷睿 Ultra U7 集显 16GB+1TB 触屏",
     "fallbackCategory": "笔记本",
-    "maxSkusPerRun": 1200,
+    "maxSkusPerRun": 1000,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -25,11 +25,10 @@
         "平板",
         "显示器",
         "台式机",
-        "打印机",
-        "配件"
+        "打印机"
       ],
-      "maxSkus": 1200,
-      "maxRequests": 3500,
+      "maxSkus": 4000,
+      "maxRequests": 6000,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=CN&langCode=zh-cn&country=CN&language=zh-cn&siteCode=zh_CN"
     },
