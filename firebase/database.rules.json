@@ -1,0 +1,28 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "artifacts": {
+      "$appId": {
+        "reports": {
+          ".read": true,
+          ".write": "auth != null"
+        },
+        "settings": {
+          "config": {
+            ".read": true,
+            ".write": "auth != null"
+          }
+        },
+        "priceMonitor": {
+          ".read": true,
+          ".write": "auth != null"
+        },
+        "logs": {
+          ".read": true,
+          ".write": "auth != null"
+        }
+      }
+    }
+  }
+}

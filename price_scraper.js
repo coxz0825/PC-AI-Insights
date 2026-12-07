@@ -100,6 +100,35 @@ async function fetchJsonLoose(url, timeoutMs = 25000) {
   return JSON.parse(i >= 0 && j > i ? text.slice(i + 1, j) : text);
 }
 
+// Firebase 鉴权：数据库规则收紧为「auth != null」后，脚本用匿名登录换取 idToken 再写
+// 说明：Web API Key 本身是公开信息；如需更强隔离，请改用邮箱账号并在规则里校验 uid。
+const FIREBASE_API_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyALayTmut_Qt5HHfeDwK-IxUEzLxFujIK8';
+let fbIdToken = process.env.FIREBASE_ID_TOKEN || '';
+
+async function ensureFirebaseAuth() {
+  if (fbIdToken) return fbIdToken;
+  if (String(process.env.FIREBASE_AUTH || '').toLowerCase() === 'off') return '';
+  try {
+    const res = await fetchWithTimeout(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) },
+      20000
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    fbIdToken = json.idToken || '';
+    if (fbIdToken) console.log('[auth] 已获取 Firebase 匿名令牌（数据库规则收紧时用于写入）');
+  } catch (e) {
+    console.warn('[auth] 匿名登录失败，若规则已收紧则写入会被拒绝:', e.message.slice(0, 120));
+  }
+  return fbIdToken;
+}
+
+function withAuth(url) {
+  if (!fbIdToken) return url;
+  return url + (url.includes('?') ? '&' : '?') + 'auth=' + encodeURIComponent(fbIdToken);
+}
+
 async function fbGet(path, retries = 2) {
   const url = `${FIREBASE_DB_URL}/${path}.json`;
   let lastErr;
@@ -122,7 +151,8 @@ async function fbPut(path, payload) {
     console.log(`[DRY-RUN] 跳过云端写入: ${path}（约 ${(size / 1024).toFixed(1)} KB，未改动线上数据）`);
     return payload;
   }
-  const url = `${FIREBASE_DB_URL}/${path}.json`;
+  await ensureFirebaseAuth();
+  const url = withAuth(`${FIREBASE_DB_URL}/${path}.json`);
   const res = await fetchWithTimeout(url, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },

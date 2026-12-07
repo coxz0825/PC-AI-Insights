@@ -81,3 +81,51 @@ npm run scrape:dry -- --brands 华为  # 采集演练，不写云端
 - 华为 / 小米 / OPPO / vivo / Apple：有公开价目接口，XHR 直连最有效；
 - 联想（需 MTM/SN）、惠普（PartSurfer 需 PN/SN）、戴尔（Service Tag）：官网不公开全量价表，只能靠补 SN + 大模型核验 + 人工录入；
 - 前端登录口令、大模型 Key 目前保存在客户端/云端配置里，公网部署前建议改为后端鉴权。
+
+## 安全配置
+
+### 1. 登录口令
+
+- 默认：超管 `admin123`、访客 `000000`（**首次登录后请在「研报模型配置 → 鉴权与白名单」里改掉**）；
+- 前端只保存 **SHA-256 摘要**（`settings.passwords.adminHash / viewerHash`），后台页面不再显示明文；
+- 旧数据里若还存着明文口令，页面加载时会自动转成摘要并丢弃明文字段。
+
+> 这是纯前端口令，能挡住误入的访客，但挡不住会改前端代码的人；真正的权限要靠 Firebase 规则。
+
+### 2. 收紧 Realtime Database 规则
+
+默认测试规则允许**任何人匿名写库**。把 [firebase/database.rules.json](firebase/database.rules.json) 粘贴到：
+
+> Firebase Console → Realtime Database → Rules → 发布
+
+规则含义：读公开、**写必须已登录**（前端打开时会匿名登录，采集脚本会自动获取匿名令牌）。
+
+更严格的版本（只允许指定账号写）：
+
+```json
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "artifacts": {
+      "$appId": {
+        "priceMonitor": {
+          ".read": true,
+          ".write": "auth != null && (auth.uid === '管理员UID' || auth.uid === '采集脚本账号UID')"
+        }
+      }
+    }
+  }
+}
+```
+
+UID 在 Firebase Console → Authentication → Users 查看；采集脚本用 `FIREBASE_ID_TOKEN` 传入该账号令牌。
+
+### 3. 采集脚本鉴权开关
+
+| 环境变量 | 作用 |
+|---|---|
+| （默认） | 自动匿名登录，规则为 `auth != null` 时可直接写入 |
+| `FIREBASE_AUTH=off` | 关闭自动登录（规则未收紧时用） |
+| `FIREBASE_ID_TOKEN=...` | 指定现成令牌（规则改成 UID 白名单时用） |
+| `FIREBASE_API_KEY=...` | 覆盖默认 Web API Key（公开信息） |
