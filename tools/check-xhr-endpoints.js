@@ -99,19 +99,20 @@ const dateInfo = { dateStr: new Date().toISOString().slice(0, 10), quarter: '202
 
     // body 里写 {sku} 时，按 skuCatalog 逐台展开（--live 最多试前 5 台）
     const renderSkuBody = (body, sku) => {
+      if (body === undefined || body === null) return body;
       if (typeof body === 'string') return body.split('{sku}').join(String(sku));
       return JSON.parse(JSON.stringify(body).split('{sku}').join(String(sku)));
     };
-    const needsSku = JSON.stringify(cfg.body || '').includes('{sku}');
+    const needsSku = JSON.stringify(cfg.body || '').includes('{sku}') || String(cfg.url || '').includes('{sku}');
     const cases = [];
     if (needsSku) {
       const catalog = Array.isArray(cfg.skuCatalog) ? cfg.skuCatalog.filter(e => e && e.sku) : [];
       if (!catalog.length) warnings.push(`${id}: body 含 {sku} 但 skuCatalog 为空，无法请求`);
       for (const e of catalog.slice(0, 5)) {
-        cases.push({ body: renderSkuBody(cfg.body, e.sku), fallbackModel: e.model || cfg.fallbackModel || '', label: e.model || e.sku });
+        cases.push({ sku: e.sku, body: renderSkuBody(cfg.body, e.sku), fallbackModel: e.model || cfg.fallbackModel || '', label: e.model || e.sku });
       }
     } else {
-      cases.push({ body: cfg.body, fallbackModel: cfg.fallbackModel || '', label: cfg.fallbackModel || '默认' });
+      cases.push({ sku: '', body: cfg.body, fallbackModel: cfg.fallbackModel || '', label: cfg.fallbackModel || '默认' });
     }
 
     for (const c of cases) {
@@ -121,7 +122,8 @@ const dateInfo = { dateStr: new Date().toISOString().slice(0, 10), quarter: '202
       }
       const started = Date.now();
       try {
-        const res = await fetch(cfg.url, opts);
+        const reqUrl = String(cfg.url).split('{sku}').join(encodeURIComponent(c.sku || ''));
+        const res = await fetch(reqUrl, opts);
         const text = await res.text();
         const ms = Date.now() - started;
         if (!res.ok) throw new Error(`HTTP ${res.status}`);

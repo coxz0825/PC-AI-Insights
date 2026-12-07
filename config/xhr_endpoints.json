@@ -47,9 +47,14 @@
       "Referer": "https://newsupport.lenovo.com.cn/pricesearchpc-search.html"
     },
     "adapter": "lenovo-smartfault",
-    "fallbackCategory": "笔记本",
+    "fallbackCategory": "平板",
     "fallbackModel": "",
     "maxSkusPerRun": 500,
-    "skuCatalog": []
+    "skuCatalog": [
+      {
+        "sku": "HA2HFR0J",
+        "model": "小新平板11 (TB335FC)"
+      }
+    ]
   }
 }

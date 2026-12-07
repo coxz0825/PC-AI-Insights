@@ -520,7 +520,7 @@ function normalizePartName(rawPart, category) {
   if (/硬盘|固态|ssd|hdd|nvme|emmc|ufs|存储|storage|磁盘/i.test(s)) return cat === '平板' ? '硬盘(SSD/存储)' : '硬盘(SSD)';
   if (/内存|\bram\b|memory|ddr|lpddr/i.test(s)) return '内存';
   if (/键盘|c壳|keyboard|磁吸/i.test(s)) return cat === '二合一' ? '磁吸键盘' : '键盘/C壳';
-  if (/后壳|后盖|底壳|外壳|机箱|d壳|back\s*cover|housing|rear\s*cover|chassis/i.test(s)) {
+  if (/后壳|后盖|底壳|外壳|机箱|d壳|下盖|上盖|back\s*cover|housing|rear\s*cover|chassis/i.test(s)) {
     if (cat === '笔记本') return '后壳/D壳';
     if (cat === '平板') return '后盖/外壳';
     if (cat === '台式机') return '机箱/后壳';
@@ -536,7 +536,7 @@ function normalizePartName(rawPart, category) {
   if (/电源板|电源模块|psu|power\s*supply|电源|适配器|充电器|adapter|charger/i.test(s)) {
     if (cat === '台式机') return '电源模块';
     if (cat === '显示器' || cat === '打印机') return '电源板';
-    if (cat === '平板') return '充电口/小板';
+    if (cat === '平板') return '电源适配器';
     if (cat === '配件类') return '配件本体换新';
     return '电源适配器';
   }
