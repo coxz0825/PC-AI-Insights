@@ -14,7 +14,8 @@
     "scrape": "node price_scraper.js",
     "scrape:dry": "node price_scraper.js --dry-run",
     "slim:cloud": "node tools/slim-cloud.js",
-    "scrape:xiaomi": "node tools/scrape-xiaomi.js"
+    "scrape:xiaomi": "node tools/scrape-xiaomi.js",
+    "scrape:oppo": "node tools/scrape-oppo.js"
   },
   "engines": {
     "node": ">=18"
