@@ -156,3 +156,15 @@ UID 在 Firebase Console → Authentication → Users 查看；采集脚本用 `
 ### 苹果（待抓接口）
 
 苹果维修价页面是服务端渲染 HTML，优先走「粘贴官网文本 → AI 结构化」；若要自动化，再补 `mode: "html"` 通道。
+
+### 联想：批量导入主机编号（SN）
+
+```bash
+npm run import:lenovo -- sns.txt            # 只校验（不写配置）
+npm run import:lenovo -- sns.txt --write    # 校验并把有效 SN 写进 skuCatalog
+```
+
+- 一行一个 SN，支持 `A / B / C` 这种一条里写多个；
+- 校验会调 `drive_query`（反查机型/品类）和 `getSmartFaultPrice`（是否有价目）；
+- 无效的会注明原因（`系统忙请稍后` = SN 无效或过期，`input error` = 格式不对，`没有服务BOM信息` = 该机无服务 BOM）；
+- 报告写在 `test-artifacts/lenovo-sn-report.json`，包含每个 SN 的机型、品类、部件数。

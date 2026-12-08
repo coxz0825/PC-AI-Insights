@@ -10,6 +10,7 @@
     "serve": "node tools/dev-server.js",
     "smoke": "node tools/smoke-ui.js",
     "models": "node tools/export_models.js",
+    "import:lenovo": "node tools/import-lenovo-sns.js",
     "scrape": "node price_scraper.js",
     "scrape:dry": "node price_scraper.js --dry-run",
     "slim:cloud": "node tools/slim-cloud.js"

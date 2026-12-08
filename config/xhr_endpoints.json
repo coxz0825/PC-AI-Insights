@@ -54,7 +54,583 @@
       {
         "sku": "HA2HFR0J",
         "model": "小新平板11 (TB335FC)"
+      },
+      {
+        "sku": "PF1CR16X",
+        "model": "Legion Y7000 2019 PG0",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF2LE54S",
+        "model": "Lenovo Legion R7000 2020",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF2XMPDY",
+        "model": "小新 Air-15 2021(Intel平台：ITL版)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PC1MVTPG",
+        "model": "ThinkPad X13 AMD",
+        "category": "平板"
+      },
+      {
+        "sku": "HA2E8F8L",
+        "model": "小新平板11 (TB335FC)",
+        "category": "平板"
+      },
+      {
+        "sku": "20AL0024CDPF00769D",
+        "model": "ThinkPad X240",
+        "category": "平板"
+      },
+      {
+        "sku": "PF5ZWG20",
+        "model": "Legion Y7000P IAX10",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF573YH4",
+        "model": "Legion R9000P ARX8",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PS003WBT",
+        "model": "Legion R9000P ARX8",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF4A2Y5P",
+        "model": "Legion Y9000P IRX8 (2023款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF3KK1VR",
+        "model": "Legion Y9000P IAH7H(2022款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF3K8SQR",
+        "model": "Legion Y9000P IAH7H(2022款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF18JFH5",
+        "model": "Legion Y7000",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF3BPFDX",
+        "model": "Lenovo Legion R7000 2021",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF43T4RK",
+        "model": "Lenovo Legion Y9000X IAH7(2022款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF35PCN0",
+        "model": "Lenovo Legion Y9000P 2021H",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF4KYSNK",
+        "model": "Legion R9000P ARX8",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF3P0C4E",
+        "model": "Legion Y7000P IAH7(2022款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF4NHV7G",
+        "model": "小新Pro 16 IMH9 (2024款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF246049",
+        "model": "Yoga 14s 2021（AMD平台：ARH版 ）",
+        "category": "平板"
+      },
+      {
+        "sku": "PF2AKFSN",
+        "model": "小新-15 2020(AMD平台：ARE版)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF2YVBAC",
+        "model": "小新 Pro-14 2021（AMD平台：ACH版）",
+        "category": "笔记本"
+      },
+      {
+        "sku": "YLX61A1B",
+        "model": "扬天 M4000qIAS",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF3BNQMA",
+        "model": "ThinkPad P15v",
+        "category": "平板"
+      },
+      {
+        "sku": "MP1JGRGX",
+        "model": "IdeaPad330C-15IKB",
+        "category": "平板"
+      },
+      {
+        "sku": "PF5ZF2TL",
+        "model": "昭阳X3-15 IRL(E)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF4TE2Y9",
+        "model": "Legion R9000P ARX8",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF5YJE70",
+        "model": "Legion R9000P ADR10",
+        "category": "笔记本"
+      },
+      {
+        "sku": "YX0JVKL2",
+        "model": "小新Pro 16 IMH10 (2025款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "YLX4K9KZ",
+        "model": "天逸510S-07IAB",
+        "category": "笔记本"
+      },
+      {
+        "sku": "MP2QBJ7R",
+        "model": "Legion Y7000P IRX9 (2024款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF43SYR5",
+        "model": "Lenovo Legion R9000P 2021H",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF4PVNFY",
+        "model": "Legion R9000P ARX8",
+        "category": "笔记本"
+      },
+      {
+        "sku": "MP26FX7X",
+        "model": "小新Air-14 Plus 2021（Intel平台：ITL版）",
+        "category": "笔记本"
+      },
+      {
+        "sku": "MP2QYAYL",
+        "model": "Legion Y7000P IRX9 (2024款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF40QJKB",
+        "model": "Legion Y9000P IAH7H(2022款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF5RZML9",
+        "model": "Legion R9000P ADR10",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF4VG93R",
+        "model": "Legion R7000 APH9 (2024款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF5NM6Z2",
+        "model": "Legion Y9000P IAX10",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF5TKC2K",
+        "model": "ThinkPad X1 Carbon Gen13 ARL",
+        "category": "平板"
+      },
+      {
+        "sku": "BH01KTV3",
+        "model": "Legion R7000P ADR10",
+        "category": "笔记本"
+      },
+      {
+        "sku": "BH01DXC8",
+        "model": "Legion Y7000P IRX10",
+        "category": "笔记本"
+      },
+      {
+        "sku": "YLX2BXS8",
+        "model": "天逸510S-07IMB",
+        "category": "笔记本"
+      },
+      {
+        "sku": "BH0038QL",
+        "model": "Legion R9000P ARX8",
+        "category": "笔记本"
+      },
+      {
+        "sku": "BH02F6SG",
+        "model": "Legion Y9000P IRX11",
+        "category": "笔记本"
+      },
+      {
+        "sku": "BH01B9L8",
+        "model": "Legion Y7000P IRX10",
+        "category": "笔记本"
+      },
+      {
+        "sku": "MP2N1PMM",
+        "model": "ThinkBook 14 G6+ IMH",
+        "category": "平板"
+      },
+      {
+        "sku": "PF5764GR",
+        "model": "Legion R7000 AHP9 (2024款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF5MMT9V",
+        "model": "小新 16c IRH10 (2025款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF2N13NP",
+        "model": "小新 Pro-14 2021（Intel平台：IHU版）",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF4QBYBZ",
+        "model": "Legion R9000P ARX8",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF3Z96FR",
+        "model": "Lenovo Legion R7000 2021",
+        "category": "笔记本"
+      },
+      {
+        "sku": "GM16JB8E",
+        "model": "ThinkPad X13 Gen4 AMD",
+        "category": "平板"
+      },
+      {
+        "sku": "PW0MZ855",
+        "model": "ThinkPad L13 Gen5 Intel",
+        "category": "平板"
+      },
+      {
+        "sku": "HA2CJPDX",
+        "model": "TBF1 TAB 8G+128GLG-CN-ECO-S10",
+        "category": "平板"
+      },
+      {
+        "sku": "GM0RBNDB",
+        "model": "GeekPro-17IRR",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF2Z9G17",
+        "model": "Lenovo Legion Y7000P 2021",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF4P2M5A",
+        "model": "Legion R9000P ARX8",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF18DBCV",
+        "model": "Legion Y7000",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF1X5J4Z",
+        "model": "小新 Pro-13 2020(Intel平台：IML版)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF2GZBR3",
+        "model": "小新-15 2020(AMD平台：ARE版)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF4B36YH",
+        "model": "小新Pro 16ARP8 (2023款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "YX0A5CYE",
+        "model": "YOGA Pro 14s IMH9 (2024款)",
+        "category": "平板"
+      },
+      {
+        "sku": "PF605JF4",
+        "model": "小新Pro 16GT AGP11 (2026款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "YX058LVM",
+        "model": "ThinkBook 14 G4+ ARA",
+        "category": "平板"
+      },
+      {
+        "sku": "PF3JFVRV",
+        "model": "Yoga Pro 14s 2022（AMD平台：ARH7版本）",
+        "category": "平板"
+      },
+      {
+        "sku": "MP25FZ8N",
+        "model": "ThinkBook 14 Gen3 ACL",
+        "category": "平板"
+      },
+      {
+        "sku": "MP26NMC1",
+        "model": "ThinkBook 14 G4 IAP",
+        "category": "平板"
+      },
+      {
+        "sku": "PF31FSDY",
+        "model": "ThinkBook 14p G2 ACH",
+        "category": "平板"
+      },
+      {
+        "sku": "PF5FCC82",
+        "model": "ThinkBook 16P G5 IRX",
+        "category": "平板"
+      },
+      {
+        "sku": "PF5706HN",
+        "model": "ThinkBook X IMH",
+        "category": "平板"
+      },
+      {
+        "sku": "PF3A883W",
+        "model": "ThinkBook 15p G2 ITH",
+        "category": "平板"
+      },
+      {
+        "sku": "PF278XMF",
+        "model": "ThinkPad T490",
+        "category": "平板"
+      },
+      {
+        "sku": "MP2FN3ZC",
+        "model": "昭阳E5-IAP",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF4B2KB1",
+        "model": "Legion Y9000P IRX8 (2023款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF47VD46",
+        "model": "Legion Y9000P IAH7H(2022款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF5E7KAX",
+        "model": "拯救者 刃7000K-26IRB",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF2GN6JT",
+        "model": "Lenovo Legion R7000P 2020H",
+        "category": "笔记本"
+      },
+      {
+        "sku": "YLX4R0AF",
+        "model": "小新台式电脑-07IAU",
+        "category": "笔记本"
+      },
+      {
+        "sku": "YLX51F8V",
+        "model": "小新台式电脑-08IRH",
+        "category": "笔记本"
+      },
+      {
+        "sku": "HA27WD0W",
+        "model": "小新pad 2024 (TB331FC)",
+        "category": "平板"
+      },
+      {
+        "sku": "PF269BXJ",
+        "model": "Yoga S740-14IIL",
+        "category": "平板"
+      },
+      {
+        "sku": "YX05HHD7",
+        "model": "ThinkBook 14 G4+ IAP",
+        "category": "平板"
+      },
+      {
+        "sku": "YX0LAPE7",
+        "model": "ThinkBook 16 G8+ AGP",
+        "category": "平板"
+      },
+      {
+        "sku": "YX04GT9K",
+        "model": "ThinkBook 14 G4+ ARA",
+        "category": "平板"
+      },
+      {
+        "sku": "YX04SS2C",
+        "model": "ThinkBook 16 G4+ ARA",
+        "category": "平板"
+      },
+      {
+        "sku": "PF4CASFR",
+        "model": "ThinkPad X1 Carbon Gen 11",
+        "category": "平板"
+      },
+      {
+        "sku": "PF5P0T7A",
+        "model": "ThinkPad X13 gen6",
+        "category": "平板"
+      },
+      {
+        "sku": "PF3NAGAG",
+        "model": "ThinkPad E14 Gen2",
+        "category": "平板"
+      },
+      {
+        "sku": "LR0C12CX",
+        "model": "Lenovo V340-14IML",
+        "category": "笔记本"
+      },
+      {
+        "sku": "YLX2PF67",
+        "model": "扬天M4000q",
+        "category": "笔记本"
+      },
+      {
+        "sku": "P5087LN9",
+        "model": "扬天M6201k",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF3DGYQD",
+        "model": "Lenovo Legion R7000P 2021",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF490J9G",
+        "model": "Lenovo Legion R7000 2021",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF3SHMJN",
+        "model": "Legion R9000P ARX8",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF5Y2QQR",
+        "model": "Legion Y7000P IRX10",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF5YPZDH",
+        "model": "Legion Y7000P IAX10",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF52H9EP",
+        "model": "ThinkBook 16P G5 IRX",
+        "category": "平板"
+      },
+      {
+        "sku": "YX04CLNT",
+        "model": "ThinkBook 16 G4+ ARA",
+        "category": "平板"
+      },
+      {
+        "sku": "YX04AAQ6",
+        "model": "ThinkBook 14 G4+ IAP",
+        "category": "平板"
+      },
+      {
+        "sku": "YX044QCS",
+        "model": "ThinkBook 14 G4+ IAP",
+        "category": "平板"
+      },
+      {
+        "sku": "YX043YJ2",
+        "model": "ThinkBook 14 G4+ IAP",
+        "category": "平板"
+      },
+      {
+        "sku": "YX04C5D9",
+        "model": "ThinkBook 14 G4+ ARA",
+        "category": "平板"
+      },
+      {
+        "sku": "YX048DHH",
+        "model": "ThinkBook 14 G4+ IAP",
+        "category": "平板"
+      },
+      {
+        "sku": "YX043Q7J",
+        "model": "ThinkBook 14 G4+ IAP",
+        "category": "平板"
+      },
+      {
+        "sku": "YX04C62K",
+        "model": "ThinkBook 14 G4+ ARA",
+        "category": "平板"
+      },
+      {
+        "sku": "YX05LNPA",
+        "model": "ThinkBook 16 G4+ ARA",
+        "category": "平板"
+      },
+      {
+        "sku": "YX05LHR9",
+        "model": "ThinkBook 16 G4+ ARA",
+        "category": "平板"
+      },
+      {
+        "sku": "PF3XSD3P",
+        "model": "Legion Y7000P IAH7(2022款)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "YX060FL4",
+        "model": "ThinkBook 16 Gen5+ ARP",
+        "category": "平板"
+      },
+      {
+        "sku": "PF5648JL",
+        "model": "昭阳X3-15 IRU(E)",
+        "category": "笔记本"
+      },
+      {
+        "sku": "MP26J0JA",
+        "model": "昭阳K4e-ITL",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF3X4Q8K",
+        "model": "ThinkPad T14",
+        "category": "平板"
+      },
+      {
+        "sku": "PF4BT0EG",
+        "model": "ThinkPad T14",
+        "category": "平板"
+      },
+      {
+        "sku": "PF6AKT9G",
+        "model": "ThinkPad X14 Gen1",
+        "category": "平板"
       }
-    ]
+    ],
+    "catalogUpdatedAt": "2026-12-08"
   }
 }

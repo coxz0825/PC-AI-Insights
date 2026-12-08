@@ -157,7 +157,7 @@ async function fbPut(path, payload) {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
-  }, 30000);
+  }, 120000);
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
     throw new Error(`Firebase PUT ${path} 失败: HTTP ${res.status} ${errText.slice(0, 120)}`);
@@ -1258,7 +1258,8 @@ async function main() {
               ...savedEndpoint,
               url: String(savedEndpoint.url).split('{sku}').join(encodeURIComponent(entry.sku)),
               body: renderSkuBody(savedEndpoint.body, entry.sku),
-              fallbackModel: entry.model || savedEndpoint.fallbackModel
+              fallbackModel: entry.model || savedEndpoint.fallbackModel,
+              fallbackCategory: entry.category || savedEndpoint.fallbackCategory
             },
             label: entry.model || entry.sku
           });
