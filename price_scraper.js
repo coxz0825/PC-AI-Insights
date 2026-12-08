@@ -567,8 +567,24 @@ function parseNumericPrice(val) {
 
 // 苹果维修估价接口：{ products: [ { product_loc_title, services:[{serviceLabel, price:"RMB 1,629"}], childrenProducts:[...] } ] }
 function parseApplePrice(val) {
-  const m = String(val || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
-  return m ? Number(m[1]) : null;
+  let s = String(val || '').replace(/[^\d.,]/g, '');
+  if (!s) return null;
+  const lastDot = s.lastIndexOf('.');
+  const lastComma = s.lastIndexOf(',');
+  if (lastDot > -1 && lastComma > -1) {
+    // 两种分隔符都有：最后出现的那个是小数点
+    s = lastDot > lastComma ? s.replace(/,/g, '') : s.replace(/\./g, '').replace(/,/g, '.');
+  } else if (lastDot > -1) {
+    const parts = s.split('.');
+    // 12.289 / 1.234.567 这种是千分位
+    if (parts.length > 2 || (parts[1] && parts[1].length === 3)) s = s.replace(/\./g, '');
+  } else if (lastComma > -1) {
+    const parts = s.split(',');
+    if (parts.length > 2 || (parts[1] && parts[1].length === 3)) s = s.replace(/,/g, '');
+    else s = s.replace(/,/, '.');
+  }
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
 }
 function mapAppleService(label, category) {
   const s = String(label || '');
@@ -596,7 +612,7 @@ function extractApplePricing(payload, ctx, dateInfo) {
       for (const svc of services) {
         const price = parseApplePrice(svc.price);
         if (price === null) continue;
-        const part = mapAppleService(svc.serviceLabel, category);
+        const part = (ctx.pricePrefix || '') + mapAppleService(svc.serviceLabel, category);
         const dedup = `${title}__${part}`;
         if (seen.has(dedup)) continue;
         seen.add(dedup);
@@ -607,14 +623,14 @@ function extractApplePricing(payload, ctx, dateInfo) {
           model: title,
           part,
           rawPartName: svc.serviceLabel,
-          priceCny: price,
+          priceCny: Math.round(price * (ctx.fxRate || 1) * 100) / 100,
           origPrice: price,
-          currency: 'CNY',
+          currency: ctx.currency || 'CNY',
           taxIncluded: true,
           laborFee: null,
           doorFee: null,
           sourceUrl: ctx.portalUrl,
-          note: `Apple 官方保外估价（${svc.serviceLabel}）`,
+          note: `Apple ${ctx.priceTypeLabel || '官方保外估价'}（${svc.serviceLabel}）`,
           verifiedAt: dateInfo.dateStr
         });
       }
@@ -802,7 +818,9 @@ async function replaySavedXhrEndpoint(endpointCfg, profile, dateInfo) {
       xhrUrl: endpointCfg.url,
       defaultDoorFee: profile.defaultDoorFee,
       fallbackModel: endpointCfg.fallbackModel || '',
-      fallbackCategory: endpointCfg.fallbackCategory || ''
+      fallbackCategory: endpointCfg.fallbackCategory || '',
+      pricePrefix: endpointCfg.pricePrefix || '',
+      priceTypeLabel: endpointCfg.priceTypeLabel || ''
     };
     let results;
     if (endpointCfg.adapter === 'apple-pricing') results = extractApplePricing(json, ctx, dateInfo);
@@ -1253,8 +1271,23 @@ async function main() {
     });
   }
 
-  // 步骤 A：五大官网「直连 XHR JSON -> 失败则 Playwright 自动抓包嗅探」
-  for (const profile of XHR_SITE_PROFILES) {
+  // 步骤 A：直连 XHR（内置 profile + config 里任意 品牌__国家 条目）
+  const profilesToRun = [...XHR_SITE_PROFILES];
+  for (const [cfgId, cfgEntry] of Object.entries(xhrEndpoints)) {
+    if (profilesToRun.some(p => p.id === cfgId)) continue;
+    const [cfgBrand, cfgCountry] = String(cfgId).split('__');
+    if (!cfgBrand || !cfgCountry) continue;
+    profilesToRun.push({
+      id: cfgId,
+      brand: cfgBrand,
+      country: cfgCountry,
+      currency: cfgEntry.currency || 'CNY',
+      fxRate: Number(cfgEntry.fxRate) || 1,
+      portalUrl: (cfgEntry.headers && cfgEntry.headers.Referer) || '',
+      defaultDoorFee: null
+    });
+  }
+  for (const profile of profilesToRun) {
     if (!isBrandSelected(profile.brand)) continue;
     if (budgetExhausted()) {
       pushLog(`[预算] 已用 ${elapsedSec()}s，跳过剩余 XHR 站点并先落盘`, 'warn');
@@ -1308,6 +1341,9 @@ async function main() {
           String(lastChecked[a.sku] || '').localeCompare(String(lastChecked[b.sku] || ''))
         );
         for (const entry of ordered.slice(0, maxSkus)) {
+          const priceTypes = Array.isArray(savedEndpoint.pricingTypes) ? savedEndpoint.pricingTypes : [''];
+          for (const pt of priceTypes) {
+          const prefix = pt === 'AC+' ? 'AppleCare+·' : '';
           jobs.push({
             sku: entry.sku,
             cfg: {
@@ -1315,10 +1351,14 @@ async function main() {
               url: String(savedEndpoint.url).split('{sku}').join(encodeURIComponent(entry.sku)),
               body: renderSkuBody(savedEndpoint.body, entry.sku),
               fallbackModel: entry.model || savedEndpoint.fallbackModel,
-              fallbackCategory: entry.category || savedEndpoint.fallbackCategory
+              fallbackCategory: entry.category || savedEndpoint.fallbackCategory,
+              pricePrefix: prefix,
+              priceTypeLabel: pt === 'AC+' ? 'AppleCare+ 估价' : '官方保外估价',
+              url: String(savedEndpoint.url).split('{sku}').join(encodeURIComponent(entry.sku)).split('{pricing}').join(encodeURIComponent(pt || 'OOW'))
             },
-            label: entry.model || entry.sku
+            label: (entry.model || entry.sku) + (pt ? ' · ' + pt : '')
           });
+          }
         }
         if (!jobs.length) pushLog(`[XHR] ${profile.brand} 配置用了 {sku} 占位符，但 skuCatalog 为空（先在页面点一遍让其自动编目，或手工填 skuCatalog）`, 'warn');
       }

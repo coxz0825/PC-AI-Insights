@@ -84,8 +84,8 @@ const dateInfo = { dateStr: new Date().toISOString().slice(0, 10), quarter: '202
       id,
       brand: id.split('__')[0],
       country: id.split('__')[1] || '中国',
-      currency: 'CNY',
-      fxRate: 1,
+      currency: cfg.currency || 'CNY',
+      fxRate: Number(cfg.fxRate) || 1,
       portalUrl: cfg.headers?.Referer || api.OFFICIAL_PORTALS[id.split('__')[0]] || '',
       defaultDoorFee: null
     };
@@ -108,8 +108,11 @@ const dateInfo = { dateStr: new Date().toISOString().slice(0, 10), quarter: '202
     if (needsSku) {
       const catalog = Array.isArray(cfg.skuCatalog) ? cfg.skuCatalog.filter(e => e && e.sku) : [];
       if (!catalog.length) warnings.push(`${id}: body 含 {sku} 但 skuCatalog 为空，无法请求`);
-      for (const e of catalog.slice(0, 5)) {
-        cases.push({ sku: e.sku, body: renderSkuBody(cfg.body, e.sku), fallbackModel: e.model || cfg.fallbackModel || '', label: e.model || e.sku });
+      const types = Array.isArray(cfg.pricingTypes) ? cfg.pricingTypes : [''];
+      for (const e of catalog.slice(0, 3)) {
+        for (const ty of types) {
+          cases.push({ sku: e.sku, pricing: ty, body: renderSkuBody(cfg.body, e.sku), fallbackModel: e.model || cfg.fallbackModel || '', label: (e.model || e.sku) + (ty ? ' · ' + ty : '') });
+        }
       }
     } else {
       cases.push({ sku: '', body: cfg.body, fallbackModel: cfg.fallbackModel || '', label: cfg.fallbackModel || '默认' });
@@ -122,7 +125,7 @@ const dateInfo = { dateStr: new Date().toISOString().slice(0, 10), quarter: '202
       }
       const started = Date.now();
       try {
-        const reqUrl = String(cfg.url).split('{sku}').join(encodeURIComponent(c.sku || ''));
+        const reqUrl = String(cfg.url).split('{sku}').join(encodeURIComponent(c.sku || '')).split('{pricing}').join(encodeURIComponent(c.pricing || 'OOW'));
         const res = await fetch(reqUrl, opts);
         const text = await res.text();
         const ms = Date.now() - started;
@@ -134,7 +137,7 @@ const dateInfo = { dateStr: new Date().toISOString().slice(0, 10), quarter: '202
           throw new Error(`返回不是 JSON（content-type=${res.headers.get('content-type') || '?'}），前 80 字：${text.slice(0, 80).replace(/\s+/g, ' ')}`);
         }
         const rows = cfg.adapter === 'apple-pricing'
-          ? api.extractApplePricing(json, { brand: profile.brand, country: profile.country, portalUrl: profile.portalUrl, fallbackCategory: cfg.fallbackCategory || '平板' }, dateInfo)
+          ? api.extractApplePricing(json, { brand: profile.brand, country: profile.country, portalUrl: profile.portalUrl, fallbackCategory: cfg.fallbackCategory || '平板', currency: profile.currency, fxRate: profile.fxRate, pricePrefix: c.pricePrefix || '', priceTypeLabel: c.pricing === 'AC+' ? 'AppleCare+ 估价' : '官方保外估价' }, dateInfo)
           : cfg.adapter === 'lenovo-smartfault'
           ? api.extractLenovoSmartFault(json, { brand: profile.brand, country: profile.country, portalUrl: profile.portalUrl, fallbackModel: c.fallbackModel, fallbackCategory: cfg.fallbackCategory || '笔记本' }, dateInfo)
           : api.extractRecordsFromJsonPayload(json, {
