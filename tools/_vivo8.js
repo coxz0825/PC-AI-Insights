@@ -1,0 +1,26 @@
+﻿const { chromium } = require('playwright');
+(async () => {
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.PW_EXECUTABLE, args: ['--no-sandbox'] });
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN' })).newPage();
+  const hits = [];
+  page.on('request', r => { if (/cust\.vivo|repair-component/.test(r.url())) hits.push(r.method()+' '+r.url().slice(0,200)); });
+  await page.goto('https://www.vivo.com.cn/service/accessory', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForTimeout(7000);
+  const js = (t) => page.evaluate((x) => { const el = Array.from(document.querySelectorAll('*')).filter(e => e.children.length===0 && (e.textContent||'').trim()===x).pop(); if(el){el.click();return true;} return false; }, t);
+  await page.locator('.select_phone_model').first().click({ timeout: 5000 }).catch(()=>{});
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => { const li = Array.from(document.querySelectorAll('.spu-wrapper li')).find(x => (x.textContent||'').trim() === '平板/手表'); if (li) li.click(); });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => { const li = Array.from(document.querySelectorAll('.spu-wrapper li')).find(x => (x.textContent||'').trim() === 'vivo Pad5 Pro'); if (li) li.click(); });
+  await page.waitForTimeout(3000);
+  console.log('version click:', await js('8GB+128GB'));
+  await page.waitForTimeout(2000);
+  console.log('color click:', await js('春潮蓝'));
+  await page.waitForTimeout(4000);
+  console.log('hits:', hits.join('\n'));
+  const txt = (await page.locator('body').innerText()).replace(/\s+/g,' ');
+  const i = txt.indexOf('¥');
+  console.log('¥:', i>=0);
+  if (i>=0) console.log(txt.slice(Math.max(0,i-200), i+300));
+  await browser.close();
+})();

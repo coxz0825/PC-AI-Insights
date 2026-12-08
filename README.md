@@ -168,3 +168,19 @@ npm run import:lenovo -- sns.txt --write    # 校验并把有效 SN 写进 skuCa
 - 校验会调 `drive_query`（反查机型/品类）和 `getSmartFaultPrice`（是否有价目）；
 - 无效的会注明原因（`系统忙请稍后` = SN 无效或过期，`input error` = 格式不对，`没有服务BOM信息` = 该机无服务 BOM）；
 - 报告写在 `test-artifacts/lenovo-sn-report.json`，包含每个 SN 的机型、品类、部件数。
+
+## 数据安全：备份 / 回滚 / 操作日志
+
+云端数据不再“只写不备”。所有变更都带时间戳，并保留可回滚的快照：
+
+```bash
+node tools/cloud-ops.js backup --note "说明"   # 生成快照（默认保留最近 5 份）
+node tools/cloud-ops.js list                   # 查看快照
+node tools/cloud-ops.js restore <时间戳>       # 回滚到指定快照
+node tools/cloud-ops.js log "操作说明"         # 记一条操作日志
+```
+
+- 快照位置：`artifacts/<appId>/backups/<时间戳>`，含 `calibratedMap`、`customModels`、`dailyChecks`；
+- 操作日志：`artifacts/<appId>/opLog/<毫秒时间戳>`，记录备份、回滚、清理动作；
+- 旧快照按保留策略清理时**也会写日志**（`backup_prune`），价格数据本身不会被删除；
+- 删除价格行属于敏感动作：超过 10 条的删除必须说明原因并单独授权；10 条以下的错误修正可直接处理，但同样写日志。
