@@ -57,3 +57,31 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: node price_scraper.js
+
+      - name: 5. OPPO / 一加 / realme 官方备件价
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/scrape-oppo.js 60 --write
+
+      - name: 6. vivo 官方零配件价
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/scrape-vivo.js 40 --write
+
+      - name: 7. 小米官网物料价（DOM 抓取）
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: |
+          START=$(( $(date +%j) * 40 % 136 ))
+          node tools/scrape-xiaomi.js 40 电脑办公 $START --write
+        continue-on-error: true
+
+      - name: 8. 云端快照备份
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/cloud-ops.js backup --note "每日自动快照"
+        continue-on-error: true
