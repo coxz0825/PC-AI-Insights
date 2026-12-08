@@ -918,5 +918,142 @@
         "category": "笔记本"
       }
     ]
+  },
+  "华为__马来西亚": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "MY",
+      "languageCode": "en",
+      "siteCode": "en_MY",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+08:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/my/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "MYR",
+    "fxRate": 1.65,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "Tablets",
+        "Laptops",
+        "Monitor",
+        "Desktop"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=MY&langCode=en&country=MY&language=en&siteCode=en_MY"
+    },
+    "skuCatalog": []
+  },
+  "华为__德国": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "DE",
+      "languageCode": "de",
+      "siteCode": "de_DE",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+01:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/de/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "EUR",
+    "fxRate": 7.85,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "Tablet",
+        "MateBook",
+        "Notebook",
+        "Monitor",
+        "Desktop"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=DE&langCode=de&country=DE&language=de&siteCode=de_DE"
+    },
+    "skuCatalog": []
+  },
+  "华为__日本": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "JP",
+      "languageCode": "ja",
+      "siteCode": "ja_JP",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+09:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/jp/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "JPY",
+    "fxRate": 0.048,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "タブレット",
+        "ノートパソコン",
+        "モニター",
+        "デスクトップ"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=JP&langCode=ja&country=JP&language=ja&siteCode=ja_JP"
+    },
+    "skuCatalog": []
+  },
+  "华为__阿联酋": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "AE",
+      "languageCode": "en",
+      "siteCode": "en_AE",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+04:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/ae/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "AED",
+    "fxRate": 1.98,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "Tablets",
+        "Laptops",
+        "Monitor",
+        "Desktop"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=AE&langCode=en&country=AE&language=en&siteCode=en_AE"
+    },
+    "skuCatalog": []
   }
 }
