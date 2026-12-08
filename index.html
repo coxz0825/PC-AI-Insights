@@ -224,6 +224,7 @@
 
                 <!-- ==================== 2. 平板PC部件价格监控中台 ==================== -->
                 <div v-else-if="activeTab === 'pricemonitor'" class="space-y-6">
+                    <div v-if="pmLoadProgress.total && pmLoadProgress.done < pmLoadProgress.total" class="text-[11px] text-slate-400 font-bold">数据加载中 {{ pmLoadProgress.done }}/{{ pmLoadProgress.total }} 个品牌…</div>
 
                     <!-- 顶部公共操作 & 全局多维级联筛选栏 -->
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
@@ -1776,6 +1777,7 @@ const App = {
         }));
 
         const pmMatrixModel = ref('');
+        const pmLoadProgress = ref({ done: 0, total: 0 });
         const pmCrossBorder = reactive({ freight: 120, tariffPct: 13 });
         const pmTrendModel = ref(PM_BASE_MODELS[28].name);
         const pmTrendCountry = ref('马来西亚');
@@ -3083,8 +3085,8 @@ ${form.rawText.slice(0, 6000)}
                     hasAutoSelectedArchive = true;
                 });
 
-                onValue(dbRef(db, `artifacts/${safeAppId}/priceMonitor`), (snap) => {
-                    const val = snap.val();
+                // 价格大表走 REST：小字段并行 + calibratedMap 按品牌分段拉取，边到边渲染
+                const applyPmState = (val) => {
                     if (val && typeof val === 'object') {
                         if (Array.isArray(val.customBrands)) pmCustomBrands.value = val.customBrands;
                         if (Array.isArray(val.customModels)) pmCustomModels.value = val.customModels;
@@ -3101,7 +3103,56 @@ ${form.rawText.slice(0, 6000)}
                         if (Array.isArray(val.logs)) pmMonitorLogs.value = val.logs;
                     }
                     cloudStatus.value = 'connected';
-                });
+                };
+                const pmRestBase = `https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app/artifacts/${safeAppId}/priceMonitor`;
+                const getChild = async (name) => {
+                    try { const r = await fetch(`${pmRestBase}/${name}.json`, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (_) { return null; }
+                };
+                const loadPmFromRest = async () => {
+                    try {
+                        const [customBrands, customModels, offlineModels, health, daily, requests, portal, gaps, snPool, traverse, prompt, logs] = await Promise.all([
+                            getChild('customBrands'), getChild('customModels'), getChild('offlineModels'),
+                            getChild('healthOverrides'), getChild('dailyChecks'), getChild('modelRequests'),
+                            getChild('portalRegistry'), getChild('gapIssues'), getChild('snPool'),
+                            getChild('traverseLogs'), getChild('customPromptRule'), getChild('logs')
+                        ]);
+                        applyPmState({ customBrands, customModels, offlineModels, healthOverrides: health, dailyChecks: daily, modelRequests: requests, portalRegistry: portal, gapIssues: gaps, snPool, traverseLogs: traverse, customPromptRule: prompt, logs });
+                        const allBrands = [...new Set([...(Array.isArray(customBrands) ? customBrands : []), ...PM_BASE_BRANDS])];
+                        // 华为最大，放最前并分页拉取，先出数据
+                        const brands = (allBrands.includes('华为') ? ['华为'] : []).concat(allBrands.filter(b => b !== '华为'));
+                        const merged = { ...getSeedVerifiedPrices() };
+                        pmLoadProgress.value = { done: 0, total: brands.length };
+                        for (const b of brands) {
+                            const startKey = '"' + b + '__"';
+                            const endKey = '"' + b + '__\uf8ff"';
+                            let cursor = null;
+                            try {
+                                for (let page = 0; page < 30; page++) {
+                                    const from = cursor || startKey;
+                                    const qs = '?orderBy=%22%24key%22&startAt=' + encodeURIComponent(from)
+                                        + '&endAt=' + encodeURIComponent(endKey) + '&limitToFirst=2500';
+                                    const r = await fetch(pmRestBase + '/calibratedMap.json' + qs, { cache: 'no-store' });
+                                    if (!r.ok) break;
+                                    const chunk = await r.json();
+                                    const keys = chunk ? Object.keys(chunk) : [];
+                                    const fresh = cursor ? keys.filter(k => k !== cursor) : keys;
+                                    if (!fresh.length) break;
+                                    Object.assign(merged, chunk);
+                                    pmCalibratedMap.value = { ...merged };
+                                    if (keys.length < 2500) break;
+                                    cursor = keys[keys.length - 1];
+                                }
+                            } catch (_) {}
+                            pmLoadProgress.value = { done: (pmLoadProgress.value.done || 0) + 1, total: brands.length };
+                        }
+                        cloudStatus.value = 'connected';
+                    } catch (e) {
+                        console.warn('价格表分段加载失败:', e && e.message);
+                        cloudStatus.value = 'offline';
+                    }
+                };
+                loadPmFromRest();
+                setInterval(() => { if (!document.hidden) loadPmFromRest(); }, 10 * 60 * 1000);
 
                 onValue(dbRef(db, `artifacts/${safeAppId}/logs`), (snap) => {
                     const data = snap.val() || {};
@@ -3128,7 +3179,7 @@ ${form.rawText.slice(0, 6000)}
             onDraftBrandOrCatChange, applyPmFilters, resetPmFilters,
             filteredPmRecords, filteredVerifiedCount, pmTotalVerifiedCount, pmFilteredModelList,
             getCoverageLabel, getCoverageCellClass, quickSelectBrandCountry, getOfficialPortalUrl,
-            pmMatrixModel, pmCrossBorder, pmMatrixRows, pmMatrixColumns, pmMatrixOverview,
+            pmMatrixModel, pmCrossBorder, pmMatrixRows, pmMatrixColumns, pmMatrixOverview, pmLoadProgress,
             pmTrendModel, pmTrendCountry, pmTrendTableData, pmTrendFeeSummary,
             pmAlertsList, pmAlertsPage, pmAlertsTotalPages, paginatedPmAlerts,
             pmListPage, pmListTotalPages, paginatedPmList,

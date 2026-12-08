@@ -634,6 +634,61 @@
         "sku": "PF3K85JA",
         "model": "ThinkPad X1 Carbon 9th",
         "category": "平板"
+      },
+      {
+        "sku": "23204UCR9PH873",
+        "model": "ThinkPad X230",
+        "category": "平板"
+      },
+      {
+        "sku": "PF16WKXB",
+        "model": "Legion Y7000-1060",
+        "category": "笔记本"
+      },
+      {
+        "sku": "MP2T4YZ8",
+        "model": "ThinkBook 14 G7+ IAH",
+        "category": "平板"
+      },
+      {
+        "sku": "PW0HZZPG",
+        "model": "ThinkBook 14 G7 AHP",
+        "category": "平板"
+      },
+      {
+        "sku": "PF4P8G50",
+        "model": "Legion R9000P ARX8",
+        "category": "笔记本"
+      },
+      {
+        "sku": "PF3PH72R",
+        "model": "Lenovo Legion R9000P 2021H",
+        "category": "笔记本"
+      },
+      {
+        "sku": "YX040Y2F",
+        "model": "ThinkBook 16 G4+ IAP",
+        "category": "平板"
+      },
+      {
+        "sku": "YX04CJQB",
+        "model": "ThinkBook 14 G4+ ARA",
+        "category": "平板"
+      },
+      {
+        "sku": "MP2DXNZA",
+        "model": "ThinkBook 16 G6+ IMH",
+        "category": "平板"
+      },
+      {
+        "sku": "YX04G7VX",
+        "model": "ThinkBook 14 G4+ ARA",
+        "category": "平板"
+      },
+      {
+        "sku": "PF2301JF",
+        "model": "ThinkPad T590",
+        "category": "平板"
       }
     ],
     "catalogUpdatedAt": "2026-12-08"
