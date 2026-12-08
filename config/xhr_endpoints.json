@@ -1055,5 +1055,261 @@
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=AE&langCode=en&country=AE&language=en&siteCode=en_AE"
     },
     "skuCatalog": []
+  },
+  "华为__法国": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "FR",
+      "languageCode": "fr",
+      "siteCode": "fr_FR",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+01:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/fr/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "EUR",
+    "fxRate": 7.85,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "MateBook",
+        "Tablettes"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=FR&langCode=fr&country=FR&language=fr&siteCode=fr_FR"
+    },
+    "skuCatalog": []
+  },
+  "华为__意大利": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "IT",
+      "languageCode": "it",
+      "siteCode": "it_IT",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+01:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/it/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "EUR",
+    "fxRate": 7.85,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "MateBook",
+        "Tablet"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=IT&langCode=it&country=IT&language=it&siteCode=it_IT"
+    },
+    "skuCatalog": []
+  },
+  "华为__西班牙": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "ES",
+      "languageCode": "es",
+      "siteCode": "es_ES",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+01:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/es/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "EUR",
+    "fxRate": 7.85,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "MateBook",
+        "Tableta"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=ES&langCode=es&country=ES&language=es&siteCode=es_ES"
+    },
+    "skuCatalog": []
+  },
+  "华为__墨西哥": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "MX",
+      "languageCode": "es",
+      "siteCode": "es_MX",
+      "skuCode": "{sku}",
+      "timeZone": "GMT-06:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/mx/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "MXN",
+    "fxRate": 0.36,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "Tablets",
+        "Laptops"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=MX&langCode=es&country=MX&language=es&siteCode=es_MX"
+    },
+    "skuCatalog": []
+  },
+  "华为__土耳其": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "TR",
+      "languageCode": "tr",
+      "siteCode": "tr_TR",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+03:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/tr/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "TRY",
+    "fxRate": 0.21,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "Bilgisayar",
+        "Tablet"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=TR&langCode=tr&country=TR&language=tr&siteCode=tr_TR"
+    },
+    "skuCatalog": []
+  },
+  "华为__菲律宾": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "PH",
+      "languageCode": "en",
+      "siteCode": "en_PH",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+08:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/ph/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "PHP",
+    "fxRate": 0.125,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "MateBook",
+        "Tablet"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=PH&langCode=en&country=PH&language=en&siteCode=en_PH"
+    },
+    "skuCatalog": []
+  },
+  "华为__沙特": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "SA",
+      "languageCode": "en",
+      "siteCode": "en_SA",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+03:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/sa/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "SAR",
+    "fxRate": 1.94,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "Tablets",
+        "PCs"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=SA&langCode=en&country=SA&language=en&siteCode=en_SA"
+    },
+    "skuCatalog": []
+  },
+  "华为__哥伦比亚": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "CO",
+      "languageCode": "es",
+      "siteCode": "es_CO",
+      "skuCode": "{sku}",
+      "timeZone": "GMT-05:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/co/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "COP",
+    "fxRate": 0.0017,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "Tablets",
+        "Laptop"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 400,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=CO&langCode=es&country=CO&language=es&siteCode=es_CO"
+    },
+    "skuCatalog": []
   }
 }
