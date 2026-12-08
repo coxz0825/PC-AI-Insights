@@ -396,12 +396,13 @@
                         </div>
                     </div>
 
-                    <!-- 子模块 2: 比价矩阵 -->
+                    <!-- 子模块 2: 比价矩阵（未选机型时展示全量机型矩阵） -->
                     <div v-else-if="pmSubTab === 'matrix'" class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div class="flex flex-wrap items-center gap-3">
-                                <h3 class="font-black text-slate-900 text-base"><i class="fas fa-balance-scale text-sky-600 mr-2"></i>同型号 · 跨国公平比价矩阵</h3>
+                                <h3 class="font-black text-slate-900 text-base"><i class="fas fa-balance-scale text-sky-600 mr-2"></i>跨国比价矩阵</h3>
                                 <select v-model="pmMatrixModel" class="px-3 py-1.5 bg-sky-50 border border-sky-200 rounded-lg text-xs font-bold max-w-md">
+                                    <option value="">全部机型（自动矩阵）</option>
                                     <option v-for="m in pmFilteredModelList" :key="m.id" :value="m.name">[{{ m.brand }}] {{ m.name }}</option>
                                 </select>
                                 <button v-if="pmMatrixModel" @click="toggleWatchModel(pmMatrixModel)" class="px-3 py-1.5 rounded-lg text-xs font-bold border" :class="isModelWatched(pmMatrixModel) ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white text-slate-600 border-slate-200'">
@@ -416,20 +417,31 @@
                             </div>
                         </div>
 
-                        <div class="overflow-x-auto">
+                        <!-- 当前生效筛选（严格联动） -->
+                        <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                            <span class="text-slate-400 font-bold">当前范围</span>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">{{ pmFilter.brand || '全厂商' }}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">{{ pmFilter.category || '全品类' }}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">{{ pmFilter.country || '全部国家' }}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-bold">{{ pmMatrixModel || '全部机型' }}</span>
+                            <span class="text-slate-400">· 机型 {{ pmFilteredModelList.length }} 个 · 国家 {{ pmMatrixColumns.length }} 个</span>
+                        </div>
+
+                        <!-- 模式 A：已选机型 -> 部件 × 国家 -->
+                        <div v-if="pmMatrixModel" class="overflow-x-auto">
                             <table class="w-full text-xs border-collapse">
                                 <thead>
                                     <tr class="bg-slate-900 text-white">
-                                        <th class="p-3 text-left">备件品类</th>
-                                        <th v-for="c in PM_COUNTRIES" :key="c.name" class="p-3 text-center">{{ c.name }}</th>
+                                        <th class="p-3 text-left sticky left-0 bg-slate-900">备件品类</th>
+                                        <th v-for="c in pmMatrixColumns" :key="c.name" class="p-3 text-center">{{ c.name }}</th>
                                         <th class="p-3 text-center">最低/最高/价差</th>
                                         <th class="p-3 text-center">跨境到手估算</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-for="row in pmMatrixRows" :key="row.part" class="border-b border-slate-100 hover:bg-slate-50">
-                                        <td class="p-3 font-black text-slate-800 whitespace-nowrap">{{ row.part }}</td>
-                                        <td v-for="c in PM_COUNTRIES" :key="c.name" class="p-2 text-center">
+                                        <td class="p-3 font-black text-slate-800 whitespace-nowrap sticky left-0 bg-white">{{ row.part }}</td>
+                                        <td v-for="c in pmMatrixColumns" :key="c.name" class="p-2 text-center">
                                             <template v-if="row.cells[c.name]?.status === 'not_sold'"><span class="text-[10px] text-slate-300">未上市</span></template>
                                             <template v-else-if="row.cells[c.name]?.priceCny">
                                                 <div class="font-black text-emerald-700">¥{{ row.cells[c.name].priceCny }}</div>
@@ -450,6 +462,43 @@
                                     </tr>
                                 </tbody>
                             </table>
+                        </div>
+
+                        <!-- 模式 B：未选机型 -> 机型 × 国家（部件合计） -->
+                        <div v-else class="overflow-x-auto">
+                            <table class="w-full text-xs border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-900 text-white">
+                                        <th class="p-3 text-left sticky left-0 bg-slate-900">机型</th>
+                                        <th class="p-3 text-center">品类</th>
+                                        <th v-for="c in pmMatrixColumns" :key="c.name" class="p-3 text-center">{{ c.name }}</th>
+                                        <th class="p-3 text-center">最低/最高/价差</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="row in pmMatrixOverview" :key="row.model" class="border-b border-slate-100 hover:bg-slate-50">
+                                        <td class="p-2 font-bold text-slate-800 max-w-[240px] truncate sticky left-0 bg-white">{{ row.model }}</td>
+                                        <td class="p-2 text-center"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">{{ row.category }}</span></td>
+                                        <td v-for="c in pmMatrixColumns" :key="c.name" class="p-2 text-center">
+                                            <template v-if="row.cells[c.name]?.status === 'not_sold'"><span class="text-[10px] text-slate-300">未上市</span></template>
+                                            <template v-else-if="row.cells[c.name]?.total">
+                                                <div class="font-black text-emerald-700">¥{{ row.cells[c.name].total }}</div>
+                                                <div class="text-[10px] text-slate-400">{{ row.cells[c.name].count }} 个部件</div>
+                                            </template>
+                                            <template v-else><span class="text-[10px] text-amber-500 font-bold">待抓取</span></template>
+                                        </td>
+                                        <td class="p-2 text-center font-mono">
+                                            <div v-if="row.minC" class="text-[11px]">
+                                                <span class="text-emerald-600 font-bold">{{ row.minC }} ¥{{ row.min }}</span><br/>
+                                                <span class="text-rose-600 font-bold">{{ row.maxC }} ¥{{ row.max }}</span><br/>
+                                                <span class="bg-slate-100 px-1 rounded text-[10px]">价差 {{ row.diffPct }}%</span>
+                                            </div>
+                                            <span v-else class="text-slate-300">-</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div v-if="pmMatrixOverview.length === 0" class="py-10 text-center text-slate-400 text-sm font-bold">当前筛选下没有机型，请调整厂商 / 品类</div>
                         </div>
                     </div>
 
@@ -1726,7 +1775,7 @@ const App = {
             return true;
         }));
 
-        const pmMatrixModel = ref(PM_BASE_MODELS[8].name);
+        const pmMatrixModel = ref('');
         const pmCrossBorder = reactive({ freight: 120, tariffPct: 13 });
         const pmTrendModel = ref(PM_BASE_MODELS[28].name);
         const pmTrendCountry = ref('马来西亚');
@@ -1737,13 +1786,14 @@ const App = {
             pmAlertsPage.value = 1;
             pmFullTablePage.value = 1;
             pmPortalPage.value = 1;
-            if (pmFilter.model) {
-                pmMatrixModel.value = pmFilter.model;
-                pmTrendModel.value = pmFilter.model;
-            } else if (pmFilteredModelList.value.length > 0 && !pmFilteredModelList.value.some(m => m.name === pmTrendModel.value)) {
-                pmMatrixModel.value = pmFilteredModelList.value[0].name;
-                pmTrendModel.value = pmFilteredModelList.value[0].name;
+            // 比价矩阵不再默认机型：只有「唯一选项」才自动选中，否则清空，交给全量矩阵
+            const list = pmFilteredModelList.value;
+            if (list.length === 1) {
+                pmMatrixModel.value = list[0].name;
+            } else if (!list.some(m => m.name === pmMatrixModel.value)) {
+                pmMatrixModel.value = '';
             }
+            if (pmFilter.model && list.some(m => m.name === pmFilter.model)) pmMatrixModel.value = pmFilter.model;
             if (pmFilter.country) pmTrendCountry.value = pmFilter.country;
             nextTick(renderPmTrendChart);
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `查询生效：命中 ${filteredPmRecords.value.length} 条槽位`, showConfirmButton: false, timer: 1600 });
@@ -1781,6 +1831,8 @@ const App = {
         };
 
         // 比价矩阵
+        // 列：受「国家」筛选约束；未选国家时展示全部国家
+        const pmMatrixColumns = computed(() => pmFilter.country ? PM_COUNTRIES.filter(c => c.name === pmFilter.country) : PM_COUNTRIES);
         const pmMatrixRows = computed(() => {
             const mObj = pmAllModels.value.find(m => m.name === pmMatrixModel.value);
             if (!mObj) return [];
@@ -1788,7 +1840,7 @@ const App = {
             return parts.map(part => {
                 const cells = {};
                 let minPrice = Infinity, maxPrice = -Infinity, minCountry = '', maxCountry = '';
-                PM_COUNTRIES.forEach(c => {
+                pmMatrixColumns.value.forEach(c => {
                     if (!(mObj.availableCountries || []).includes(c.name)) { cells[c.name] = { status: 'not_sold' }; return; }
                     const rec = pmRecords.value.find(r => r.model === mObj.name && r.country === c.name && r.part === part);
                     if (rec && rec.priceCny > 0) {
@@ -1801,6 +1853,30 @@ const App = {
                 const diffPct = hasMinMax && minPrice > 0 ? Math.round(((maxPrice - minPrice) / minPrice) * 100) : 0;
                 const landedEstimate = hasMinMax ? Math.round(minPrice * (1 + (pmCrossBorder.tariffPct || 0) / 100) + (pmCrossBorder.freight || 0)) : null;
                 return { part, cells, minCountry: hasMinMax ? minCountry : '', minPrice: hasMinMax ? minPrice : null, maxCountry: hasMinMax ? maxCountry : '', maxPrice: hasMinMax ? maxPrice : null, diffPct, landedEstimate };
+            });
+        });
+
+        // 未选机型时的全量矩阵：行=机型（受厂商/品类/机型筛选），列=国家，单元格=该国已抓部件合计
+        const pmMatrixOverview = computed(() => {
+            const models = pmFilteredModelList.value.slice(0, 60);
+            return models.map(m => {
+                const cells = {};
+                let min = Infinity, max = -Infinity, minC = '', maxC = '';
+                pmMatrixColumns.value.forEach(c => {
+                    if (!(m.availableCountries || []).includes(c.name)) { cells[c.name] = { status: 'not_sold' }; return; }
+                    const recs = pmRecords.value.filter(r => r.model === m.name && r.country === c.name && r.priceCny > 0);
+                    if (!recs.length) { cells[c.name] = { status: 'pending' }; return; }
+                    const total = Math.round(recs.reduce((s, r) => s + r.priceCny, 0));
+                    cells[c.name] = { total, count: recs.length, avg: Math.round(total / recs.length) };
+                    if (total < min) { min = total; minC = c.name; }
+                    if (total > max) { max = total; maxC = c.name; }
+                });
+                const has = min < Infinity && max > -Infinity;
+                return {
+                    model: m.name, brand: m.brand, category: m.category, cells,
+                    minC: has ? minC : '', maxC: has ? maxC : '', min: has ? min : null, max: has ? max : null,
+                    diffPct: has && min > 0 ? Math.round(((max - min) / min) * 100) : 0
+                };
             });
         });
 
@@ -3052,7 +3128,7 @@ ${form.rawText.slice(0, 6000)}
             onDraftBrandOrCatChange, applyPmFilters, resetPmFilters,
             filteredPmRecords, filteredVerifiedCount, pmTotalVerifiedCount, pmFilteredModelList,
             getCoverageLabel, getCoverageCellClass, quickSelectBrandCountry, getOfficialPortalUrl,
-            pmMatrixModel, pmCrossBorder, pmMatrixRows,
+            pmMatrixModel, pmCrossBorder, pmMatrixRows, pmMatrixColumns, pmMatrixOverview,
             pmTrendModel, pmTrendCountry, pmTrendTableData, pmTrendFeeSummary,
             pmAlertsList, pmAlertsPage, pmAlertsTotalPages, paginatedPmAlerts,
             pmListPage, pmListTotalPages, paginatedPmList,
