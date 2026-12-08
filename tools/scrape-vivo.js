@@ -79,7 +79,7 @@ async function flush(rows, state, url, counters) {
   const series = Array.isArray(list.data) ? list.data : [];
   const products = [];
   for (const s of series) for (const p of (s.products || [])) products.push({ ...p, seriesName: s.seriesName });
-  const pads = products.filter(p => /Pad|平板/i.test(p.name) || /平板/.test(p.seriesName));
+  const pads = products.filter(p => (/Pad/i.test(p.name) || /平板/.test(p.seriesName)) && !/WATCH|手表/i.test(p.name));
   console.log(`vivo 全部 ${products.length} 个机型，平板 ${pads.length} 个`);
   const targets = pads.slice(0, LIMIT);
 
