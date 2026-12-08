@@ -21,18 +21,28 @@ const HEADERS = {
   'Referer': 'https://newsupport.lenovo.com.cn/pricesearchpc-search.html'
 };
 
+// 把 OCR/表格里的脏值转成候选 SN：去连字符与空格；超长串尝试首/尾截取
+function snCandidates(token) {
+  const base = String(token).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const out = [];
+  const push = (s) => { if (s && s.length >= 6 && s.length <= 24 && !out.includes(s)) out.push(s); };
+  push(base);
+  if (base.length > 8) { push(base.slice(0, 8)); push(base.slice(-8)); }
+  if (base.length > 10) { push(base.slice(0, 10)); push(base.slice(-10)); }
+  return out;
+}
+
 function normalizeList(text) {
   const out = [];
   const seen = new Set();
   for (const rawLine of text.split(/\r?\n/)) {
     for (const token of rawLine.split(/[\/,，;；\s]+/)) {
-      const sn = token.trim().toUpperCase();
-      if (!sn) continue;
-      if (sn.length < 6 || sn.length > 24) continue;
-      if (!/^[A-Z0-9-]+$/.test(sn)) continue;
-      if (seen.has(sn)) continue;
-      seen.add(sn);
-      out.push(sn);
+      if (!token.trim()) continue;
+      for (const sn of snCandidates(token.trim())) {
+        if (seen.has(sn)) continue;
+        seen.add(sn);
+        out.push(sn);
+      }
     }
   }
   return out;

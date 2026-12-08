@@ -565,6 +565,66 @@ function parseNumericPrice(val) {
   return null;
 }
 
+// 苹果维修估价接口：{ products: [ { product_loc_title, services:[{serviceLabel, price:"RMB 1,629"}], childrenProducts:[...] } ] }
+function parseApplePrice(val) {
+  const m = String(val || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+  return m ? Number(m[1]) : null;
+}
+function mapAppleService(label, category) {
+  const s = String(label || '');
+  if (/电池/.test(s)) return '电池';
+  if (/屏幕|显示屏|玻璃/.test(s)) return category === '显示器' ? '屏幕面板' : '屏幕总成';
+  if (/摄像头/.test(s)) return '摄像头';
+  if (/键盘/.test(s)) return '键盘/C壳';
+  if (/背板|后盖|外壳/.test(s)) return category === '平板' ? '后盖/外壳' : '后壳/D壳';
+  if (/主板/.test(s)) return '主板';
+  return s.slice(0, 24) || '其他维修';
+}
+function extractApplePricing(payload, ctx, dateInfo) {
+  const out = [];
+  const seen = new Set();
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    const title = String(node.product_loc_title || node.product_eng_title || '').trim();
+    const services = Array.isArray(node.services) ? node.services : [];
+    if (title && services.length) {
+      const category = /ipad|平板/i.test(title) ? '平板'
+        : /macbook|笔记本/i.test(title) ? '笔记本'
+        : /imac|mac mini|mac studio|mac pro|台式/i.test(title) ? '台式机'
+        : /display|显示器/i.test(title) ? '显示器'
+        : (ctx.fallbackCategory || '平板');
+      for (const svc of services) {
+        const price = parseApplePrice(svc.price);
+        if (price === null) continue;
+        const part = mapAppleService(svc.serviceLabel, category);
+        const dedup = `${title}__${part}`;
+        if (seen.has(dedup)) continue;
+        seen.add(dedup);
+        out.push({
+          brand: 'Apple',
+          country: ctx.country,
+          category,
+          model: title,
+          part,
+          rawPartName: svc.serviceLabel,
+          priceCny: price,
+          origPrice: price,
+          currency: 'CNY',
+          taxIncluded: true,
+          laborFee: null,
+          doorFee: null,
+          sourceUrl: ctx.portalUrl,
+          note: `Apple 官方保外估价（${svc.serviceLabel}）`,
+          verifiedAt: dateInfo.dateStr
+        });
+      }
+    }
+    (node.childrenProducts || []).forEach(walk);
+  };
+  (payload.products || []).forEach(walk);
+  return out;
+}
+
 // 联想「智能故障备件价」接口：{ data: { 屏幕: { machinePriceData: { standard:{media_price,name}, preference, depot }, faultPrice:{price} } } }
 function extractLenovoSmartFault(payload, ctx, dateInfo) {
   const data = payload && payload.data;
@@ -733,25 +793,21 @@ async function replaySavedXhrEndpoint(endpointCfg, profile, dateInfo) {
       return { ok: false, results: [], reason: '直连 XHR 返回非 JSON（可能触发风控页），将回退 Playwright' };
     }
 
-    const results = (endpointCfg.adapter === 'lenovo-smartfault'
-      ? extractLenovoSmartFault(json, {
-          brand: profile.brand,
-          country: profile.country,
-          portalUrl: profile.portalUrl,
-          fallbackModel: endpointCfg.fallbackModel || '',
-          fallbackCategory: endpointCfg.fallbackCategory || '笔记本'
-        }, dateInfo)
-      : extractRecordsFromJsonPayload(json, {
-          brand: profile.brand,
-          country: profile.country,
-          currency: profile.currency,
-          fxRate: profile.fxRate,
-          portalUrl: profile.portalUrl,
-          xhrUrl: endpointCfg.url,
-          defaultDoorFee: profile.defaultDoorFee,
-          fallbackModel: endpointCfg.fallbackModel || '',
-          fallbackCategory: endpointCfg.fallbackCategory || ''
-        }, dateInfo));
+    const ctx = {
+      brand: profile.brand,
+      country: profile.country,
+      currency: profile.currency,
+      fxRate: profile.fxRate,
+      portalUrl: profile.portalUrl,
+      xhrUrl: endpointCfg.url,
+      defaultDoorFee: profile.defaultDoorFee,
+      fallbackModel: endpointCfg.fallbackModel || '',
+      fallbackCategory: endpointCfg.fallbackCategory || ''
+    };
+    let results;
+    if (endpointCfg.adapter === 'apple-pricing') results = extractApplePricing(json, ctx, dateInfo);
+    else if (endpointCfg.adapter === 'lenovo-smartfault') results = extractLenovoSmartFault(json, ctx, dateInfo);
+    else results = extractRecordsFromJsonPayload(json, ctx, dateInfo);
 
     if (results.length === 0) {
       return { ok: false, results: [], reason: '直连 XHR 响应成功但未解析到价目行，将回退 Playwright 重新嗅探' };

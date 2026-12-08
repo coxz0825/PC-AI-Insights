@@ -629,8 +629,30 @@
         "sku": "PF6AKT9G",
         "model": "ThinkPad X14 Gen1",
         "category": "平板"
+      },
+      {
+        "sku": "PF3K85JA",
+        "model": "ThinkPad X1 Carbon 9th",
+        "category": "平板"
       }
     ],
     "catalogUpdatedAt": "2026-12-08"
+  },
+  "Apple__中国": {
+    "url": "https://support.apple.com/ols/api/pricing/products/services/pricing-estimate?locale=zh-cn&pricing_type=OOW&parent_tag_id={sku}",
+    "method": "GET",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "adapter": "apple-pricing",
+    "fallbackCategory": "平板",
+    "maxSkusPerRun": 20,
+    "skuCatalog": [
+      {
+        "sku": "TAG_1750382034263",
+        "model": "iPad 全系",
+        "category": "平板"
+      }
+    ]
   }
 }
