@@ -13,7 +13,8 @@
     "import:lenovo": "node tools/import-lenovo-sns.js",
     "scrape": "node price_scraper.js",
     "scrape:dry": "node price_scraper.js --dry-run",
-    "slim:cloud": "node tools/slim-cloud.js"
+    "slim:cloud": "node tools/slim-cloud.js",
+    "scrape:xiaomi": "node tools/scrape-xiaomi.js"
   },
   "engines": {
     "node": ">=18"
