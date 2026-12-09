@@ -588,12 +588,14 @@ function parseApplePrice(val) {
 }
 function mapAppleService(label, category) {
   const s = String(label || '');
-  if (/电池/.test(s)) return '电池';
-  if (/屏幕|显示屏|玻璃/.test(s)) return category === '显示器' ? '屏幕面板' : '屏幕总成';
-  if (/摄像头/.test(s)) return '摄像头';
-  if (/键盘/.test(s)) return '键盘/C壳';
-  if (/背板|后盖|外壳/.test(s)) return category === '平板' ? '后盖/外壳' : '后壳/D壳';
-  if (/主板/.test(s)) return '主板';
+  // 多语言（中/英/法/德/西/意/日/土）
+  if (/电池|batter|bater[ií]a|pila|pil servisi|バッテリー|batterie/i.test(s)) return '电池';
+  if (/屏幕|显示屏|玻璃|screen|display|écran|ecran|pantalla|schermo|ekran|画面|ディスプレイ/i.test(s)) return category === '显示器' ? '屏幕面板' : '屏幕总成';
+  if (/摄像头|camera|caméra|kamera|カメラ|cámara/i.test(s)) return '摄像头';
+  if (/键盘|keyboard|clavier|tastatur|tastiera|キーボード|klavye/i.test(s)) return '键盘/C壳';
+  if (/背板|后盖|外壳|enclosure|背蓋|背面/i.test(s)) return category === '平板' ? '后盖/外壳' : '后壳/D壳';
+  if (/主板|logic board|mainboard|hauptplatine|placa base|scheda madre|マザーボード/i.test(s)) return '主板';
+  if (/其他损坏|其他損壞|other damage|autres dommages|otros daños|otro daño|altri danni|diğer hasar|sonstiger schaden|その他の損傷/i.test(s)) return '其他损坏';
   return s.slice(0, 24) || '其他维修';
 }
 function extractApplePricing(payload, ctx, dateInfo) {

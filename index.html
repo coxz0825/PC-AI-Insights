@@ -1659,7 +1659,7 @@ const App = {
             const idx = new Map();
             const aliasValues = new Set(Object.values(PM_PART_ALIASES).flat());
             for (const [k, v] of Object.entries(pmCalibratedMap.value || {})) {
-                if (!v || v.notSold) continue;
+                if (!v || v.notSold || v.priceStatus === 'merged' || v.priceStatus === 'legacy' || v.priceStatus === 'unavailable') continue;
                 const segs = String(k).split('__');
                 if (segs.length < 4) continue;
                 const part = segs[segs.length - 1];
