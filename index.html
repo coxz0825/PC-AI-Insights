@@ -1879,10 +1879,21 @@ const App = {
         };
 
         // 覆盖矩阵
-        const getCoverageStats = (brand, country) => {
-            const rows = pmRecords.value.filter(r => r.brand === brand && r.country === country);
-            return { total: rows.length, verified: rows.filter(r => r.priceCny > 0).length };
-        };
+        // 覆盖统计直接基于价格键计算（比按展示行统计更准，避免行未生成时显示 0）
+        const pmCoverageStats = computed(() => {
+            const stats = {};
+            for (const [k, v] of Object.entries(pmCalibratedMap.value || {})) {
+                const p = String(k).split('__');
+                if (p.length < 4 || !v) continue;
+                if (['merged', 'legacy', 'superseded', 'unavailable'].includes(v.priceStatus)) continue;
+                const sk = p[0] + '__' + p[2];
+                if (!stats[sk]) stats[sk] = { total: 0, verified: 0 };
+                stats[sk].total++;
+                if (Number(v.priceCny) > 0) stats[sk].verified++;
+            }
+            return stats;
+        });
+        const getCoverageStats = (brand, country) => pmCoverageStats.value[brand + '__' + country] || { total: 0, verified: 0 };
         const getCoverageLabel = (brand, country) => {
             const { total, verified } = getCoverageStats(brand, country);
             // total=0 表示我们没采到该国家/品牌的公开价，不代表当地不销售
