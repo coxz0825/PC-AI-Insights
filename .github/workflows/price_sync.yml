@@ -71,6 +71,13 @@ jobs:
           SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
         run: node tools/scrape-vivo.js 40 --write
 
+      - name: 6.5 荣耀机型目录备件价（无需 SN）
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/scrape-honor-catalog.js 60 --write
+        continue-on-error: true
+
       - name: 7. 小米官网物料价（DOM 抓取）
         env:
           FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
