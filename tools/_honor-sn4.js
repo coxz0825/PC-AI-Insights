@@ -1,0 +1,20 @@
+﻿const { chromium } = require('playwright');
+(async () => {
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.PW_EXECUTABLE, args: ['--no-sandbox'] });
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN' })).newPage();
+  const hits = [];
+  page.on('request', r => { if (['xhr','fetch'].includes(r.resourceType())) hits.push(r.method()+' '+r.url().slice(0,220)); });
+  await page.goto('https://www.honor.com/cn/support/sparepart-price/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+  await page.waitForTimeout(8000);
+  await page.evaluate(() => { const el = Array.from(document.querySelectorAll('*')).filter(e => e.children.length===0 && (e.textContent||'').trim()==='按设备序列号查询').pop(); if(el) el.click(); });
+  await page.waitForTimeout(2000);
+  const sn = 'HONR2A20518000000';
+  const inp = page.locator('input[placeholder="输入设备序列号"]').first();
+  await inp.fill(sn).catch(e=>console.log('fill err', e.message.slice(0,60)));
+  await page.evaluate(() => { const b = Array.from(document.querySelectorAll('*')).filter(e => e.children.length===0 && (e.textContent||'').trim()==='确认').pop(); if(b) b.click(); });
+  await page.waitForTimeout(6000);
+  console.log('xhr:', hits.filter(u => /ccpcmd|cspm|honor/i.test(u)).slice(-8).join('\n'));
+  const body = (await page.locator('body').innerText()).replace(/\s+/g,' ');
+  console.log('body:', body.slice(0, 400));
+  await browser.close();
+})();
