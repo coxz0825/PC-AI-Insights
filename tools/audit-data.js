@@ -77,6 +77,9 @@ async function fetchBrand(brand) {
   console.log(`未登记部件名 ${unknownPart} 行；近似重复机型组 ${dupModels}`);
   console.log(issues.length ? `⚠ ${issues.join('；')}` : '✅ 未发现结构性问题');
 
+  if (process.argv.includes('--dups')) {
+    dupGroups.slice(0, 30).forEach(([norm, set]) => console.log('DUP:', [...set].join('  ||  ')));
+  }
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify({ rows: rows.length, active, hidden, noH, badH, unsorted, zero, stale, unknownPart, dupModels, failedBrands, issues }));
   }
