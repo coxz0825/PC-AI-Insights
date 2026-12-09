@@ -452,6 +452,7 @@
                                         <td class="p-3 font-black text-slate-800 whitespace-nowrap sticky left-0 bg-white">{{ row.part }}</td>
                                         <td v-for="c in pmMatrixColumns" :key="c.name" class="p-2 text-center">
                                             <template v-if="row.cells[c.name]?.status === 'not_sold'"><span class="text-[10px] text-slate-300">未上市</span></template>
+                                            <template v-else-if="row.cells[c.name]?.status === 'not_covered'"><span class="text-[10px] text-slate-400" title="该国家/品牌暂未采集到公开备件价，不代表当地不销售">未覆盖</span></template>
                                             <template v-else-if="row.cells[c.name]?.priceCny">
                                                 <div class="font-black text-emerald-700">¥{{ row.cells[c.name].priceCny }}</div>
                                                 <div class="text-[10px] text-slate-400">{{ row.cells[c.name].currency }} {{ row.cells[c.name].origPrice }}</div>
@@ -490,6 +491,7 @@
                                         <td class="p-2 text-center"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">{{ row.category }}</span></td>
                                         <td v-for="c in pmMatrixColumns" :key="c.name" class="p-2 text-center">
                                             <template v-if="row.cells[c.name]?.status === 'not_sold'"><span class="text-[10px] text-slate-300">未上市</span></template>
+                                            <template v-else-if="row.cells[c.name]?.status === 'not_covered'"><span class="text-[10px] text-slate-400" title="该国家/品牌暂未采集到公开备件价，不代表当地不销售">未覆盖</span></template>
                                             <template v-else-if="row.cells[c.name]?.total">
                                                 <div class="font-black text-emerald-700">¥{{ row.cells[c.name].total }}</div>
                                                 <div class="text-[10px] text-slate-400">{{ row.cells[c.name].count }} 个部件</div>
@@ -1898,7 +1900,7 @@ const App = {
                 const cells = {};
                 let minPrice = Infinity, maxPrice = -Infinity, minCountry = '', maxCountry = '';
                 pmMatrixColumns.value.forEach(c => {
-                    if (!(mObj.availableCountries || []).includes(c.name) || !pmBrandCountrySet.value.has(mObj.brand + '__' + c.name)) { cells[c.name] = { status: 'not_sold' }; return; }
+                    if (!pmBrandCountrySet.value.has(mObj.brand + '__' + c.name)) { cells[c.name] = { status: 'not_covered' }; return; }
                     const rec = pmRecords.value.find(r => r.model === mObj.name && r.country === c.name && r.part === part);
                     if (rec && rec.priceCny > 0) {
                         cells[c.name] = rec;
@@ -1920,7 +1922,7 @@ const App = {
                 const cells = {};
                 let min = Infinity, max = -Infinity, minC = '', maxC = '';
                 pmMatrixColumns.value.forEach(c => {
-                    if (!(m.availableCountries || []).includes(c.name)) { cells[c.name] = { status: 'not_sold' }; return; }
+                    if (!pmBrandCountrySet.value.has(m.brand + '__' + c.name)) { cells[c.name] = { status: 'not_covered' }; return; }
                     const recs = pmRecords.value.filter(r => r.model === m.name && r.country === c.name && r.priceCny > 0);
                     if (!recs.length) { cells[c.name] = { status: 'pending' }; return; }
                     const total = Math.round(recs.reduce((s, r) => s + r.priceCny, 0));
