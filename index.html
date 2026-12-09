@@ -3171,8 +3171,10 @@ ${form.rawText.slice(0, 6000)}
                 const loadPmFromRest = async () => {
                     try {
                         const cached = await pmCache.get('calibratedMap');
-                        if (cached && typeof cached === 'object') {
-                            pmCalibratedMap.value = { ...getSeedVerifiedPrices(), ...normalizeMap(cached) };
+                        // 缓存 24 小时内直接用，过期则不展示旧数据，避免误导比价
+                        if (cached && cached.map && typeof cached.map === 'object') {
+                            const ageH = (Date.now() - (cached.ts || 0)) / 3600000;
+                            if (ageH < 24) pmCalibratedMap.value = { ...getSeedVerifiedPrices(), ...normalizeMap(cached.map) };
                         }
                         const [customBrands, customModels, offlineModels, health, daily, requests, portal, gaps, snPool, traverse, prompt, logs] = await Promise.all([
                             getChild('customBrands'), getChild('customModels'), getChild('offlineModels'),
@@ -3210,7 +3212,7 @@ ${form.rawText.slice(0, 6000)}
                             pmLoadProgress.value = { done: (pmLoadProgress.value.done || 0) + 1, total: brands.length };
                         }
                         cloudStatus.value = 'connected';
-                        if (Object.keys(merged).length) pmCache.set('calibratedMap', merged);
+                        if (Object.keys(merged).length) pmCache.set('calibratedMap', { ts: Date.now(), map: merged });
                     } catch (e) {
                         console.warn('价格表分段加载失败:', e && e.message);
                         cloudStatus.value = 'offline';
