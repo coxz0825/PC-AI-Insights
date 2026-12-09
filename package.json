@@ -22,7 +22,8 @@
     "scrape:vivo": "node tools/scrape-vivo.js",
     "scrape:honor": "node tools/scrape-honor.js",
     "push:api": "node tools/push-via-api.js",
-    "scrape:asus": "node tools/scrape-asus.js"
+    "scrape:asus": "node tools/scrape-asus.js",
+    "scrape:honor:catalog": "node tools/scrape-honor-catalog.js"
   },
   "engines": {
     "node": ">=18"

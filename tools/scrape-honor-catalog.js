@@ -1,0 +1,113 @@
+// 荣耀官方备件价（机型目录模式，无需 SN）：catalog lv6 SKU → cspm/servicePrice
+// 用法：node tools/scrape-honor-catalog.js [每个品类SKU上限=60] [--write]
+const fs = require('fs');
+const path = require('path');
+const { logOp } = require('./oplog');
+
+const LIMIT = Number(process.argv[2]) || 60;
+const WRITE = process.argv.includes('--write');
+const DB = process.env.FIREBASE_DB_URL || 'https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app';
+const APP_ID = process.env.SAFE_APP_ID || '1_676319801033_web_fe725fd11529ebef886718';
+const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+const H = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', 'Accept': 'application/json', 'Content-Type': 'application/json', 'Referer': 'https://www.honor.com/cn/support/sparepart-price/', 'Origin': 'https://www.honor.com' };
+const BASE = 'https://selfservice-cn.honor.com/ccpcmd/services/dispatch/secured/CCPC/EN';
+const CTX = 'sparePartFlag=Y&channelCode=MYHONORWEB&countryCode=CN&langCode=zh-cn&country=CN&language=zh-cn&siteCode=zh_CN_X';
+const ROOT = { 平板: 'CMCG10000046', 笔记本: 'CMCG10000120' };
+
+const PART_MAP = [
+  [/屏幕|显示屏/, '屏幕总成'],
+  [/后壳|后盖|外壳/, '后盖/外壳'],
+  [/主板/, '主板'],
+  [/电池/, '电池'],
+  [/摄像头/, '摄像头'],
+  [/扬声器|听筒|麦克风|喇叭/, '扬声器/麦克风'],
+  [/键盘/, '键盘/C壳'],
+  [/风扇|散热/, '散热模组'],
+  [/充电|尾插|副板|数据线/, '充电口/小板']
+];
+const mapPart = (name) => {
+  for (const [re, part] of PART_MAP) if (re.test(name)) return part;
+  return String(name || '').slice(0, 24);
+};
+const get = async (u) => { const r = await fetch(u, { headers: H }); const t = await r.text(); const i = t.indexOf('('), j = t.lastIndexOf(')'); return JSON.parse(i >= 0 && j > i ? t.slice(i + 1, j) : t); };
+const list = async (level, pid) => { const j = await get(`${BASE}/ccpc/queryNewCommodityList/1000?productLevel=${level}&productId=${pid}&${CTX}`); return (j.responseData && j.responseData.productList) || []; };
+const price = async (sku) => { const r = await fetch(`${BASE}/cspm/servicePrice/1000`, { method: 'POST', headers: H, body: JSON.stringify({ countryCode: 'CN', languageCode: 'zh-cn', timeZone: 'GMT+08:00', skuCode: sku }) }); const j = await r.json(); return (j.responseData && j.responseData.itemTypeInfoList) || []; };
+
+async function flush(rows, state, url, counters) {
+  if (!rows.length) return;
+  const map = state.calibratedMap || {};
+  const models = Array.isArray(state.customModels) ? state.customModels : [];
+  for (const r of rows) {
+    const key = `荣耀__${r.model}__中国__${r.part}`.replace(/[.#$\[\]/]/g, '_');
+    const prev = map[key];
+    const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
+    if (!prev || Number(prev.priceCny) !== r.price) {
+      anchors.push({ date: today, quarter: '2026Q4', priceCny: r.price, origPrice: r.price, currency: 'CNY', note: prev ? `价格变动 (${prev.priceCny} -> ${r.price})` : '荣耀官网备件价首次归档' });
+      counters.changed++;
+    }
+    map[key] = { category: r.category, model: r.model, part: r.part, rawPartName: r.rawPart, priceCny: r.price, origPrice: r.price, currency: 'CNY', taxIncluded: true, laborFee: r.labor, doorFee: null, sourceUrl: 'https://www.honor.com/cn/support/sparepart-price/', note: `荣耀官网备件价（${r.rawPart}）`, lastCheckedAt: today, historyAnchors: anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors };
+    const m = models.find(x => x.brand === '荣耀' && x.name === r.model);
+    if (m) { if (!Array.isArray(m.parts)) m.parts = []; if (!m.parts.includes(r.part)) m.parts.push(r.part); }
+    else models.push({ id: `hn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, brand: '荣耀', category: r.category, name: r.model, availableCountries: ['中国'], parts: [r.part], source: 'official-catalog', isOffline: false });
+  }
+  state.calibratedMap = map;
+  state.customModels = models;
+  state.lastSyncAt = Date.now();
+  for (let i = 0; i < 4; i++) {
+    try {
+      const put = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });
+      if (!put.ok) throw new Error(`HTTP ${put.status}`);
+      console.log(`  [落盘] +${rows.length} 条（累计变动 ${counters.changed}）`);
+      logOp('price_write', '荣耀(目录) 写入 ' + rows.length + ' 条，变动 ' + counters.changed);
+      return;
+    } catch (e) { console.log(`  写入重试 ${i + 1}: ${e.message}`); await new Promise(r => setTimeout(r, 5000)); }
+  }
+}
+
+(async () => {
+  const rows = [];
+  const seen = new Set();
+  for (const [category, rootId] of Object.entries(ROOT)) {
+    const series = await list('lv3', rootId);
+    console.log(`${category}: 系列 ${series.length}`);
+    let count = 0;
+    for (const s of series) {
+      if (count >= LIMIT) break;
+      const products = await list('lv4', s.productId);
+      for (const p of products) {
+        if (count >= LIMIT) break;
+        const configs = await list('lv5', p.productId);
+        for (const cfg of configs.slice(0, 4)) {
+          if (count >= LIMIT) break;
+          const skus = await list('lv6', cfg.productId);
+          for (const sku of skus.slice(0, 2)) {
+            if (count >= LIMIT) break;
+            const parts = await price(sku.productId);
+            const model = sku.displayName.replace(/\s*\([^)]*\)\s*$/, '').trim();
+            let n = 0;
+            for (const it of parts) {
+              const p = (it.itemPriceList || [])[0] || {};
+              const val = Number(p.price || p.totalPrice);
+              if (!val) continue;
+              const part = mapPart(it.sparePartTypeLocalDesc);
+              const dedup = `${model}__${part}`;
+              if (seen.has(dedup)) continue;
+              seen.add(dedup);
+              rows.push({ model, category, part, rawPart: it.sparePartTypeLocalDesc, price: val, labor: p.labourCost ? Number(p.labourCost) : null });
+              n++;
+            }
+            count++;
+          }
+        }
+      }
+    }
+    console.log(`${category}: 完成 ${count} 个 SKU`);
+  }
+  console.log(`\n共解析 ${rows.length} 条`);
+  if (!WRITE) { console.log('演练模式（加 --write 写入云端）'); return; }
+  const url = `${DB}/artifacts/${APP_ID}/priceMonitor.json`;
+  const state = await (await fetch(url)).json();
+  const counters = { changed: 0 };
+  await flush(rows, state, url, counters);
+  console.log(`✅ 已写入云端：变动 ${counters.changed} 条`);
+})().catch(e => { console.error('❌', e.message); process.exit(1); });
