@@ -1,6 +1,7 @@
 // 小米官网「物料价格查询」DOM 抓取（无 JSON 接口，走页面渲染结果）
 // 用法：node tools/scrape-xiaomi.js [数量=20] [品类=电脑办公] [起始序号=0] [--write]
 const fs = require('fs');
+const { logOp } = require('./oplog');
 const path = require('path');
 
 const LIMIT = Number(process.argv[2]) || 20;
@@ -69,6 +70,7 @@ async function flush(rows, url, state, counters) {
       const put = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });
       if (!put.ok) throw new Error(`HTTP ${put.status}`);
       console.log(`  [落盘] +${rows.length} 条（累计变动 ${counters.changed}）`);
+      logOp('price_write', '小米 写入 ' + rows.length + ' 条，变动 ' + counters.changed);
       return;
     } catch (e) { console.log(`  写入重试 ${i + 1}: ${e.message}`); await new Promise(r => setTimeout(r, 5000)); }
   }

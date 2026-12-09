@@ -1,6 +1,7 @@
 // vivo 官方零配件价格（JSON 接口，无需 SN）
 // 用法：node tools/scrape-vivo.js [机型数=40] [--write]
 const fs = require('fs');
+const { logOp } = require('./oplog');
 const path = require('path');
 
 const LIMIT = Number(process.argv[2]) || 40;
@@ -69,6 +70,7 @@ async function flush(rows, state, url, counters) {
       const put = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });
       if (!put.ok) throw new Error(`HTTP ${put.status}`);
       console.log(`  [落盘] +${rows.length} 条（累计变动 ${counters.changed}）`);
+      logOp('price_write', 'vivo 写入 ' + rows.length + ' 条，变动 ' + counters.changed);
       return;
     } catch (e) { console.log(`  写入重试 ${i + 1}: ${e.message}`); await new Promise(r => setTimeout(r, 5000)); }
   }
