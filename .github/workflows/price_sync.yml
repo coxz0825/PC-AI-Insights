@@ -94,6 +94,13 @@ jobs:
         run: node tools/audit-data.js
         continue-on-error: true
 
+      - name: 7.6 覆盖率矩阵
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/coverage-matrix.js
+        continue-on-error: true
+
       - name: 8. 云端快照备份
         env:
           FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
