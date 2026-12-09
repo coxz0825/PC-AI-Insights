@@ -1270,6 +1270,7 @@ async function main() {
       lastCheckedAt: dateInfo.dateStr,
       h: (anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors).map(a => [a.date, a.priceCny])
     };
+    if (Number(item.priceCny) > 0 && Number(item.priceCny) <= 1) calibratedMap[key].priceStatus = 'placeholder';
     delete calibratedMap[key].historyAnchors;
     changedCount++;
     return 'changed';
