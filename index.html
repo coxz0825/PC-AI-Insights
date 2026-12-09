@@ -3131,11 +3131,49 @@ ${form.rawText.slice(0, 6000)}
                 };
                 const normalizeMap = (obj) => Object.fromEntries(Object.entries(obj || {}).map(([k, v]) => [k, normalizeRow(v)]));
                 const pmRestBase = `https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app/artifacts/${safeAppId}/priceMonitor`;
+                // IndexedDB 缓存：二次打开秒开，后台再增量刷新
+                const pmCache = {
+                    db: null,
+                    async open() {
+                        if (this.db) return this.db;
+                        this.db = await new Promise((resolve, reject) => {
+                            const req = indexedDB.open('pm_cache_v1', 1);
+                            req.onupgradeneeded = () => req.result.createObjectStore('kv');
+                            req.onsuccess = () => resolve(req.result);
+                            req.onerror = () => reject(req.error);
+                        });
+                        return this.db;
+                    },
+                    async get(key) {
+                        try {
+                            const db = await this.open();
+                            return await new Promise((resolve, reject) => {
+                                const tx = db.transaction('kv', 'readonly').objectStore('kv').get(key);
+                                tx.onsuccess = () => resolve(tx.result || null);
+                                tx.onerror = () => reject(tx.error);
+                            });
+                        } catch (_) { return null; }
+                    },
+                    async set(key, val) {
+                        try {
+                            const db = await this.open();
+                            await new Promise((resolve, reject) => {
+                                const tx = db.transaction('kv', 'readwrite').objectStore('kv').put(val, key);
+                                tx.onsuccess = () => resolve();
+                                tx.onerror = () => reject(tx.error);
+                            });
+                        } catch (_) {}
+                    }
+                };
                 const getChild = async (name) => {
                     try { const r = await fetch(`${pmRestBase}/${name}.json`, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (_) { return null; }
                 };
                 const loadPmFromRest = async () => {
                     try {
+                        const cached = await pmCache.get('calibratedMap');
+                        if (cached && typeof cached === 'object') {
+                            pmCalibratedMap.value = { ...getSeedVerifiedPrices(), ...normalizeMap(cached) };
+                        }
                         const [customBrands, customModels, offlineModels, health, daily, requests, portal, gaps, snPool, traverse, prompt, logs] = await Promise.all([
                             getChild('customBrands'), getChild('customModels'), getChild('offlineModels'),
                             getChild('healthOverrides'), getChild('dailyChecks'), getChild('modelRequests'),
@@ -3172,6 +3210,7 @@ ${form.rawText.slice(0, 6000)}
                             pmLoadProgress.value = { done: (pmLoadProgress.value.done || 0) + 1, total: brands.length };
                         }
                         cloudStatus.value = 'connected';
+                        if (Object.keys(merged).length) pmCache.set('calibratedMap', merged);
                     } catch (e) {
                         console.warn('价格表分段加载失败:', e && e.message);
                         cloudStatus.value = 'offline';
