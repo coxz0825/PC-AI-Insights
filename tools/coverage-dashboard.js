@@ -75,7 +75,7 @@ async function fetchBrand(brand) {
         uncoveredModels: (() => {
             const known = modelsByBrandCat[brand + '|' + c.category] || [];
             const soldHere = known.filter(x => (x.countries || []).includes(c.country));
-            const missing = soldHere.filter(x => !c.pricedModels.has(x.name) && !unpublished.has(sanitize(`${brand}__${x.name}__${c.country}`)));
+            const missing = soldHere.filter(x => !c.pricedModels.has(x.name.replace(/[.#$\[\]\/]/g, '_')) && !unpublished.has(sanitize(`${brand}__${x.name}__${c.country}`)));
             return missing.length;
         })(),
         parts: c.parts.size,
@@ -85,7 +85,7 @@ async function fetchBrand(brand) {
         archivedOnly: (() => {
             const known = modelsByBrandCat[brand + '|' + c.category] || [];
             const soldHere = known.filter(x => (x.countries || []).includes(c.country));
-            return soldHere.filter(x => archSet.has(x.name) && !c.pricedModels.has(x.name)).length;
+            return soldHere.filter(x => archSet.has(x.name.replace(/[.#$\[\]\/]/g, '_')) && !c.pricedModels.has(x.name.replace(/[.#$\[\]\/]/g, '_'))).length;
         })()
       });
     }
