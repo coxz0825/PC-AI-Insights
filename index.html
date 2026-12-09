@@ -1758,22 +1758,23 @@ const App = {
             const partUniverse = new Map();
             for (const [k, v] of Object.entries(pmCalibratedMap.value || {})) {
                 if (!v) continue;
-                const pkU = parsePriceKey(k);
-                if (k.split('__').length < 4) continue;
+                const p = k.split('__');
+                if (p.length < 4) continue;
                 if (!(v.notSold || Number(v.priceCny) > 0)) continue;
-                const uk = pkU.brand + '__' + pkU.country + '__' + (v.category || '');
+                const pCountry = String(p[2] || '').replace(/^_+/, '');
+                const uk = p[0] + '__' + pCountry + '__' + (v.category || '');
                 if (!partUniverse.has(uk)) partUniverse.set(uk, new Set());
-                partUniverse.get(uk).add(pkU.part);
+                partUniverse.get(uk).add(p.slice(3).join('__'));
             }
             const dataCountryIndex = new Map();
             for (const [k, v] of Object.entries(pmCalibratedMap.value || {})) {
                 if (!v) continue;
-                const pkD = parsePriceKey(k);
-                if (k.split('__').length < 4) continue;
+                const p = k.split('__');
+                if (p.length < 4) continue;
                 if (!(v.notSold || Number(v.priceCny) > 0)) continue;
-                const mk = pkD.brand + '__' + pkD.model;
+                const mk = p[0] + '__' + p[1];
                 if (!dataCountryIndex.has(mk)) dataCountryIndex.set(mk, new Set());
-                dataCountryIndex.get(mk).add(pkD.country);
+                dataCountryIndex.get(mk).add(String(p[2] || '').replace(/^_+/, ''));
             }
             for (const m of pmAllModels.value) {
                 const allParts = PM_CATEGORY_PARTS[m.category] || PM_CATEGORY_PARTS['平板'];
