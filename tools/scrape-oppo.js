@@ -44,6 +44,13 @@ const PART_MAP = [
   [/touches|boutons|buttons|按键/i, '按键'],
   [/carte d'antenne|antenne|antenna|天线/i, '天线板'],
   [/vitre arrière|back glass|后玻璃/i, '后盖/外壳'],
+  [/middle frame|cadre central/i, '中框组件'],
+  [/\\bfpc\\b|flex cable/i, '排线'],
+  [/\\bkeys?\\b|touches|boutons/i, '按键'],
+  [/antenna board|carte d'antenne|antenne/i, '天线板'],
+  [/cato|sim tray/i, '卡托'],
+  [/disque dur|disco duro|solid state drive/i, '硬盘(SSD)'],
+  [/ethernet|rj45/i, '接口板'],
   [/充电|尾插|副板|数据线|connecteur|charge|conector/i, '充电口/小板']
 ];
 const mapPart = (name) => {
