@@ -611,7 +611,7 @@ function extractApplePricing(payload, ctx, dateInfo) {
         : (ctx.fallbackCategory || '平板');
       for (const svc of services) {
         const price = parseApplePrice(svc.price);
-        if (price === null) continue;
+        if (price === null || price <= 0) continue; // 0 元通常是 AC+ 免费服务，不作价格归档
         const part = (ctx.pricePrefix || '') + mapAppleService(svc.serviceLabel, category);
         const dedup = `${title}__${part}`;
         if (seen.has(dedup)) continue;
