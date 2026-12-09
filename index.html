@@ -1632,9 +1632,9 @@ const App = {
                 if (!v || v.notSold) continue;
                 if (!(Number(v.priceCny) > 0)) continue;
                 if (['merged', 'legacy', 'superseded', 'unavailable'].includes(v.priceStatus)) continue;
-                const pk0 = parsePriceKey(k);
-                if (!pk0 || k.split('__').length < 4) continue;
-                const brand = pk0.brand, name = pk0.model, country = pk0.country;
+                const segs0 = String(k).split('__');
+                if (segs0.length < 4) continue;
+                const brand = segs0[0], name = segs0[1], country = String(segs0[2] || '').replace(/^_+/, '');
                 const mk = brand + '__' + name;
                 const cur = map.get(mk);
                 if (cur) {
@@ -3260,11 +3260,10 @@ ${form.rawText.slice(0, 6000)}
                     for (const [k, v] of Object.entries(obj || {})) {
                         const segs = String(k).split('__');
                         if (segs.length < 4) { out[k] = v; continue; }
-                        const pk = parsePriceKey(k);
-                        const part = pk.part;
+                        const part = segs.slice(3).join('__');
                         const canon = mapLocalizedPart(part);
                         if (canon === part) { out[k] = v; continue; }
-                        const nk = makeRowKey(pk.brand, pk.model, pk.country, canon);
+                        const nk = makeRowKey(segs[0], segs[1], String(segs[2] || '').replace(/^_+/, ''), canon);
                         const prev = out[nk];
                         out[nk] = (!prev || String(v.lastCheckedAt || '') > String(prev.lastCheckedAt || '')) ? v : prev;
                     }
