@@ -1160,7 +1160,7 @@
     "fallbackCategory": "平板",
     "currency": "EUR",
     "fxRate": 7.85,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1168,7 +1168,7 @@
         "MateBook",
         "Tablet"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=IT&langCode=it&country=IT&language=it&siteCode=it_IT"
@@ -1192,7 +1192,7 @@
     "fallbackCategory": "平板",
     "currency": "EUR",
     "fxRate": 7.85,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1200,7 +1200,7 @@
         "MateBook",
         "Tableta"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=ES&langCode=es&country=ES&language=es&siteCode=es_ES"
@@ -1224,7 +1224,7 @@
     "fallbackCategory": "平板",
     "currency": "MXN",
     "fxRate": 0.36,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1232,7 +1232,7 @@
         "Tablets",
         "Laptops"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=MX&langCode=es&country=MX&language=es&siteCode=es_MX"
@@ -1256,7 +1256,7 @@
     "fallbackCategory": "平板",
     "currency": "TRY",
     "fxRate": 0.21,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1264,7 +1264,7 @@
         "Bilgisayar",
         "Tablet"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=TR&langCode=tr&country=TR&language=tr&siteCode=tr_TR"
@@ -1288,7 +1288,7 @@
     "fallbackCategory": "平板",
     "currency": "PHP",
     "fxRate": 0.125,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1296,7 +1296,7 @@
         "MateBook",
         "Tablet"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=PH&langCode=en&country=PH&language=en&siteCode=en_PH"
@@ -1320,7 +1320,7 @@
     "fallbackCategory": "平板",
     "currency": "SAR",
     "fxRate": 1.94,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1328,7 +1328,7 @@
         "Tablets",
         "PCs"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=SA&langCode=en&country=SA&language=en&siteCode=en_SA"
@@ -1352,7 +1352,7 @@
     "fallbackCategory": "平板",
     "currency": "COP",
     "fxRate": 0.0017,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1360,7 +1360,7 @@
         "Tablets",
         "Laptop"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=CO&langCode=es&country=CO&language=es&siteCode=es_CO"
