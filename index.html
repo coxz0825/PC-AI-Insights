@@ -1728,7 +1728,7 @@ const App = {
                 const p = k.split('__');
                 if (p.length < 4) continue;
                 if (!(v.notSold || Number(v.priceCny) > 0)) continue;
-                const uk = p[0] + '__' + (v.category || '');
+                const uk = p[0] + '__' + p[2] + '__' + (v.category || '');
                 if (!partUniverse.has(uk)) partUniverse.set(uk, new Set());
                 partUniverse.get(uk).add(p.slice(3).join('__'));
             }
@@ -1752,12 +1752,13 @@ const App = {
                     // 采集端记录了「真实有报价的部件」就只渲染这些；老数据没有标记时，按实际有价自动收窄，
                     // 避免 1000+ 机型 × 11 类产生上万条空槽（前端读取和渲染都变重）
                     let parts;
-                    const universe = partUniverse.get(m.brand + '__' + m.category);
+                    const universe = partUniverse.get(m.brand + '__' + cName + '__' + m.category);
                     if (Array.isArray(m.parts) && m.parts.length) {
                         parts = allParts.filter(p => m.parts.includes(p) && (!universe || universe.has(p)));
                     } else {
+                        // 没有部件记录的机型（多为种子机型）：只按该国实际公布过的部件生成，避免空槽
                         const withData = allParts.filter(p => !!lookupPartRecord(m.brand, m.name, cName, p));
-                        parts = withData.length ? withData : allParts;
+                        parts = withData.length ? withData : (universe ? allParts.filter(p => universe.has(p)) : allParts.slice(0, 3));
                     }
                     for (const part of parts) {
                         const calHit = lookupPartRecord(m.brand, m.name, cName, part);
@@ -2034,7 +2035,7 @@ const App = {
         const paginatedPmList = computed(() => filteredPmRecords.value.slice((pmListPage.value - 1) * 25, pmListPage.value * 25));
 
         // 全量价格总表状态
-        const pmFullTableFilter = ref('all');
+        const pmFullTableFilter = ref('verified');
         const pmFullTablePage = ref(1);
         const pmFullTableStats = computed(() => ({
             all: filteredPmRecords.value.length,
