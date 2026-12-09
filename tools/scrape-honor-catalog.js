@@ -1,55 +1,84 @@
-// 荣耀官方备件价（机型目录模式，无需 SN）：catalog lv6 SKU → cspm/servicePrice
-// 用法：node tools/scrape-honor-catalog.js [每个品类SKU上限=60] [--write]
+// 荣耀官方备件价（机型目录模式，多区域，无需 SN）
+// 用法：node tools/scrape-honor-catalog.js [每区域SKU上限=80] [--write] [--regions=cn,fr,...]
 const fs = require('fs');
-const normModelName = (s) => String(s || '').replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
 const path = require('path');
 const { logOp } = require('./oplog');
 
-const LIMIT = Number(process.argv[2]) || 60;
+const LIMIT = Number(process.argv[2]) || 80;
 const WRITE = process.argv.includes('--write');
+const regionArg = (process.argv.find(a => a.startsWith('--regions=')) || '').split('=')[1];
 const DB = process.env.FIREBASE_DB_URL || 'https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app';
 const APP_ID = process.env.SAFE_APP_ID || '1_676319801033_web_fe725fd11529ebef886718';
 const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
-const H = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', 'Accept': 'application/json', 'Content-Type': 'application/json', 'Referer': 'https://www.honor.com/cn/support/sparepart-price/', 'Origin': 'https://www.honor.com' };
-const BASE = 'https://selfservice-cn.honor.com/ccpcmd/services/dispatch/secured/CCPC/EN';
-const CTX = 'sparePartFlag=Y&channelCode=MYHONORWEB&countryCode=CN&langCode=zh-cn&country=CN&language=zh-cn&siteCode=zh_CN_X';
-const ROOT = { 平板: 'CMCG10000046', 笔记本: 'CMCG10000120' };
 
+const H = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+  'Accept': 'application/json', 'Content-Type': 'application/json'
+};
+const REGIONS = [
+  { key: 'cn', host: 'https://selfservice-cn.honor.com', country: '中国', currency: 'CNY', fx: 1, lang: 'zh-cn', site: 'zh_CN_X', startLevel: 'lv2', root: 'CMCG10000001', cats: /平板|笔记本|MagicBook|MateBook|Tablet/i },
+  { key: 'fr', host: 'https://selfservice-eu.honor.com', country: '法国', currency: 'EUR', fx: 7.85, lang: 'fr', site: 'fr_FR_X', startLevel: 'lv3', root: '', cats: /Tablette|MagicBook|Ordinateur|Laptop|Notebook/i },
+  { key: 'de', host: 'https://selfservice-eu.honor.com', country: '德国', currency: 'EUR', fx: 7.85, lang: 'de', site: 'de_DE_X', startLevel: 'lv3', root: '', cats: /Tablet|MagicBook|Notebook|Laptop/i },
+  { key: 'es', host: 'https://selfservice-eu.honor.com', country: '西班牙', currency: 'EUR', fx: 7.85, lang: 'es', site: 'es_ES_X', startLevel: 'lv3', root: '', cats: /Tableta|Tablet|MagicBook|Ordenador/i },
+  { key: 'it', host: 'https://selfservice-eu.honor.com', country: '意大利', currency: 'EUR', fx: 7.85, lang: 'it', site: 'it_IT_X', startLevel: 'lv3', root: '', cats: /Tablet|MagicBook|Notebook/i }
+];
+
+const CTX = (reg) => `sparePartFlag=Y&channelCode=MYHONORWEB&countryCode=${reg.key.toUpperCase()}&langCode=${reg.lang}&country=${reg.key.toUpperCase()}&language=${reg.lang}&siteCode=${reg.site}`;
 const PART_MAP = [
-  [/屏幕|显示屏/, '屏幕总成'],
-  [/后壳|后盖|外壳/, '后盖/外壳'],
-  [/主板/, '主板'],
-  [/电池/, '电池'],
-  [/摄像头/, '摄像头'],
-  [/扬声器|听筒|麦克风|喇叭/, '扬声器/麦克风'],
-  [/键盘/, '键盘/C壳'],
-  [/风扇|散热/, '散热模组'],
-  [/充电|尾插|副板|数据线/, '充电口/小板']
+  [/屏幕|écran|ecran|bildschirm|pantalla|schermo|display|screen/i, '屏幕总成'],
+  [/后壳|后盖|外壳|coque|gehäuse|gehause|tapa|cover|housing/i, '后盖/外壳'],
+  [/主板|carte mère|carte mere|hauptplatine|placa base|scheda madre|mainboard/i, '主板'],
+  [/电池|batterie|akku|bater[ií]a|batteria|battery/i, '电池'],
+  [/摄像头|caméra|camera|kamera|fotocamera/i, '摄像头'],
+  [/扬声器|haut-parleur|lautsprecher|altavoz|altoparlante|speaker|haut parleur/i, '扬声器/麦克风'],
+  [/键盘|clavier|tastatur|tastiera|keyboard/i, '键盘/C壳'],
+  [/风扇|ventilateur|lüfter|ventola|fan/i, '散热模组'],
+  [/充电|尾插|副板|数据线|connecteur|charge|conector/i, '充电口/小板']
 ];
 const mapPart = (name) => {
   for (const [re, part] of PART_MAP) if (re.test(name)) return part;
   return String(name || '').slice(0, 24);
 };
 const get = async (u) => { const r = await fetch(u, { headers: H }); const t = await r.text(); const i = t.indexOf('('), j = t.lastIndexOf(')'); return JSON.parse(i >= 0 && j > i ? t.slice(i + 1, j) : t); };
-const list = async (level, pid) => { const j = await get(`${BASE}/ccpc/queryNewCommodityList/1000?productLevel=${level}&productId=${pid}&${CTX}`); return (j.responseData && j.responseData.productList) || []; };
-const price = async (sku) => { const r = await fetch(`${BASE}/cspm/servicePrice/1000`, { method: 'POST', headers: H, body: JSON.stringify({ countryCode: 'CN', languageCode: 'zh-cn', timeZone: 'GMT+08:00', skuCode: sku }) }); const j = await r.json(); return (j.responseData && j.responseData.itemTypeInfoList) || []; };
+const list = async (reg, level, pid) => {
+  const u = `${reg.host}/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc/queryNewCommodityList/1000?productLevel=${level}${pid ? '&productId=' + pid : ''}&${CTX(reg)}`;
+  const j = await get(u);
+  return (j.responseData && j.responseData.productList) || [];
+};
+const price = async (reg, sku) => {
+  const r = await fetch(`${reg.host}/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/servicePrice/1000`, {
+    method: 'POST', headers: H,
+    body: JSON.stringify({ countryCode: reg.key.toUpperCase(), languageCode: reg.lang, timeZone: 'GMT+01:00', skuCode: sku })
+  });
+  const j = await r.json();
+  return (j.responseData && j.responseData.itemTypeInfoList) || [];
+};
 
 async function flush(rows, state, url, counters) {
   if (!rows.length) return;
   const map = state.calibratedMap || {};
   const models = Array.isArray(state.customModels) ? state.customModels : [];
   for (const r of rows) {
-    const key = `荣耀__${r.model}__中国__${r.part}`.replace(/[.#$\[\]/]/g, '_');
+    const key = `荣耀__${r.model}__${r.country}__${r.part}`.replace(/[.#$\[\]/]/g, '_');
     const prev = map[key];
     const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : (Array.isArray(prev?.h) ? prev.h.map(pair => ({ date: pair[0], priceCny: pair[1] })) : []);
-    if (!prev || Number(prev.priceCny) !== r.price) {
-      anchors.push({ date: today, quarter: '2026Q4', priceCny: r.price, origPrice: r.price, currency: 'CNY', note: prev ? `价格变动 (${prev.priceCny} -> ${r.price})` : '荣耀官网备件价首次归档' });
+    if (!prev || Number(prev.priceCny) !== r.priceCny) {
+      anchors.push({ date: today, quarter: '2026Q4', priceCny: r.priceCny, origPrice: r.price, currency: r.currency, note: prev ? `价格变动 (${prev.priceCny} -> ${r.priceCny})` : '荣耀官网备件价首次归档' });
       counters.changed++;
     }
-    map[key] = { category: r.category, model: r.model, part: r.part, rawPartName: r.rawPart, priceCny: r.price, origPrice: r.price, currency: 'CNY', taxIncluded: true, laborFee: r.labor, doorFee: null, note: `荣耀官网备件价（${r.rawPart}）`, lastCheckedAt: today, h: (anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors).map(a => [a.date, a.priceCny]) };
+    map[key] = {
+      category: r.category, model: r.model, part: r.part, rawPartName: r.rawPart,
+      priceCny: r.priceCny, origPrice: r.price, currency: r.currency, taxIncluded: true,
+      laborFee: r.labor, doorFee: null, note: `荣耀官网备件价（${r.rawPart}）`, lastCheckedAt: today,
+      h: (anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors).map(a => [a.date, a.priceCny])
+    };
     const m = models.find(x => x.brand === '荣耀' && x.name === r.model);
-    if (m) { if (!Array.isArray(m.parts)) m.parts = []; if (!m.parts.includes(r.part)) m.parts.push(r.part); }
-    else models.push({ id: `hn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, brand: '荣耀', category: r.category, name: r.model, availableCountries: ['中国'], parts: [r.part], source: 'official-catalog', isOffline: false });
+    if (m) {
+      if (!Array.isArray(m.availableCountries)) m.availableCountries = [];
+      if (!m.availableCountries.includes(r.country)) m.availableCountries.push(r.country);
+      if (!Array.isArray(m.parts)) m.parts = [];
+      if (!m.parts.includes(r.part)) m.parts.push(r.part);
+    } else models.push({ id: `hn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, brand: '荣耀', category: r.category, name: r.model, availableCountries: [r.country], parts: [r.part], source: 'official-catalog', isOffline: false });
   }
   state.calibratedMap = map;
   state.customModels = models;
@@ -66,35 +95,38 @@ async function flush(rows, state, url, counters) {
 }
 
 (async () => {
+  const regions = regionArg ? REGIONS.filter(r => regionArg.split(',').includes(r.key)) : REGIONS;
   const rows = [];
   const seen = new Set();
-  for (const [category, rootId] of Object.entries(ROOT)) {
-    const series = await list('lv3', rootId);
-    console.log(`${category}: 系列 ${series.length}`);
+  for (const reg of regions) {
+    const series = reg.startLevel === 'lv2' ? await list(reg, 'lv3', reg.root).catch(() => []) : await list(reg, 'lv3', '').catch(() => []);
+    const picked = series.filter(s => reg.cats.test(s.displayName || ''));
+    console.log(`${reg.country}: 品类 ${series.length}，命中 ${picked.length}`);
     let count = 0;
-    for (const s of series) {
+    for (const s of picked) {
       if (count >= LIMIT) break;
-      const products = await list('lv4', s.productId);
+      const products = await list(reg, 'lv4', s.productId);
       for (const p of products) {
         if (count >= LIMIT) break;
-        const configs = await list('lv5', p.productId);
+        const configs = await list(reg, 'lv5', p.productId);
         for (const cfg of configs.slice(0, 4)) {
           if (count >= LIMIT) break;
-          const skus = await list('lv6', cfg.productId);
+          const skus = await list(reg, 'lv6', cfg.productId);
           for (const sku of skus.slice(0, 2)) {
             if (count >= LIMIT) break;
-            const parts = await price(sku.productId);
+            const parts = await price(reg, sku.productId);
             const model = sku.displayName.replace(/\s*\([^)]*\)\s*$/, '').trim();
+            const category = /MagicBook|Notebook|Ordinateur|Laptop/i.test(model) ? '笔记本' : '平板';
             let n = 0;
             for (const it of parts) {
               const p = (it.itemPriceList || [])[0] || {};
               const val = Number(p.price || p.totalPrice);
               if (!val) continue;
               const part = mapPart(it.sparePartTypeLocalDesc);
-              const dedup = `${model}__${part}`;
+              const dedup = `${reg.country}__${model}__${part}`;
               if (seen.has(dedup)) continue;
               seen.add(dedup);
-              rows.push({ model, category, part, rawPart: it.sparePartTypeLocalDesc, price: val, labor: p.labourCost ? Number(p.labourCost) : null });
+              rows.push({ model, category, country: reg.country, currency: reg.currency, part, rawPart: it.sparePartTypeLocalDesc, price: val, priceCny: Math.round(val * reg.fx * 100) / 100, labor: p.labourCost ? Number(p.labourCost) : null });
               n++;
             }
             count++;
@@ -102,7 +134,7 @@ async function flush(rows, state, url, counters) {
         }
       }
     }
-    console.log(`${category}: 完成 ${count} 个 SKU`);
+    console.log(`${reg.country}: 完成 ${count} 个 SKU`);
   }
   console.log(`\n共解析 ${rows.length} 条`);
   if (!WRITE) { console.log('演练模式（加 --write 写入云端）'); return; }
