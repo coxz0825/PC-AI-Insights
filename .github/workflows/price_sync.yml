@@ -59,18 +59,21 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: node price_scraper.js
+        continue-on-error: true
 
       - name: 5. OPPO / 一加 / realme 官方备件价
         env:
           FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
           SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
         run: node tools/scrape-oppo.js 60 --write
+        continue-on-error: true
 
       - name: 6. vivo 官方零配件价
         env:
           FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
           SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
         run: node tools/scrape-vivo.js 40 --write
+        continue-on-error: true
 
       - name: 6.5 荣耀机型目录备件价（无需 SN）
         env:
