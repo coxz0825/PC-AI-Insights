@@ -1623,10 +1623,11 @@ const App = {
         const hasPendingPmFilter = computed(() => Object.keys(pmDraftFilter).some(k => pmDraftFilter[k] !== pmFilter[k]));
 
         const pmAllBrands = computed(() => Array.from(new Set([...PM_BASE_BRANDS, ...pmCustomBrands.value])));
+        const modelMapKey = (brand, name) => (brand + '__' + name).replace(/[.#$\[\]\/]/g, '_');
         const pmAllModels = computed(() => {
             const map = new Map();
-            PM_BASE_MODELS.forEach(m => map.set(`${m.brand}__${m.name}`, { ...m, isOffline: false }));
-            pmCustomModels.value.forEach(m => map.set(`${m.brand}__${m.name}`, { ...m }));
+            PM_BASE_MODELS.forEach(m => map.set(modelMapKey(m.brand, m.name), { ...m, isOffline: false }));
+            pmCustomModels.value.forEach(m => map.set(modelMapKey(m.brand, m.name), { ...m }));
             // 价格表里有、但机型库没登记的（海外机型常见）：从数据反推机型，避免"抓到了却看不到"
             for (const [k, v] of Object.entries(pmCalibratedMap.value || {})) {
                 if (!v || v.notSold) continue;
@@ -1635,7 +1636,7 @@ const App = {
                 const segs0 = String(k).split('__');
                 if (segs0.length < 4) continue;
                 const brand = segs0[0], name = segs0[1], country = String(segs0[2] || '').replace(/^_+/, '');
-                const mk = brand + '__' + name;
+                const mk = modelMapKey(brand, name);
                 const cur = map.get(mk);
                 if (cur) {
                     if (!Array.isArray(cur.availableCountries)) cur.availableCountries = [];
@@ -1645,7 +1646,7 @@ const App = {
                 }
             }
             pmOfflineModels.value.forEach(m => {
-                const key = `${m.brand}__${m.name}`;
+                const key = modelMapKey(m.brand, m.name);
                 const existing = map.get(key);
                 map.set(key, { ...(existing || m), ...m, isOffline: true, offlineSince: m.offlineSince || existing?.offlineSince || '' });
             });
