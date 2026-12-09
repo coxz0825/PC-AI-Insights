@@ -388,7 +388,7 @@
                         </div>
 
                         <div class="bg-white rounded-xl border border-slate-200 p-5 overflow-x-auto">
-                            <h3 class="font-black text-slate-900 text-sm mb-3"><i class="fas fa-th text-sky-600 mr-2"></i>品牌 × 国家真实核验覆盖矩阵 (绿=已核验实价 · 黄=在售待抓 · 灰=该国未上市 · 点击快速定位)</h3>
+                            <h3 class="font-black text-slate-900 text-sm mb-3"><i class="fas fa-th text-sky-600 mr-2"></i>品牌 × 国家真实核验覆盖矩阵 (绿=已核验实价 · 黄=在售待抓 · 灰=暂无公开价/未覆盖 · 点击快速定位)</h3>
                             <table class="w-full text-xs border-collapse">
                                 <thead>
                                     <tr class="bg-slate-50 border-b border-slate-200">
@@ -1868,7 +1868,8 @@ const App = {
         };
         const getCoverageLabel = (brand, country) => {
             const { total, verified } = getCoverageStats(brand, country);
-            return total === 0 ? '未上市' : `${verified}/${total}`;
+            // total=0 表示我们没采到该国家/品牌的公开价，不代表当地不销售
+            return total === 0 ? '未覆盖' : `${verified}/${total}`;
         };
         const getCoverageCellClass = (brand, country) => {
             const { total, verified } = getCoverageStats(brand, country);
