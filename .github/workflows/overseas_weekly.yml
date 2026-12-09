@@ -50,6 +50,20 @@ jobs:
         run: node price_scraper.js
         continue-on-error: true
 
+      - name: 5.2 OPPO / 一加 海外（法/西/德/意/马/阿联酋）
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/scrape-oppo.js 40 --regions=fr,es,de,it,my,ae --write
+        continue-on-error: true
+
+      - name: 5.3 荣耀 欧洲（法/德/西/意）
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/scrape-honor-catalog.js 40 --regions=fr,de,es,it --write
+        continue-on-error: true
+
       - name: 6. 云端快照
         env:
           FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
