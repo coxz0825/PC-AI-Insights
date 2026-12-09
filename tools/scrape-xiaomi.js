@@ -85,7 +85,7 @@ async function main() {
   const gotoList = async () => {
     await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForTimeout(5000);
-    await page.locator(`text=${TAB}`).first().click({ timeout: 5000 }).catch(() => {});
+    await page.locator('li.nav-item', { hasText: TAB }).first().click({ timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(2500);
   };
   const collectNames = async () => page.evaluate(() => {
