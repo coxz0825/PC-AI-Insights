@@ -26,7 +26,8 @@
     "scrape:honor:catalog": "node tools/scrape-honor-catalog.js",
     "audit": "node tools/audit-data.js",
     "coverage": "node tools/coverage-matrix.js",
-    "merge:dups": "node tools/merge-dup-models.js"
+    "merge:dups": "node tools/merge-dup-models.js",
+    "coverage:dashboard": "node tools/coverage-dashboard.js"
   },
   "engines": {
     "node": ">=18"
