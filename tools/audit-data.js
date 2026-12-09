@@ -16,12 +16,14 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function fetchBrand(brand) {
   const q = '?orderBy=%22%24key%22&startAt=' + encodeURIComponent('"' + brand + '__"') + '&endAt=' + encodeURIComponent('"' + brand + '__\uf8ff"');
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
     try {
-      const r = await fetch(`${BASE}/calibratedMap.json${q}`);
+      const r = await fetch(`${BASE}/calibratedMap.json${q}`, { signal: ctrl.signal });
       const t = await r.text();
       if (t.trim().startsWith('{') && !t.includes('"error"')) return JSON.parse(t) || {};
-    } catch (_) { await sleep(4000); }
+    } catch (_) { await sleep(2000); } finally { clearTimeout(timer); }
   }
   return null;
 }
