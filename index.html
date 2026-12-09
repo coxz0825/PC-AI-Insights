@@ -224,7 +224,15 @@
 
                 <!-- ==================== 2. 平板PC部件价格监控中台 ==================== -->
                 <div v-else-if="activeTab === 'pricemonitor'" class="space-y-6">
-                    <div v-if="pmLoadProgress.total && pmLoadProgress.done < pmLoadProgress.total" class="text-[11px] text-slate-400 font-bold">数据加载中 {{ pmLoadProgress.done }}/{{ pmLoadProgress.total }} 个品牌…</div>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 font-bold">
+                        <span v-if="pmLoadProgress.total && pmLoadProgress.done < pmLoadProgress.total">数据加载中 {{ pmLoadProgress.done }}/{{ pmLoadProgress.total }} 个品牌…</span>
+                        <span v-else>数据就绪</span>
+                        <span class="text-slate-300">|</span>
+                        <span>{{ pmDataSummary.rows }} 条价格</span>
+                        <span>{{ pmDataSummary.brands }} 个品牌</span>
+                        <span>{{ pmDataSummary.countries }} 个国家</span>
+                        <span v-if="pmDataSummary.latest">最近核验 {{ pmDataSummary.latest }}</span>
+                    </div>
 
                     <!-- 顶部公共操作 & 全局多维级联筛选栏 -->
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
@@ -1779,6 +1787,15 @@ const App = {
 
         const pmMatrixModel = ref('');
         const pmLoadProgress = ref({ done: 0, total: 0 });
+        // 数据摘要：当前载入的记录数、品牌/国家覆盖、最近核验日期
+        const pmDataSummary = computed(() => {
+            const rows = pmRecords.value.length;
+            const brands = new Set(pmAllModels.value.map(m => m.brand));
+            const countries = new Set(pmRecords.value.map(r => r.country));
+            let latest = '';
+            pmRecords.value.forEach(r => { if (r.lastCheckedAt && r.lastCheckedAt > latest) latest = r.lastCheckedAt; });
+            return { rows, brands: brands.size, countries: countries.size, latest };
+        });
         const pmCrossBorder = reactive({ freight: 120, tariffPct: 13 });
         const pmTrendModel = ref(PM_BASE_MODELS[28].name);
         const pmTrendCountry = ref('马来西亚');
@@ -3188,7 +3205,7 @@ ${form.rawText.slice(0, 6000)}
             onDraftBrandOrCatChange, applyPmFilters, resetPmFilters,
             filteredPmRecords, filteredVerifiedCount, pmTotalVerifiedCount, pmFilteredModelList,
             getCoverageLabel, getCoverageCellClass, quickSelectBrandCountry, getOfficialPortalUrl,
-            pmMatrixModel, pmCrossBorder, pmMatrixRows, pmMatrixColumns, pmMatrixOverview, pmLoadProgress,
+            pmMatrixModel, pmCrossBorder, pmMatrixRows, pmMatrixColumns, pmMatrixOverview, pmLoadProgress, pmDataSummary,
             pmTrendModel, pmTrendCountry, pmTrendTableData, pmTrendFeeSummary,
             pmAlertsList, pmAlertsPage, pmAlertsTotalPages, paginatedPmAlerts,
             pmListPage, pmListTotalPages, paginatedPmList,
