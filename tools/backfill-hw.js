@@ -76,12 +76,21 @@ const parts = (rd) => {
   }
   const missing = skus.filter(x => x.model && !existing.has(sanitize(x.model)));
   console.log(`${country}: 目录 ${skus.length} SKU，缺价机型 ${missing.length}，本轮 ${Math.min(MAX, missing.length)}`);
-  let written = 0, empty = 0;
+  let written = 0, empty = 0, zero = 0;
   for (const m of missing.slice(0, MAX)) {
     let rd = null;
     try { const j = await parseResp(await fetch(cfg.url, { method: 'POST', headers: H, body: JSON.stringify(Object.assign({}, cfg.body, { skuCode: m.sku })) })); rd = j.responseData || {}; } catch (_) { continue; }
     const list0 = parts(rd);
     if (!list0.length) { empty++; continue; }
+    const priced = list0.filter(it => Number(((it.serviceItemPrice || [])[0] || (it.ServiceItemPrice || [])[0] || {}).totalPrice || ((it.serviceItemPrice || [])[0] || (it.ServiceItemPrice || [])[0] || {}).price) > 0);
+    if (!priced.length && list0.length) {
+      zero++;
+      if (WRITE) {
+        const mk = encodeURIComponent(sanitize(`华为__${m.model}__${country}`));
+        try { await fetch(`${BASE}/unavailableModels/${mk}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: '华为', model: m.model, country, reason: '接口返回部件但报价为空（未公布价格）', checkedAt: today }) }); } catch (_) {}
+      }
+      continue;
+    }
     const category = /笔记本/.test(m.category) ? '笔记本' : /平板/.test(m.category) ? '平板' : /显示器/.test(m.category) ? '显示器' : /台式/.test(m.category) ? '台式机' : /打印/.test(m.category) ? '打印机' : '平板';
     for (const it of list0) {
       const price0 = (it.serviceItemPrice || [])[0] || (it.ServiceItemPrice || [])[0] || {};
@@ -101,7 +110,7 @@ const parts = (rd) => {
       try { const r = await fetch(`${BASE}/calibratedMap/${key}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(row) }); if (r.ok) written++; } catch (_) {}
     }
   }
-  console.log(`${country}: 写入 ${written} 条，空白机型 ${empty}${WRITE ? '' : '（演练）'}`);
+  console.log(`${country}: 写入 ${written} 条，无部件 ${empty}，有部件无价 ${zero}${WRITE ? '' : '（演练）'}`);
   if (WRITE) {
     await fetch(`${DB}/artifacts/${APP_ID}/opLog/${Date.now()}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ts: new Date().toISOString(), action: 'backfill_hw', detail: `${country}: 补抓缺口机型，写入 ${written} 条`, actor: 'agent' }) });
   }
