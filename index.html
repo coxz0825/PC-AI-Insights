@@ -1427,6 +1427,16 @@ const PM_BASE_MODELS = [
     { id: 'as_dt1', brand: '华硕', category: '台式机', name: 'ROG NUC 970 迷你电竞主机 [Ultra9 / RTX4070]', availableCountries: ALL_13 }
 ];
 
+function parsePriceKey(k) {
+    const segs = String(k).split('__');
+    if (segs.length < 4) return { brand: segs[0], model: segs[1] || '', country: segs[2] || '', part: segs.slice(3).join('__') };
+    const names = (typeof PM_COUNTRIES !== 'undefined' ? PM_COUNTRIES : []).map(x => x.name);
+    for (let i = 2; i < segs.length - 1; i++) {
+        const c = segs[i].replace(/^_+/, '');
+        if (names.includes(c)) return { brand: segs[0], model: segs.slice(1, i).join('__'), country: c, part: segs.slice(i + 1).join('__') };
+    }
+    return { brand: segs[0], model: segs[1], country: segs[2].replace(/^_+/, ''), part: segs.slice(3).join('__') };
+}
 function makeRowKey(brand, model, country, part) {
     return `${brand}__${model}__${country}__${part}`.replace(/[.#$\[\]\/]/g, '_');
 }
@@ -1622,9 +1632,9 @@ const App = {
                 if (!v || v.notSold) continue;
                 if (!(Number(v.priceCny) > 0)) continue;
                 if (['merged', 'legacy', 'superseded', 'unavailable'].includes(v.priceStatus)) continue;
-                const segs = String(k).split('__');
-                if (segs.length < 4) continue;
-                const [brand, name, country] = segs;
+                const pk0 = parsePriceKey(k);
+                if (!pk0 || k.split('__').length < 4) continue;
+                const brand = pk0.brand, name = pk0.model, country = pk0.country;
                 const mk = brand + '__' + name;
                 const cur = map.get(mk);
                 if (cur) {
@@ -1888,7 +1898,8 @@ const App = {
                 const p = String(k).split('__');
                 if (p.length < 4 || !v) continue;
                 if (['merged', 'legacy', 'superseded', 'unavailable'].includes(v.priceStatus)) continue;
-                const sk = p[0] + '__' + p[2];
+                const pk1 = parsePriceKey(k);
+                const sk = pk1.brand + '__' + pk1.country;
                 if (!stats[sk]) stats[sk] = { total: 0, verified: 0 };
                 stats[sk].total++;
                 if (Number(v.priceCny) > 0) stats[sk].verified++;
@@ -3248,10 +3259,11 @@ ${form.rawText.slice(0, 6000)}
                     for (const [k, v] of Object.entries(obj || {})) {
                         const segs = String(k).split('__');
                         if (segs.length < 4) { out[k] = v; continue; }
-                        const part = segs.slice(3).join('__');
+                        const pk = parsePriceKey(k);
+                        const part = pk.part;
                         const canon = mapLocalizedPart(part);
                         if (canon === part) { out[k] = v; continue; }
-                        const nk = segs.slice(0, 3).join('__') + '__' + canon;
+                        const nk = makeRowKey(pk.brand, pk.model, pk.country, canon);
                         const prev = out[nk];
                         out[nk] = (!prev || String(v.lastCheckedAt || '') > String(prev.lastCheckedAt || '')) ? v : prev;
                     }
