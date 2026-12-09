@@ -1,12 +1,12 @@
-// OPPO / 一加 / realme 官方备件价格（JSON 接口，无需 SN）
-// 用法：node tools/scrape-oppo.js [每个品牌机型数=40] [--write]
+// OPPO / 一加 / realme 官方备件价格（多区域 JSON 接口，无需 SN）
+// 用法：node tools/scrape-oppo.js [每品牌机型数=60] [--write] [--regions=cn,fr,...]
 const fs = require('fs');
-const normModelName = (s) => String(s || '').replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
-const { logOp } = require('./oplog');
 const path = require('path');
+const { logOp } = require('./oplog');
 
-const LIMIT = Number(process.argv[2]) || 40;
+const LIMIT = Number(process.argv[2]) || 60;
 const WRITE = process.argv.includes('--write');
+const regionArg = (process.argv.find(a => a.startsWith('--regions=')) || '').split('=')[1];
 const DB = process.env.FIREBASE_DB_URL || 'https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app';
 const APP_ID = process.env.SAFE_APP_ID || '1_676319801033_web_fe725fd11529ebef886718';
 const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
@@ -14,33 +14,41 @@ const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 const H = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
   'Accept': 'application/json',
-  'Content-Type': 'application/json',
-  'Referer': 'https://support.oppo.com/cn/spare-parts-price/'
+  'Content-Type': 'application/json'
 };
 const BRANDS = [
   { code: '11', brand: 'OPPO' },
   { code: '12', brand: '一加' },
   { code: '13', brand: 'realme' }
 ];
+const REGIONS = [
+  { region: 'cn', host: 'https://sow-cms.oppo.com', country: '中国', currency: 'CNY', fx: 1, iso: 'zh-CN', lang: 'zh-cn' },
+  { region: 'fr', host: 'https://par-sow-cms.oppo.com', country: '法国', currency: 'EUR', fx: 7.85, iso: 'fr-FR', lang: 'fr' },
+  { region: 'es', host: 'https://par-sow-cms.oppo.com', country: '西班牙', currency: 'EUR', fx: 7.85, iso: 'es-ES', lang: 'es' },
+  { region: 'de', host: 'https://par-sow-cms.oppo.com', country: '德国', currency: 'EUR', fx: 7.85, iso: 'de-DE', lang: 'de' },
+  { region: 'it', host: 'https://par-sow-cms.oppo.com', country: '意大利', currency: 'EUR', fx: 7.85, iso: 'it-IT', lang: 'it' },
+  { region: 'my', host: 'https://sgp-sow-cms.oppo.com', country: '马来西亚', currency: 'MYR', fx: 1.65, iso: 'en-MY', lang: 'en' },
+  { region: 'ae', host: 'https://sgp-sow-cms.oppo.com', country: '阿联酋', currency: 'AED', fx: 1.98, iso: 'en-AE', lang: 'en' }
+];
 
 const PART_MAP = [
-  [/屏幕/, '屏幕总成'],
-  [/电池盖|后盖|外壳/, '后盖/外壳'],
-  [/主板/, '主板'],
-  [/电池/, '电池'],
-  [/摄像头/, '摄像头'],
-  [/扬声器|听筒|麦克风/, '扬声器/麦克风'],
-  [/键盘/, '键盘/C壳'],
-  [/风扇|散热/, '风扇/散热模组'],
-  [/充电|尾插|副板|数据线/, '充电口/小板']
+  [/屏幕|assemblage de l|écran|ecran|bildschirm|pantalla|schermo|display|screen/i, '屏幕总成'],
+  [/电池盖|后盖|外壳|coque|gehäuse|gehause|tapa|cover|housing/i, '后盖/外壳'],
+  [/主板|carte mère|carte mere|hauptplatine|placa base|scheda madre|mainboard/i, '主板'],
+  [/电池|batterie|akku|bater[ií]a|batteria|battery/i, '电池'],
+  [/摄像头|caméra|camera|kamera|fotocamera/i, '摄像头'],
+  [/扬声器|haut-parleur|lautsprecher|altavoz|altoparlante|speaker/i, '扬声器/麦克风'],
+  [/键盘|clavier|tastatur|tastiera|keyboard/i, '键盘/C壳'],
+  [/风扇|ventilateur|lüfter|ventola|fan/i, '风扇/散热模组'],
+  [/充电|尾插|副板|数据线|connecteur|charge|conector/i, '充电口/小板']
 ];
 const mapPart = (name) => {
   for (const [re, part] of PART_MAP) if (re.test(name)) return part;
   return String(name || '').slice(0, 24);
 };
 
-async function post(url, body) {
-  const res = await fetch(url, { method: 'POST', headers: H, body: JSON.stringify(body) });
+async function post(host, p, body) {
+  const res = await fetch(host + p, { method: 'POST', headers: H, body: JSON.stringify(body) });
   const text = await res.text();
   try { return JSON.parse(text); } catch (_) { return { code: '-1', msg: text.slice(0, 80) }; }
 }
@@ -50,22 +58,22 @@ async function flush(rows, state, url, counters) {
   const map = state.calibratedMap || {};
   const models = Array.isArray(state.customModels) ? state.customModels : [];
   for (const r of rows) {
-    const key = `${r.brand}__${normModelName(r.model)}__中国__${r.part}`.replace(/[.#$\[\]/]/g, '_');
+    const key = `${r.brand}__${r.model}__${r.country}__${r.part}`.replace(/[.#$\[\]/]/g, '_');
     const prev = map[key];
     const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : (Array.isArray(prev?.h) ? prev.h.map(pair => ({ date: pair[0], priceCny: pair[1] })) : []);
-    if (!prev || Number(prev.priceCny) !== r.price) {
-      anchors.push({ date: today, quarter: '2026Q4', priceCny: r.price, origPrice: r.price, currency: 'CNY', note: prev ? `价格变动 (${prev.priceCny} -> ${r.price})` : 'OPPO 官方备件价首次归档' });
+    if (!prev || Number(prev.priceCny) !== r.priceCny) {
+      anchors.push({ date: today, quarter: '2026Q4', priceCny: r.priceCny, origPrice: r.price, currency: r.currency, note: prev ? `价格变动 (${prev.priceCny} -> ${r.priceCny})` : 'OPPO 官网备件价首次归档' });
       counters.changed++;
     }
     map[key] = {
       category: r.category, model: r.model, part: r.part, rawPartName: r.rawPart,
-      priceCny: r.price, origPrice: r.price, currency: 'CNY', taxIncluded: true,
-      laborFee: r.labor, doorFee: null, note: `OPPO 官方备件价（${r.rawPart}）`, lastCheckedAt: today,
+      priceCny: r.priceCny, origPrice: r.price, currency: r.currency, taxIncluded: true,
+      laborFee: r.labor, doorFee: null, note: `OPPO 官网备件价（${r.rawPart}）`, lastCheckedAt: today,
       h: (anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors).map(a => [a.date, a.priceCny])
     };
     const m = models.find(x => x.brand === r.brand && x.name === r.model);
-    if (m) { if (!Array.isArray(m.parts)) m.parts = []; if (!m.parts.includes(r.part)) m.parts.push(r.part); }
-    else models.push({ id: `op_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, brand: r.brand, category: r.category, name: r.model, availableCountries: ['中国'], parts: [r.part], source: 'official-json', isOffline: false });
+    if (m) { if (!Array.isArray(m.availableCountries)) m.availableCountries = []; if (!m.availableCountries.includes(r.country)) m.availableCountries.push(r.country); if (!Array.isArray(m.parts)) m.parts = []; if (!m.parts.includes(r.part)) m.parts.push(r.part); }
+    else models.push({ id: `op_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, brand: r.brand, category: r.category, name: r.model, availableCountries: [r.country], parts: [r.part], source: 'official-json', isOffline: false });
   }
   state.calibratedMap = map;
   state.customModels = models;
@@ -82,34 +90,41 @@ async function flush(rows, state, url, counters) {
 }
 
 (async () => {
+  const regions = regionArg ? REGIONS.filter(r => regionArg.split(',').includes(r.region)) : REGIONS;
   const allRows = [];
-  const master = [];
-  for (const b of BRANDS) {
-    const j = await post('https://sow-cms.oppo.com/oppo-api/basic/v1/getProduct', { region: 'CN', regionIsoCode2: 'cn', brandCode: b.code, isoLanguageCode: 'zh-CN', sourceRoute: '1' });
-    const list = Array.isArray(j.data) ? j.data : [];
-    const targets = list.filter(p => /平板|笔记本|电脑/.test(p.categoryName || '')).slice(0, LIMIT);
-    console.log(`${b.brand}: 全部 ${list.length} 个，平板/笔记本 ${targets.length} 个`);
-    for (const p of targets) {
-      const category = /笔记本|电脑/.test(p.categoryName || '') ? '笔记本' : '平板';
-      const price = await post('https://sow-cms.oppo.com/oppo-api/basic/v1/getPartPriceNew', { region: 'CN', marketingModelCode: p.marketingModelCode, regionIsoCode2: 'cn', isoLanguageCode: 'zh-CN', sourceRoute: '1' });
-      const parts = (price.data && price.data.partPriceList) || [];
-      let n = 0;
-      for (const grp of parts) {
-        const items = Array.isArray(grp.childList) && grp.childList.length ? grp.childList : [grp];
-        for (const it of items) {
-          const val = Number(it.retailPrice);
-          if (!val) continue;
-          allRows.push({
-            brand: b.brand, category, model: p.marketingModelName,
-            part: mapPart(it.lv3ClassificationName || it.partName),
-            rawPart: it.partName || it.lv3ClassificationName,
-            price: Math.round(val * 100) / 100,
-            labor: it.laborCostAmount ? Math.round(Number(it.laborCostAmount) * 100) / 100 : null
-          });
-          n++;
+  for (const reg of regions) {
+    for (const b of BRANDS) {
+      let list = [];
+      try {
+        const j = await post(reg.host, '/oppo-api/basic/v1/getProduct', { region: reg.region, regionIsoCode2: reg.region, brandCode: b.code, isoLanguageCode: reg.iso, sourceRoute: '1' });
+        list = Array.isArray(j.data) ? j.data : [];
+      } catch (_) { console.log(`${reg.country}/${b.brand} 读取失败`); continue; }
+      const targets = list.filter(p => /平板|tablette|tablet|tableta|pad|notebook|laptop|ordinateur|portable/i.test(p.categoryName || '')).slice(0, LIMIT);
+      if (!targets.length) { console.log(`${reg.country}/${b.brand}: 无平板/笔记本（共 ${list.length}）`); continue; }
+      console.log(`${reg.country}/${b.brand}: 共 ${list.length}，平板/笔记本 ${targets.length}`);
+      for (const p of targets) {
+        const category = /notebook|laptop|ordinateur|portable/i.test(p.categoryName || '') ? '笔记本' : '平板';
+        const price = await post(reg.host, '/oppo-api/basic/v1/getPartPriceNew', { region: reg.region, marketingModelCode: p.marketingModelCode, regionIsoCode2: reg.region, isoLanguageCode: reg.iso, sourceRoute: '1' });
+        const parts = (price.data && price.data.partPriceList) || [];
+        let n = 0;
+        for (const grp of parts) {
+          const items = Array.isArray(grp.childList) && grp.childList.length ? grp.childList : [grp];
+          for (const it of items) {
+            const val = Number(it.retailPrice);
+            if (!val) continue;
+            allRows.push({
+              brand: b.brand, category, model: p.marketingModelName, country: reg.country, currency: reg.currency,
+              part: mapPart(it.lv3ClassificationName || it.partName),
+              rawPart: it.partName || it.lv3ClassificationName,
+              price: Math.round(val * 100) / 100,
+              priceCny: Math.round(val * reg.fx * 100) / 100,
+              labor: it.laborCostAmount ? Math.round(Number(it.laborCostAmount) * 100) / 100 : null
+            });
+            n++;
+          }
         }
+        console.log(`  ${p.marketingModelName} -> ${n} 条`);
       }
-      console.log(`  ${p.marketingModelName} -> ${n} 条`);
     }
   }
   console.log(`\n共解析 ${allRows.length} 条`);
