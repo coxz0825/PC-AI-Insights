@@ -1,6 +1,7 @@
 // 荣耀官方备件价（SN → 设备 → SKU → servicePrice）
 // 用法：node tools/scrape-honor.js <sn文件> [--write]
 const fs = require('fs');
+const normModelName = (s) => String(s || '').replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
 const { logOp } = require('./oplog');
 const path = require('path');
 

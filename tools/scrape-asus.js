@@ -1,6 +1,7 @@
 // 华硕官方「保修外维修零件费用查询」：SN → 机型 → 零件报价
 // 用法：node tools/scrape-asus.js <sn文件> [--write]
 const fs = require('fs');
+const normModelName = (s) => String(s || '').replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
 const path = require('path');
 const { logOp } = require('./oplog');
 

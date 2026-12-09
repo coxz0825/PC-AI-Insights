@@ -1,6 +1,7 @@
 // 小米官网「物料价格查询」DOM 抓取（无 JSON 接口，走页面渲染结果）
 // 用法：node tools/scrape-xiaomi.js [数量=20] [品类=电脑办公] [起始序号=0] [--write]
 const fs = require('fs');
+const normModelName = (s) => String(s || '').replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
 const { logOp } = require('./oplog');
 const path = require('path');
 

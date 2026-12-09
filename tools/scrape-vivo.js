@@ -1,6 +1,7 @@
 // vivo 官方零配件价格（JSON 接口，无需 SN）
 // 用法：node tools/scrape-vivo.js [机型数=40] [--write]
 const fs = require('fs');
+const normModelName = (s) => String(s || '').replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
 const { logOp } = require('./oplog');
 const path = require('path');
 

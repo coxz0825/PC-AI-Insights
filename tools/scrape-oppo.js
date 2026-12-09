@@ -1,6 +1,7 @@
 // OPPO / 一加 / realme 官方备件价格（JSON 接口，无需 SN）
 // 用法：node tools/scrape-oppo.js [每个品牌机型数=40] [--write]
 const fs = require('fs');
+const normModelName = (s) => String(s || '').replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
 const { logOp } = require('./oplog');
 const path = require('path');
 
@@ -49,7 +50,7 @@ async function flush(rows, state, url, counters) {
   const map = state.calibratedMap || {};
   const models = Array.isArray(state.customModels) ? state.customModels : [];
   for (const r of rows) {
-    const key = `${r.brand}__${r.model}__中国__${r.part}`.replace(/[.#$\[\]/]/g, '_');
+    const key = `${r.brand}__${normModelName(r.model)}__中国__${r.part}`.replace(/[.#$\[\]/]/g, '_');
     const prev = map[key];
     const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : (Array.isArray(prev?.h) ? prev.h.map(pair => ({ date: pair[0], priceCny: pair[1] })) : []);
     if (!prev || Number(prev.priceCny) !== r.price) {

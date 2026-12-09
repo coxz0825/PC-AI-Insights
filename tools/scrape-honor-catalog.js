@@ -1,6 +1,7 @@
 // 荣耀官方备件价（机型目录模式，无需 SN）：catalog lv6 SKU → cspm/servicePrice
 // 用法：node tools/scrape-honor-catalog.js [每个品类SKU上限=60] [--write]
 const fs = require('fs');
+const normModelName = (s) => String(s || '').replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
 const path = require('path');
 const { logOp } = require('./oplog');
 

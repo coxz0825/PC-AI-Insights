@@ -32,6 +32,7 @@ const RAW_MODE = (process.env.SCRAPE_MODE || 'auto').trim();
 const TARGET_BRANDS_RAW = (process.env.TARGET_BRANDS || 'all').trim();
 const HEADLESS_MODE = process.env.HEADLESS !== 'false';
 // 本地演练：--dry-run 或 DRY_RUN=1 时照常抓取/解析/合并，但不写回云端
+const normModelName = (s) => String(s || '').replace(/\u00a0/g, ' ').replace(/[\u200b-\u200d\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
 const DRY_RUN = /^(1|true|yes|on)$/i.test(String(process.env.DRY_RUN || '').trim()) || process.argv.includes('--dry-run');
 // 本地小样本：MAX_API_PER_RUN=3 可把单轮大模型核验压到 3 条，方便快速验证
 const MAX_API_OVERRIDE = Number(process.env.MAX_API_PER_RUN || 0) || 0;
@@ -1206,6 +1207,7 @@ async function main() {
   };
 
   function mergeVerifiedPrice(item) {
+    item.model = normModelName(item.model);
     const key = makeRowKey(item.brand, item.model, item.country, item.part);
     const prev = calibratedMap[key];
 
