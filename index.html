@@ -3195,6 +3195,12 @@ ${form.rawText.slice(0, 6000)}
                     [/\bkeys?\b|touches|boutons|按键/i, '按键'],
                     [/antenna board|carte d'antenne|antenne|天线板/i, '天线板'],
                     [/cato|卡托|sim tray/i, '卡托'],
+                    [/contraportada|capot arrière|capot arriere/i, '后盖/外壳'],
+                    [/c[aá]mara (frontal|trasera)|front camera|rear camera/i, '摄像头'],
+                    [/plateau de carte|tiroir sim|sim tray/i, '卡托'],
+                    [/^扬声器_麦克风$/, '扬声器/麦克风'],
+                    [/^键盘_C壳$/, '键盘/C壳'],
+                    [/^后盖_外壳$/, '后盖/外壳'],
                     [/huella|empreinte|fingerabdruck|impronta|отпечаток|parmak izi/i, '指纹识别模组']
                 ];
                 const mapLocalizedPart = (part) => {
