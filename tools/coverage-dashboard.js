@@ -99,6 +99,15 @@ async function fetchBrand(brand) {
     }
   }
 
+  if (process.argv.includes('--summary')) {
+    const bad = rows.filter(r => r.uncoveredModels > 0);
+    const total = rows.reduce((s, r) => s + r.expected, 0);
+    const filled = rows.reduce((s, r) => s + r.priced, 0);
+    console.log('nonzero gaps:', bad.length, '| uncovered total:', bad.reduce((s, r) => s + r.uncoveredModels, 0));
+    bad.forEach(r => console.log(`${r.brand} ${r.country} ${r.category} 未采集=${r.uncoveredModels} 填充率=${r.fillPct}%`));
+    console.log('整体填充率', (filled / total * 100).toFixed(1) + '%');
+    return;
+  }
   rows.sort((a, b) => (a.brand === b.brand ? b.priced - a.priced : a.brand.localeCompare(b.brand)));
   if (process.argv.includes('--json')) { console.log(JSON.stringify(rows)); return; }
 
