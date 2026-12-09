@@ -1366,5 +1366,37 @@
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=CO&langCode=es&country=CO&language=es&siteCode=es_CO"
     },
     "skuCatalog": []
+  },
+  "华为__俄罗斯": {
+    "url": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/queryMaterialPrice/1000",
+    "method": "POST",
+    "body": {
+      "countryCode": "RU",
+      "languageCode": "ru",
+      "siteCode": "ru_RU",
+      "skuCode": "{sku}",
+      "timeZone": "GMT+03:00"
+    },
+    "headers": {
+      "Origin": "https://consumer.huawei.com",
+      "Referer": "https://consumer.huawei.com/ru/support/sparepart-price/"
+    },
+    "fallbackCategory": "平板",
+    "currency": "RUB",
+    "fxRate": 0.078,
+    "maxSkusPerRun": 60,
+    "catalog": {
+      "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
+      "rootProductId": "CMCG10000001",
+      "categories": [
+        "Ноутбуки",
+        "Планшеты"
+      ],
+      "maxSkus": 60,
+      "maxRequests": 300,
+      "refreshDays": 7,
+      "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=RU&langCode=ru&country=RU&language=ru&siteCode=ru_RU"
+    },
+    "skuCatalog": []
   }
 }

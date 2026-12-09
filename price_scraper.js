@@ -1287,7 +1287,9 @@ async function main() {
       defaultDoorFee: null
     });
   }
+  const targetCountries = String(process.env.TARGET_COUNTRIES || '').split(',').map(s => s.trim()).filter(Boolean);
   for (const profile of profilesToRun) {
+    if (targetCountries.length && !targetCountries.includes(profile.country)) continue;
     if (!isBrandSelected(profile.brand)) continue;
     if (budgetExhausted()) {
       pushLog(`[预算] 已用 ${elapsedSec()}s，跳过剩余 XHR 站点并先落盘`, 'warn');

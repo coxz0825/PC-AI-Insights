@@ -4,6 +4,7 @@ on:
   schedule:
     # 每天北京时间 08:30 自动运行（UTC 00:30）
     # 每月 1 号自动执行 monthly_full 全量刷新与下线归档，其余日期执行 daily_missing 补抓缺漏
+    - cron: '30 21 * * *'
     - cron: '30 0 * * *'
   workflow_dispatch:
     inputs:
