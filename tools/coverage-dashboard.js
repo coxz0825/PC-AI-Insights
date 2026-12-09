@@ -53,11 +53,14 @@ async function fetchBrand(brand) {
     // 聚合：国家 → 部件集合 / 机型集合 / 已核验键
     const byCountry = {};
     const byCountryPriced = {};
+    const anyKey = {};
     const archivedByKey = {};
     for (const [k, v] of Object.entries(part)) {
       const p = parseKey(k);
       if (!p || !v) continue;
       const hidden = HIDDEN.has(v.priceStatus);
+      anyKey[p.country] = anyKey[p.country] || new Set();
+      anyKey[p.country].add(p.model);
       const ck = p.country + '|' + (v.category || '');
       archivedByKey[ck] = archivedByKey[ck] || new Set();
       if (hidden) { archivedByKey[ck].add(p.model); continue; }
@@ -76,10 +79,10 @@ async function fetchBrand(brand) {
         uncoveredModels: (() => {
             const known = modelsByBrandCat[brand + '|' + c.category] || [];
             const soldHere = known.filter(x => (x.countries || []).includes(c.country));
-            const countrySet = byCountryPriced[c.country] || new Set();
+            const countrySet = anyKey[c.country] || new Set();
             const missing = soldHere.filter(x => {
                 const sn = x.name.replace(/[.#$\[\]\/]/g, '_');
-                if (c.pricedModels.has(sn) || countrySet.has(sn)) return false;
+                if (countrySet.has(sn)) return false;
                 if (archSet.has(sn)) return false;
                 if (unpublished.has(sanitize(`${brand}__${x.name}__${c.country}`))) return false;
                 return true;
