@@ -447,7 +447,7 @@
                                             <template v-else-if="row.cells[c.name]?.priceCny">
                                                 <div class="font-black text-emerald-700">¥{{ row.cells[c.name].priceCny }}</div>
                                                 <div class="text-[10px] text-slate-400">{{ row.cells[c.name].currency }} {{ row.cells[c.name].origPrice }}</div>
-                                                <a :href="row.cells[c.name].sourceUrl" target="_blank" class="text-[10px] text-sky-600 hover:underline">🏛 官网</a>
+                                                <a :href="row.cells[c.name].sourceUrl || getOfficialPortalUrl(row.cells[c.name].brand || pmMatrixSelectedBrand, c.name)" target="_blank" class="text-[10px] text-sky-600 hover:underline">🏛 官网</a>
                                             </template>
                                             <template v-else><span class="text-[10px] text-amber-500 font-bold">待抓取</span></template>
                                         </td>
@@ -871,7 +871,7 @@
                                                     <div class="truncate" :title="row.gapIssue.effortsMade">{{ row.gapIssue.effortsMade }}</div>
                                                 </div>
                                                 <div v-else-if="row.priceCny" class="text-[10px] text-emerald-700 font-bold">
-                                                    <a :href="row.sourceUrl" target="_blank" class="hover:underline">🏛 官网已核验</a>
+                                                    <a :href="row.sourceUrl || getOfficialPortalUrl(row.brand, row.country)" target="_blank" class="hover:underline">🏛 官网已核验</a>
                                                 </div>
                                                 <div v-else class="text-[10px] text-slate-400">
                                                     <a :href="row.sourceUrl || getOfficialPortalUrl(row.brand, row.country)" target="_blank" class="text-sky-600 hover:underline">🔗 官网入口</a>

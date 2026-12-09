@@ -53,8 +53,7 @@ async function flush(rows, state, url, counters) {
     map[key] = {
       category: r.category, model: r.model, part: r.part, rawPartName: r.rawPart,
       priceCny: r.price, origPrice: r.price, currency: 'CNY', taxIncluded: true,
-      laborFee: r.labor, doorFee: null, sourceUrl: 'https://www.honor.com/cn/support/sparepart-price/',
-      note: `荣耀官网备件价（${r.rawPart}）`, lastCheckedAt: today,
+      laborFee: r.labor, doorFee: null, note: `荣耀官网备件价（${r.rawPart}）`, lastCheckedAt: today,
       historyAnchors: anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors
     };
     const m = models.find(x => x.brand === '荣耀' && x.name === r.model);

@@ -59,8 +59,7 @@ async function flush(rows, state, url, counters) {
     map[key] = {
       category: r.category, model: r.model, part: r.part, rawPartName: r.rawPart,
       priceCny: r.price, origPrice: r.price, currency: 'CNY', taxIncluded: true,
-      laborFee: r.labor, doorFee: null, sourceUrl: 'https://support.oppo.com/cn/spare-parts-price/',
-      note: `OPPO 官方备件价（${r.rawPart}）`, lastCheckedAt: today,
+      laborFee: r.labor, doorFee: null, note: `OPPO 官方备件价（${r.rawPart}）`, lastCheckedAt: today,
       historyAnchors: anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors
     };
     const m = models.find(x => x.brand === r.brand && x.name === r.model);

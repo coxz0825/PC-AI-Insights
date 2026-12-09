@@ -51,8 +51,7 @@ async function flush(rows, state, url, counters) {
     map[key] = {
       category: '笔记本', model: r.model, part: r.part, rawPartName: r.rawPart,
       priceCny: r.price, origPrice: r.price, currency: 'CNY', taxIncluded: true,
-      laborFee: null, doorFee: null, sourceUrl: 'https://www.asus.com.cn/support/parts-quotation/',
-      note: `华硕官网零件价（${r.rawPart}）`, lastCheckedAt: today,
+      laborFee: null, doorFee: null, note: `华硕官网零件价（${r.rawPart}）`, lastCheckedAt: today,
       historyAnchors: anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors
     };
     const m = models.find(x => x.brand === '华硕' && x.name === r.model);
