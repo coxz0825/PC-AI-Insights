@@ -1805,7 +1805,7 @@ const App = {
 
         watch([pmCustomModels, pmOfflineModels, pmCalibratedMap, pmPortalRegistry, pmGapIssues], rebuildPmRecords, { deep: true, immediate: true });
         // 调试钩子：便于核对国家/记录构成（只读）
-        window.__pmDebug = () => ({ rows: pmRecords.value.length, countries: [...new Set(pmRecords.value.map(r => r.country))] });
+        window.__pmDebug = () => ({ rows: pmRecords.value.length, countries: [...new Set(pmRecords.value.map(r => r.country))], odd: pmRecords.value.filter(r => String(r.country || '').startsWith('_')).slice(0, 6).map(r => ({ brand: r.brand, model: r.model, country: r.country, part: r.part, rowKey: r.rowKey })) });
 
         const filteredPmRecords = computed(() => {
             const kw = (pmFilter.keyword || '').trim().toLowerCase();
