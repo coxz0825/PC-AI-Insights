@@ -75,7 +75,13 @@ async function fetchBrand(brand) {
         uncoveredModels: (() => {
             const known = modelsByBrandCat[brand + '|' + c.category] || [];
             const soldHere = known.filter(x => (x.countries || []).includes(c.country));
-            const missing = soldHere.filter(x => !c.pricedModels.has(x.name.replace(/[.#$\[\]\/]/g, '_')) && !unpublished.has(sanitize(`${brand}__${x.name}__${c.country}`)));
+            const missing = soldHere.filter(x => {
+                const sn = x.name.replace(/[.#$\[\]\/]/g, '_');
+                if (c.pricedModels.has(sn)) return false;
+                if (archSet.has(sn)) return false;
+                if (unpublished.has(sanitize(`${brand}__${x.name}__${c.country}`))) return false;
+                return true;
+            });
             return missing.length;
         })(),
         parts: c.parts.size,
