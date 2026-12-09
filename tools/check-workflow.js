@@ -78,6 +78,24 @@ function checkFile(file) {
     }
   }
 
+  // 4) cron 校验：缩进一致、引号包裹、5 段表达式
+  const schedIdx = rows.findIndex(r => r.indent === 2 && /^schedule:/.test(r.text));
+  if (schedIdx >= 0) {
+    const crons = [];
+    for (let i = schedIdx + 1; i < rows.length && rows[i].indent > 2; i++) {
+      if (/^- cron:/.test(rows[i].text)) crons.push(rows[i]);
+    }
+    if (!crons.length) errors.push('schedule: 下没有 cron 条目');
+    const indents = new Set(crons.map(c => c.indent));
+    if (indents.size > 1) errors.push('cron 条目缩进不一致：' + [...indents].join('/') + '（应全部为 4 空格）');
+    for (const c of crons) {
+      const m = c.text.match(/^- cron:\s*['"]([^'"]+)['"]/);
+      if (!m) { errors.push('第 ' + c.no + ' 行：cron 未用引号包裹'); continue; }
+      const fields = m[1].trim().split(/\s+/);
+      if (fields.length !== 5) errors.push('第 ' + c.no + ' 行：cron 应为 5 段，实际 ' + fields.length + ' 段（' + m[1] + '）');
+    }
+  }
+
   return { file, errors };
 }
 
