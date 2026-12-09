@@ -28,7 +28,13 @@ const REGIONS = [
   { region: 'de', host: 'https://par-sow-cms.oppo.com', country: '德国', currency: 'EUR', fx: 7.85, iso: 'de-DE', lang: 'de' },
   { region: 'it', host: 'https://par-sow-cms.oppo.com', country: '意大利', currency: 'EUR', fx: 7.85, iso: 'it-IT', lang: 'it' },
   { region: 'my', host: 'https://sgp-sow-cms.oppo.com', country: '马来西亚', currency: 'MYR', fx: 1.65, iso: 'en-MY', lang: 'en' },
-  { region: 'ae', host: 'https://sgp-sow-cms.oppo.com', country: '阿联酋', currency: 'AED', fx: 1.98, iso: 'en-AE', lang: 'en' }
+  { region: 'ae', host: 'https://sgp-sow-cms.oppo.com', country: '阿联酋', currency: 'AED', fx: 1.98, iso: 'en-AE', lang: 'en' },
+  { region: 'ph', host: 'https://sgp-sow-cms.oppo.com', country: '菲律宾', currency: 'PHP', fx: 0.123, iso: 'en-PH', lang: 'en' },
+  { region: 'sa', host: 'https://sgp-sow-cms.oppo.com', country: '沙特', currency: 'SAR', fx: 1.91, iso: 'ar-SA', lang: 'ar' },
+  { region: 'tr', host: 'https://sgp-sow-cms.oppo.com', country: '土耳其', currency: 'TRY', fx: 0.22, iso: 'tr-TR', lang: 'tr' },
+  { region: 'jp', host: 'https://sgp-sow-cms.oppo.com', country: '日本', currency: 'JPY', fx: 0.048, iso: 'ja-JP', lang: 'ja' },
+  { region: 'mx', host: 'https://sgp-sow-cms.oppo.com', country: '墨西哥', currency: 'MXN', fx: 0.42, iso: 'es-MX', lang: 'es' },
+  { region: 'co', host: 'https://sgp-sow-cms.oppo.com', country: '哥伦比亚', currency: 'COP', fx: 0.0018, iso: 'es-CO', lang: 'es' }
 ];
 
 const PART_MAP = [
