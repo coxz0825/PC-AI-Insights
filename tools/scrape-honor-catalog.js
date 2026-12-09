@@ -16,11 +16,11 @@ const H = {
   'Accept': 'application/json', 'Content-Type': 'application/json'
 };
 const REGIONS = [
-  { key: 'cn', host: 'https://selfservice-cn.honor.com', country: '中国', currency: 'CNY', fx: 1, lang: 'zh-cn', site: 'zh_CN_X', startLevel: 'lv2', root: 'CMCG10000001', cats: /平板|笔记本|MagicBook|MateBook|Tablet/i },
-  { key: 'fr', host: 'https://selfservice-eu.honor.com', country: '法国', currency: 'EUR', fx: 7.85, lang: 'fr', site: 'fr_FR_X', startLevel: 'lv3', root: '', cats: /Tablette|MagicBook|Ordinateur|Laptop|Notebook/i },
-  { key: 'de', host: 'https://selfservice-eu.honor.com', country: '德国', currency: 'EUR', fx: 7.85, lang: 'de', site: 'de_DE_X', startLevel: 'lv3', root: '', cats: /Tablet|MagicBook|Notebook|Laptop/i },
-  { key: 'es', host: 'https://selfservice-eu.honor.com', country: '西班牙', currency: 'EUR', fx: 7.85, lang: 'es', site: 'es_ES_X', startLevel: 'lv3', root: '', cats: /Tableta|Tablet|MagicBook|Ordenador/i },
-  { key: 'it', host: 'https://selfservice-eu.honor.com', country: '意大利', currency: 'EUR', fx: 7.85, lang: 'it', site: 'it_IT_X', startLevel: 'lv3', root: '', cats: /Tablet|MagicBook|Notebook/i }
+  { key: 'cn', host: 'https://selfservice-cn.honor.com', country: '中国', currency: 'CNY', fx: 1, lang: 'zh-cn', site: 'zh_CN_X', tz: 'GMT+08:00', startLevel: 'lv3', root: '', cats: /平板|笔记本|MagicBook|MateBook|Tablet/i },
+  { key: 'fr', host: 'https://selfservice-eu.honor.com', country: '法国', currency: 'EUR', fx: 7.85, lang: 'fr', site: 'fr_FR_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tablette|MagicBook|Ordinateur|Laptop|Notebook/i },
+  { key: 'de', host: 'https://selfservice-eu.honor.com', country: '德国', currency: 'EUR', fx: 7.85, lang: 'de', site: 'de_DE_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tablet|MagicBook|Notebook|Laptop/i },
+  { key: 'es', host: 'https://selfservice-eu.honor.com', country: '西班牙', currency: 'EUR', fx: 7.85, lang: 'es', site: 'es_ES_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tableta|Tablet|MagicBook|Ordenador/i },
+  { key: 'it', host: 'https://selfservice-eu.honor.com', country: '意大利', currency: 'EUR', fx: 7.85, lang: 'it', site: 'it_IT_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tablet|MagicBook|Notebook/i }
 ];
 
 const CTX = (reg) => `sparePartFlag=Y&channelCode=MYHONORWEB&countryCode=${reg.key.toUpperCase()}&langCode=${reg.lang}&country=${reg.key.toUpperCase()}&language=${reg.lang}&siteCode=${reg.site}`;
@@ -54,7 +54,7 @@ const list = async (reg, level, pid) => {
 const price = async (reg, sku) => {
   const r = await fetch(`${reg.host}/ccpcmd/services/dispatch/secured/CCPC/EN/cspm/servicePrice/1000`, {
     method: 'POST', headers: H,
-    body: JSON.stringify({ countryCode: reg.key.toUpperCase(), languageCode: reg.lang, timeZone: 'GMT+01:00', skuCode: sku })
+    body: JSON.stringify({ countryCode: reg.key.toUpperCase(), languageCode: reg.lang, timeZone: reg.tz || 'GMT+01:00', skuCode: sku })
   });
   const j = await r.json();
   return (j.responseData && j.responseData.itemTypeInfoList) || [];
