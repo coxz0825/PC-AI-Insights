@@ -27,7 +27,8 @@
     "audit": "node tools/audit-data.js",
     "coverage": "node tools/coverage-matrix.js",
     "merge:dups": "node tools/merge-dup-models.js",
-    "coverage:dashboard": "node tools/coverage-dashboard.js"
+    "coverage:dashboard": "node tools/coverage-dashboard.js",
+    "mark:unpublished": "node tools/mark-unpublished.js"
   },
   "engines": {
     "node": ">=18"

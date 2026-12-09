@@ -5,6 +5,7 @@ const APP_ID = process.env.SAFE_APP_ID || '1_676319801033_web_fe725fd11529ebef88
 const BASE = `${DB}/artifacts/${APP_ID}/priceMonitor`;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const BRANDS = ['华为', 'Apple', '小米', '联想', '荣耀', 'OPPO', 'vivo', '一加', 'realme', '华硕'];
+const sanitize = (s) => String(s).replace(/[.#$\[\]\/]/g, '_');
 const HIDDEN = new Set(['merged', 'legacy', 'superseded', 'unavailable', 'placeholder']);
 
 const parseKey = (k) => {
@@ -28,6 +29,11 @@ async function fetchBrand(brand) {
 }
 
 (async () => {
+  const unpublished = new Set();
+  try {
+    const um = await (await fetch(`${BASE}/unavailableModels.json?shallow=true`)).json() || {};
+    Object.keys(um).forEach(k => unpublished.add(k));
+  } catch (_) {}
   const modelsByBrandCat = {};
   try {
     const cm = await (await fetch(`${BASE}/customModels.json`)).json();
@@ -46,11 +52,14 @@ async function fetchBrand(brand) {
     if (!part) { console.log(`${brand}: 读取失败`); continue; }
     // 聚合：国家 → 部件集合 / 机型集合 / 已核验键
     const byCountry = {};
+    const archivedByKey = {};
     for (const [k, v] of Object.entries(part)) {
       const p = parseKey(k);
       if (!p || !v) continue;
-      if (HIDDEN.has(v.priceStatus)) continue;
+      const hidden = HIDDEN.has(v.priceStatus);
       const ck = p.country + '|' + (v.category || '');
+      archivedByKey[ck] = archivedByKey[ck] || new Set();
+      if (hidden) { archivedByKey[ck].add(p.model); continue; }
       const c = byCountry[ck] = byCountry[ck] || { country: p.country, category: v.category || '', parts: new Set(), models: new Set(), priced: 0, pricedModels: new Set() };
       c.parts.add(p.part);
       c.models.add(p.model);
@@ -59,19 +68,25 @@ async function fetchBrand(brand) {
     const knownModels = 0;
     for (const [ck, c] of Object.entries(byCountry)) {
       const expected = c.models.size * c.parts.size;
+      const archSet = archivedByKey[ck] || new Set();
       rows.push({
         brand, country: c.country, category: c.category,
         models: c.models.size,
         uncoveredModels: (() => {
             const known = modelsByBrandCat[brand + '|' + c.category] || [];
             const soldHere = known.filter(x => (x.countries || []).includes(c.country));
-            const missing = soldHere.filter(x => !c.pricedModels.has(x.name));
+            const missing = soldHere.filter(x => !c.pricedModels.has(x.name) && !unpublished.has(sanitize(`${brand}__${x.name}__${c.country}`)));
             return missing.length;
         })(),
         parts: c.parts.size,
         expected,
         priced: c.priced,
-        fillPct: expected ? Math.round((c.priced / expected) * 100) : 0
+        fillPct: expected ? Math.round((c.priced / expected) * 100) : 0,
+        archivedOnly: (() => {
+            const known = modelsByBrandCat[brand + '|' + c.category] || [];
+            const soldHere = known.filter(x => (x.countries || []).includes(c.country));
+            return soldHere.filter(x => archSet.has(x.name) && !c.pricedModels.has(x.name)).length;
+        })()
       });
     }
   }
@@ -79,11 +94,11 @@ async function fetchBrand(brand) {
   rows.sort((a, b) => (a.brand === b.brand ? b.priced - a.priced : a.brand.localeCompare(b.brand)));
   if (process.argv.includes('--json')) { console.log(JSON.stringify(rows)); return; }
 
-  console.log('品牌    国家        品类    机型  未采集机型  部件  应有槽位  已核验   填充率');
+  console.log('品牌    国家        品类    机型  未采集 已归档  部件  应有槽位  已核验   填充率');
   for (const r of rows) {
     console.log(
       r.brand.padEnd(6) + r.country.padEnd(10) + r.category.padEnd(6) +
-      String(r.models).padStart(4) + String(r.uncoveredModels).padStart(10) +
+      String(r.models).padStart(4) + String(r.uncoveredModels).padStart(7) + String(r.archivedOnly).padStart(7) +
       String(r.parts).padStart(6) + String(r.expected).padStart(10) +
       String(r.priced).padStart(8) + (r.fillPct + '%').padStart(8)
     );
