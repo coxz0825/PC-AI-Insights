@@ -1215,7 +1215,9 @@ async function main() {
       return 'unchanged';
     }
 
-    const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
+    const anchors = Array.isArray(prev?.historyAnchors)
+      ? [...prev.historyAnchors]
+      : (Array.isArray(prev?.h) ? prev.h.map(pair => ({ date: pair[0], priceCny: pair[1], origPrice: pair[1], currency: item.currency || 'CNY' })) : []);
     if (anchors.length === 0 && item.launchPriceCny && Number(item.launchPriceCny) !== Number(item.priceCny)) {
       anchors.push({
         date: '上市首发',
@@ -1247,8 +1249,9 @@ async function main() {
       minPriceCny: allPrices.length ? Math.min(...allPrices) : Number(item.priceCny),
       maxPriceCny: allPrices.length ? Math.max(...allPrices) : Number(item.priceCny),
       lastCheckedAt: dateInfo.dateStr,
-      historyAnchors: anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors
+      h: (anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors).map(a => [a.date, a.priceCny])
     };
+    delete calibratedMap[key].historyAnchors;
     changedCount++;
     return 'changed';
   }
