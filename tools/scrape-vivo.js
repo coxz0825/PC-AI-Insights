@@ -46,7 +46,7 @@ async function flush(rows, state, url, counters) {
   for (const r of rows) {
     const key = `vivo__${r.model}__中国__${r.part}`.replace(/[.#$\[\]/]/g, '_');
     const prev = map[key];
-    const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
+    const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : (Array.isArray(prev?.h) ? prev.h.map(pair => ({ date: pair[0], priceCny: pair[1] })) : []);
     if (!prev || Number(prev.priceCny) !== r.price) {
       anchors.push({ date: today, quarter: '2026Q4', priceCny: r.price, origPrice: r.price, currency: 'CNY', note: prev ? `价格变动 (${prev.priceCny} -> ${r.price})` : 'vivo 官方零配件价首次归档' });
       counters.changed++;
@@ -55,7 +55,7 @@ async function flush(rows, state, url, counters) {
       category: r.category, model: r.model, part: r.part, rawPartName: r.rawPart,
       priceCny: r.price, origPrice: r.price, currency: 'CNY', taxIncluded: true,
       laborFee: r.labor, doorFee: null, note: `vivo 官方零配件价（${r.rawPart}）`, lastCheckedAt: today,
-      historyAnchors: anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors
+      h: (anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors).map(a => [a.date, a.priceCny])
     };
     const m = models.find(x => x.brand === 'vivo' && x.name === r.model);
     if (m) { if (!Array.isArray(m.parts)) m.parts = []; if (!m.parts.includes(r.part)) m.parts.push(r.part); }

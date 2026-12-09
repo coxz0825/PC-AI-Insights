@@ -43,7 +43,7 @@ async function flush(rows, state, url, counters) {
   for (const r of rows) {
     const key = `华硕__${r.model}__中国__${r.part}`.replace(/[.#$\[\]/]/g, '_');
     const prev = map[key];
-    const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
+    const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : (Array.isArray(prev?.h) ? prev.h.map(pair => ({ date: pair[0], priceCny: pair[1] })) : []);
     if (!prev || Number(prev.priceCny) !== r.price) {
       anchors.push({ date: today, quarter: '2026Q4', priceCny: r.price, origPrice: r.price, currency: 'CNY', note: prev ? `价格变动 (${prev.priceCny} -> ${r.price})` : '华硕官网零件价首次归档' });
       counters.changed++;
@@ -52,7 +52,7 @@ async function flush(rows, state, url, counters) {
       category: '笔记本', model: r.model, part: r.part, rawPartName: r.rawPart,
       priceCny: r.price, origPrice: r.price, currency: 'CNY', taxIncluded: true,
       laborFee: null, doorFee: null, note: `华硕官网零件价（${r.rawPart}）`, lastCheckedAt: today,
-      historyAnchors: anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors
+      h: (anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors).map(a => [a.date, a.priceCny])
     };
     const m = models.find(x => x.brand === '华硕' && x.name === r.model);
     if (m) { if (!Array.isArray(m.parts)) m.parts = []; if (!m.parts.includes(r.part)) m.parts.push(r.part); }

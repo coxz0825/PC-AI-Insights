@@ -40,12 +40,12 @@ async function flush(rows, state, url, counters) {
   for (const r of rows) {
     const key = `荣耀__${r.model}__中国__${r.part}`.replace(/[.#$\[\]/]/g, '_');
     const prev = map[key];
-    const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : [];
+    const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : (Array.isArray(prev?.h) ? prev.h.map(pair => ({ date: pair[0], priceCny: pair[1] })) : []);
     if (!prev || Number(prev.priceCny) !== r.price) {
       anchors.push({ date: today, quarter: '2026Q4', priceCny: r.price, origPrice: r.price, currency: 'CNY', note: prev ? `价格变动 (${prev.priceCny} -> ${r.price})` : '荣耀官网备件价首次归档' });
       counters.changed++;
     }
-    map[key] = { category: r.category, model: r.model, part: r.part, rawPartName: r.rawPart, priceCny: r.price, origPrice: r.price, currency: 'CNY', taxIncluded: true, laborFee: r.labor, doorFee: null, note: `荣耀官网备件价（${r.rawPart}）`, lastCheckedAt: today, historyAnchors: anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors };
+    map[key] = { category: r.category, model: r.model, part: r.part, rawPartName: r.rawPart, priceCny: r.price, origPrice: r.price, currency: 'CNY', taxIncluded: true, laborFee: r.labor, doorFee: null, note: `荣耀官网备件价（${r.rawPart}）`, lastCheckedAt: today, h: (anchors.length > 12 ? [anchors[0], ...anchors.slice(-11)] : anchors).map(a => [a.date, a.priceCny]) };
     const m = models.find(x => x.brand === '荣耀' && x.name === r.model);
     if (m) { if (!Array.isArray(m.parts)) m.parts = []; if (!m.parts.includes(r.part)) m.parts.push(r.part); }
     else models.push({ id: `hn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, brand: '荣耀', category: r.category, name: r.model, availableCountries: ['中国'], parts: [r.part], source: 'official-catalog', isOffline: false });

@@ -3092,7 +3092,7 @@ ${form.rawText.slice(0, 6000)}
                         if (Array.isArray(val.customBrands)) pmCustomBrands.value = val.customBrands;
                         if (Array.isArray(val.customModels)) pmCustomModels.value = val.customModels;
                         if (Array.isArray(val.offlineModels)) pmOfflineModels.value = val.offlineModels;
-                        if (val.calibratedMap) pmCalibratedMap.value = { ...getSeedVerifiedPrices(), ...val.calibratedMap };
+                        if (val.calibratedMap) pmCalibratedMap.value = { ...getSeedVerifiedPrices(), ...normalizeMap(val.calibratedMap) };
                         if (val.healthOverrides) pmHealthOverrides.value = val.healthOverrides;
                         if (val.dailyChecks) pmDailyChecks.value = val.dailyChecks;
                         if (Array.isArray(val.modelRequests)) pmModelRequests.value = val.modelRequests;
@@ -3105,6 +3105,14 @@ ${form.rawText.slice(0, 6000)}
                     }
                     cloudStatus.value = 'connected';
                 };
+                // 历史锚点压缩存储：行内 h=[[日期, 价格],...]，读取时展开
+                const normalizeRow = (r) => {
+                    if (r && Array.isArray(r.h) && !r.historyAnchors) {
+                        r.historyAnchors = r.h.map(pair => ({ date: pair[0], priceCny: pair[1], origPrice: pair[1], currency: 'CNY' }));
+                    }
+                    return r;
+                };
+                const normalizeMap = (obj) => Object.fromEntries(Object.entries(obj || {}).map(([k, v]) => [k, normalizeRow(v)]));
                 const pmRestBase = `https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app/artifacts/${safeAppId}/priceMonitor`;
                 const getChild = async (name) => {
                     try { const r = await fetch(`${pmRestBase}/${name}.json`, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (_) { return null; }
@@ -3138,7 +3146,7 @@ ${form.rawText.slice(0, 6000)}
                                     const keys = chunk ? Object.keys(chunk) : [];
                                     const fresh = cursor ? keys.filter(k => k !== cursor) : keys;
                                     if (!fresh.length) break;
-                                    Object.assign(merged, chunk);
+                                    Object.assign(merged, normalizeMap(chunk));
                                     pmCalibratedMap.value = { ...merged };
                                     if (keys.length < 2500) break;
                                     cursor = keys[keys.length - 1];
