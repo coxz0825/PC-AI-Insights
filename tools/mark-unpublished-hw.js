@@ -38,12 +38,13 @@ const list = async (level, pid) => {
 (async () => {
   const existing = new Set();
   const keys = Object.keys(await (await fetch(`${BASE}/calibratedMap.json?shallow=true`)).json() || {});
-  for (const k of keys) { const p = parseKey(k); if (p && p.brand === '华为' && p.country === country) existing.add(p.model); }
+  for (const k of keys) { const p = parseKey(k); if (p && p.brand === '华为' && p.country === country) existing.add(sanitize(p.model)); }
 
   // 目录遍历：lv2 → 每个分类 lv3 → lv4 → lv5 → lv6
   const skus = [];
   const lv2 = await list('lv2', cfg.catalog.rootProductId);
-  const roots = lv2.length ? lv2 : [{ productId: '' }];
+  const cats = Array.isArray(cfg.catalog.categories) && cfg.catalog.categories.length ? cfg.catalog.categories : null;
+  const roots = (lv2.length ? lv2 : [{ productId: '' }]).filter(x => !cats || cats.some(c => String(x.displayName || '').includes(c)));
   for (const cat of roots) {
     const series = await list('lv3', cat.productId);
     for (const s of series) {
@@ -60,7 +61,7 @@ const list = async (level, pid) => {
   }
   console.log(`${country}: 目录 SKU ${skus.length}`);
 
-  const missing = skus.filter(x => x.model && !existing.has(x.model));
+  const missing = skus.filter(x => x.model && !existing.has(sanitize(x.model)));
   console.log(`${country}: 缺价机型候选 ${missing.length}，本轮处理 ${Math.min(MAX, missing.length)}`);
 
   let empty = 0, priced = 0, failed = 0;
