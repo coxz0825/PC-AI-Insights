@@ -40,7 +40,7 @@ async function fetchBrand(brand) {
   const issues = [];
   let active = 0, hidden = 0, noH = 0, badH = 0, unsorted = 0, zero = 0, stale = 0, unknownPart = 0;
   const partCount = {};
-  const modelNames = new Map();
+  const modelNames = new Map(); // norm -> Set(原始写法)
   for (const { key, row } of rows) {
     if (!row) continue;
     if (row.priceStatus && row.priceStatus !== 'active') { hidden++; continue; }
@@ -59,10 +59,12 @@ async function fetchBrand(brand) {
     if (part && !EXPECTED.has(part) && !part.startsWith('AppleCare+·')) unknownPart++;
     const model = key.split('__')[1];
     const norm = model.toLowerCase().replace(/\s+/g, ' ');
-    modelNames.set(norm, (modelNames.get(norm) || 0) + 1);
+    if (!modelNames.has(norm)) modelNames.set(norm, new Set());
+    modelNames.get(norm).add(model);
   }
 
-  const dupModels = [...modelNames.entries()].filter(([, n]) => n > 1 && n < 3).length;
+  const dupGroups = [...modelNames.entries()].filter(([, set]) => set.size > 1);
+  const dupModels = dupGroups.length;
 
   if (noH || badH || unsorted) issues.push(`历史数组异常：缺 h ${noH}，坏数据 ${badH}，乱序 ${unsorted}`);
   if (zero) issues.push(`零/空价格：${zero} 行`);
