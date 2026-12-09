@@ -87,6 +87,13 @@ jobs:
           node tools/scrape-xiaomi.js 40 电脑办公 $START --write
         continue-on-error: true
 
+      - name: 7.5 数据体检
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/audit-data.js
+        continue-on-error: true
+
       - name: 8. 云端快照备份
         env:
           FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
