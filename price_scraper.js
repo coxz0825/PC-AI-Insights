@@ -603,7 +603,9 @@ function extractApplePricing(payload, ctx, dateInfo) {
   const seen = new Set();
   const walk = (node) => {
     if (!node || typeof node !== 'object') return;
-    const title = String(node.product_loc_title || node.product_eng_title || '').trim();
+    // 跨国比价用英文标题作为统一机型名（各国本地化标题只作展示），否则同一机型在不同国家会被当成不同型号
+    const title = String(node.product_eng_title || node.product_loc_title || '').trim();
+    const localTitle = String(node.product_loc_title || '').trim();
     const services = Array.isArray(node.services) ? node.services : [];
     if (title && services.length) {
       const category = /ipad|平板/i.test(title) ? '平板'
@@ -623,6 +625,8 @@ function extractApplePricing(payload, ctx, dateInfo) {
           country: ctx.country,
           category,
           model: title,
+          modelLocal: localTitle || title,
+          modelKey: node.product_tag_id || '',
           part,
           rawPartName: svc.serviceLabel,
           priceCny: Math.round(price * (ctx.fxRate || 1) * 100) / 100,
