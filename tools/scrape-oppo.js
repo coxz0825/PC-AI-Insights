@@ -40,6 +40,10 @@ const PART_MAP = [
   [/扬声器|haut-parleur|lautsprecher|altavoz|altoparlante|speaker/i, '扬声器/麦克风'],
   [/键盘|clavier|tastatur|tastiera|keyboard/i, '键盘/C壳'],
   [/风扇|ventilateur|lüfter|ventola|fan/i, '风扇/散热模组'],
+  [/plateau de carte|tiroir sim|sim tray|卡托/i, '卡托'],
+  [/touches|boutons|buttons|按键/i, '按键'],
+  [/carte d'antenne|antenne|antenna|天线/i, '天线板'],
+  [/vitre arrière|back glass|后玻璃/i, '后盖/外壳'],
   [/充电|尾插|副板|数据线|connecteur|charge|conector/i, '充电口/小板']
 ];
 const mapPart = (name) => {
