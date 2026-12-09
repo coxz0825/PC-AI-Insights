@@ -1240,15 +1240,23 @@ async function main() {
         note: '产品上市起始基准价'
       });
     }
-    anchors.push({
-      date: dateInfo.dateStr,
-      quarter: dateInfo.quarter,
-      priceCny: Number(item.priceCny),
-      origPrice: Number(item.origPrice ?? item.priceCny),
-      currency: item.currency || 'CNY',
-      devicePromoPriceCny: item.devicePromoPriceCny ? Number(item.devicePromoPriceCny) : null,
-      note: prev ? `价格变动 (${prev.priceCny} -> ${item.priceCny})` : (item.note || '首次官网核验归档')
-    });
+    const sameDayAnchor = anchors.find(a => a.date === dateInfo.dateStr);
+    if (sameDayAnchor) {
+      // 同一天多次抓取只保留一条当日锚点，避免历史数组被重复日期灌满
+      sameDayAnchor.priceCny = Number(item.priceCny);
+      sameDayAnchor.origPrice = Number(item.origPrice ?? item.priceCny);
+      sameDayAnchor.note = prev ? `价格变动 (${prev.priceCny} -> ${item.priceCny})` : (item.note || '首次官网核验归档');
+    } else {
+      anchors.push({
+        date: dateInfo.dateStr,
+        quarter: dateInfo.quarter,
+        priceCny: Number(item.priceCny),
+        origPrice: Number(item.origPrice ?? item.priceCny),
+        currency: item.currency || 'CNY',
+        devicePromoPriceCny: item.devicePromoPriceCny ? Number(item.devicePromoPriceCny) : null,
+        note: prev ? `价格变动 (${prev.priceCny} -> ${item.priceCny})` : (item.note || '首次官网核验归档')
+      });
+    }
 
     const allPrices = anchors.map(a => Number(a.priceCny)).filter(v => v > 0);
     // 精简落库：去掉每行冗余字段（xhrEndpoint/verifiedAt/sourceLevel），只留前端真正会用的

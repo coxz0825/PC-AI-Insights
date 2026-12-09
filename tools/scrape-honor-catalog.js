@@ -68,7 +68,10 @@ async function flush(rows, state, url, counters) {
     const key = `荣耀__${r.model}__${r.country}__${r.part}`.replace(/[.#$\[\]/]/g, '_');
     const prev = map[key];
     const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : (Array.isArray(prev?.h) ? prev.h.map(pair => ({ date: pair[0], priceCny: pair[1] })) : []);
-    if (!prev || Number(prev.priceCny) !== r.priceCny) {
+    const sameDay = anchors.find(a => a.date === today);
+    if (sameDay) {
+      if (Number(sameDay.priceCny) !== r.priceCny) { sameDay.priceCny = r.priceCny; sameDay.origPrice = r.price; counters.changed++; }
+    } else if (!prev || Number(prev.priceCny) !== r.priceCny) {
       anchors.push({ date: today, quarter: '2026Q4', priceCny: r.priceCny, origPrice: r.price, currency: r.currency, note: prev ? `价格变动 (${prev.priceCny} -> ${r.priceCny})` : '荣耀官网备件价首次归档' });
       counters.changed++;
     }

@@ -66,14 +66,23 @@ async function post(host, p, body) {
 
 async function flush(rows, state, url, counters) {
   if (!rows.length) return;
+  const byKey = new Map();
+  for (const r of rows) { const kk = r.brand + '__' + r.model + '__' + r.country + '__' + r.part; if (!byKey.has(kk)) byKey.set(kk, []); byKey.get(kk).push(r); }
+  const dedupRows = [];
+  for (const list of byKey.values()) dedupRows.push(list[list.length - 1]);
+  rows = dedupRows;
   const map = state.calibratedMap || {};
   const models = Array.isArray(state.customModels) ? state.customModels : [];
   for (const r of rows) {
     const key = `${r.brand}__${r.model}__${r.country}__${r.part}`.replace(/[.#$\[\]/]/g, '_');
     const prev = map[key];
     const anchors = Array.isArray(prev?.historyAnchors) ? [...prev.historyAnchors] : (Array.isArray(prev?.h) ? prev.h.map(pair => ({ date: pair[0], priceCny: pair[1] })) : []);
-    if (!prev || Number(prev.priceCny) !== r.priceCny) {
-      anchors.push({ date: today, quarter: '2026Q4', priceCny: r.priceCny, origPrice: r.price, currency: r.currency, note: prev ? `价格变动 (${prev.priceCny} -> ${r.priceCny})` : 'OPPO 官网备件价首次归档' });
+    const sameDay = anchors.find(a => a.date === today);
+    if (sameDay) {
+      // 同一天多次抓取（或同部件多 SKU）只保留一条当日锚点
+      if (Number(sameDay.priceCny) !== r.priceCny) { sameDay.priceCny = r.priceCny; sameDay.origPrice = r.price; counters.changed++; }
+    } else if (!prev || Number(prev.priceCny) !== r.priceCny) {
+      anchors.push({ date: today, quarter: '2026Q4', priceCny: r.priceCny, origPrice: r.price, currency: r.currency, note: prev ? `价格变动 (${prev.priceCny} -> ${r.priceCny})` : '官网备件价首次归档' });
       counters.changed++;
     }
     map[key] = {
