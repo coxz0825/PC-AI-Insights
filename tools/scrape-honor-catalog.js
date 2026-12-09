@@ -148,7 +148,12 @@ async function flush(rows, state, url, counters) {
   console.log(`\n共解析 ${rows.length} 条`);
   if (!WRITE) { console.log('演练模式（加 --write 写入云端）'); return; }
   const url = `${DB}/artifacts/${APP_ID}/priceMonitor.json`;
-  const state = await (await fetch(url)).json();
+  let state = null;
+  for (let i = 0; i < 5; i++) {
+    try { const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); state = await r.json(); break; }
+    catch (e) { console.log('  读取云端重试 ' + (i + 1) + ': ' + e.message); await new Promise(res => setTimeout(res, 5000)); }
+  }
+  if (!state) { console.log('⚠ 云端读取失败，本轮跳过写入（下次运行会补上）'); return; }
   const counters = { changed: 0 };
   await flush(rows, state, url, counters);
   console.log(`✅ 已写入云端：变动 ${counters.changed} 条`);
