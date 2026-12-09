@@ -991,7 +991,7 @@
     "fallbackCategory": "平板",
     "currency": "MYR",
     "fxRate": 1.65,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1001,7 +1001,7 @@
         "Monitor",
         "Desktop"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=MY&langCode=en&country=MY&language=en&siteCode=en_MY"
@@ -1025,7 +1025,7 @@
     "fallbackCategory": "平板",
     "currency": "EUR",
     "fxRate": 7.85,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1036,7 +1036,7 @@
         "Monitor",
         "Desktop"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=DE&langCode=de&country=DE&language=de&siteCode=de_DE"
@@ -1060,7 +1060,7 @@
     "fallbackCategory": "平板",
     "currency": "JPY",
     "fxRate": 0.048,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1070,7 +1070,7 @@
         "モニター",
         "デスクトップ"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=JP&langCode=ja&country=JP&language=ja&siteCode=ja_JP"
@@ -1094,7 +1094,7 @@
     "fallbackCategory": "平板",
     "currency": "AED",
     "fxRate": 1.98,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1104,7 +1104,7 @@
         "Monitor",
         "Desktop"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=AE&langCode=en&country=AE&language=en&siteCode=en_AE"
@@ -1128,7 +1128,7 @@
     "fallbackCategory": "平板",
     "currency": "EUR",
     "fxRate": 7.85,
-    "maxSkusPerRun": 60,
+    "maxSkusPerRun": 120,
     "catalog": {
       "baseUrl": "https://ccpce-cn.consumer.huawei.com/ccpcmd/services/dispatch/secured/CCPC/EN/ccpc",
       "rootProductId": "CMCG10000001",
@@ -1136,7 +1136,7 @@
         "MateBook",
         "Tablettes"
       ],
-      "maxSkus": 60,
+      "maxSkus": 120,
       "maxRequests": 400,
       "refreshDays": 7,
       "query": "sparePartFlag=Y&channelCode=WEBSITE&countryCode=FR&langCode=fr&country=FR&language=fr&siteCode=fr_FR"
