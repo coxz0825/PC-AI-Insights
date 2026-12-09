@@ -24,7 +24,8 @@
     "push:api": "node tools/push-via-api.js",
     "scrape:asus": "node tools/scrape-asus.js",
     "scrape:honor:catalog": "node tools/scrape-honor-catalog.js",
-    "audit": "node tools/audit-data.js"
+    "audit": "node tools/audit-data.js",
+    "coverage": "node tools/coverage-matrix.js"
   },
   "engines": {
     "node": ">=18"
