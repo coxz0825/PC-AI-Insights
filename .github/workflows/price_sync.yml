@@ -53,6 +53,7 @@ jobs:
         env:
           SCRAPE_MODE: ${{ github.event.inputs.scrape_mode || 'auto' }}
           TARGET_BRANDS: ${{ github.event.inputs.target_brands || 'all' }}
+          TARGET_COUNTRIES: 中国
           FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
           SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
