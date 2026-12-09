@@ -1770,7 +1770,7 @@ const App = {
                 const dataCountries = dataCountryIndex.get(`${m.brand}__${m.name}`);
                 const countries = dataCountries && dataCountries.size
                     ? [...dataCountries]
-                    : (Array.isArray(m.availableCountries) && m.availableCountries.length ? [m.availableCountries[0]] : ['中国']);
+                    : [(Array.isArray(m.availableCountries) ? m.availableCountries.find(c => PM_COUNTRIES.some(x => x.name === c)) : null) || '中国'];
                 for (const cName of countries) {
                     // 采集端记录了「真实有报价的部件」就只渲染这些；老数据没有标记时，按实际有价自动收窄，
                     // 避免 1000+ 机型 × 11 类产生上万条空槽（前端读取和渲染都变重）
