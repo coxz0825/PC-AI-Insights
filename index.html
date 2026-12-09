@@ -1617,6 +1617,23 @@ const App = {
             const map = new Map();
             PM_BASE_MODELS.forEach(m => map.set(`${m.brand}__${m.name}`, { ...m, isOffline: false }));
             pmCustomModels.value.forEach(m => map.set(`${m.brand}__${m.name}`, { ...m }));
+            // 价格表里有、但机型库没登记的（海外机型常见）：从数据反推机型，避免"抓到了却看不到"
+            for (const [k, v] of Object.entries(pmCalibratedMap.value || {})) {
+                if (!v || v.notSold) continue;
+                if (!(Number(v.priceCny) > 0)) continue;
+                if (['merged', 'legacy', 'superseded', 'unavailable'].includes(v.priceStatus)) continue;
+                const segs = String(k).split('__');
+                if (segs.length < 4) continue;
+                const [brand, name, country] = segs;
+                const mk = brand + '__' + name;
+                const cur = map.get(mk);
+                if (cur) {
+                    if (!Array.isArray(cur.availableCountries)) cur.availableCountries = [];
+                    if (!cur.availableCountries.includes(country)) cur.availableCountries.push(country);
+                } else {
+                    map.set(mk, { id: 'derived_' + mk, brand, name, category: v.category || '平板', availableCountries: [country], parts: [], source: 'derived', isOffline: false });
+                }
+            }
             pmOfflineModels.value.forEach(m => {
                 const key = `${m.brand}__${m.name}`;
                 const existing = map.get(key);
