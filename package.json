@@ -20,7 +20,8 @@
     "cloud:list": "node tools/cloud-ops.js list",
     "cloud:restore": "node tools/cloud-ops.js restore",
     "scrape:vivo": "node tools/scrape-vivo.js",
-    "scrape:honor": "node tools/scrape-honor.js"
+    "scrape:honor": "node tools/scrape-honor.js",
+    "push:api": "node tools/push-via-api.js"
   },
   "engines": {
     "node": ">=18"
