@@ -33,7 +33,10 @@ const PART_MAP = [
   [/扬声器|haut-parleur|lautsprecher|altavoz|altoparlante|speaker|haut parleur/i, '扬声器/麦克风'],
   [/键盘|clavier|tastatur|tastiera|keyboard/i, '键盘/C壳'],
   [/风扇|ventilateur|lüfter|ventola|fan/i, '散热模组'],
-  [/scheda logica|disque dur|disco duro|solid state drive|teclado|capot/i, '主板'],
+  [/scheda logica|placa base|hauptplatine|mainboard/i, '主板'],
+  [/teclado|tastatur|clavier|tastiera|keyboard/i, '键盘/C壳'],
+  [/capot arrière|capot arriere|tapa trasera|gehäuse|gehause|back cover/i, '后盖/外壳'],
+  [/disque dur|disco duro|solid state drive|festplatte/i, '硬盘(SSD)'],
   [/\bkeys?\b|touches|boutons/i, '按键'],
   [/antenna board|carte d'antenne|antenne/i, '天线板'],
   [/充电|尾插|副板|数据线|connecteur|charge|conector/i, '充电口/小板']
