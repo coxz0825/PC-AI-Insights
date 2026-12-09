@@ -650,6 +650,13 @@ function extractApplePricing(payload, ctx, dateInfo) {
 }
 
 // 联想「智能故障备件价」接口：{ data: { 屏幕: { machinePriceData: { standard:{media_price,name}, preference, depot }, faultPrice:{price} } } }
+// 华为/荣耀目录里混着配件（耳机、手写笔等），统一归到配件类，避免污染平板部件集合
+const ACCESSORY_RE = /^HUAWEI (FreeBuds|M-Pencil|M-Pen|Freelace|Eyewear)|^HONOR (Earbuds|Magic-Pencil)|耳机|笔尖|充电盒/i;
+function applyAccessoryCategory(item) {
+  if (item && item.model && ACCESSORY_RE.test(item.model)) item.category = '配件类';
+  return item;
+}
+
 function extractLenovoSmartFault(payload, ctx, dateInfo) {
   const data = payload && payload.data;
   if (!data || typeof data !== 'object' || Array.isArray(data)) return [];
@@ -1209,6 +1216,7 @@ async function main() {
 
   function mergeVerifiedPrice(item) {
     item.model = normModelName(item.model);
+    applyAccessoryCategory(item);
     const key = makeRowKey(item.brand, item.model, item.country, item.part);
     const prev = calibratedMap[key];
 
