@@ -491,7 +491,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="row in pmMatrixOverview" :key="row.model" class="border-b border-slate-100 hover:bg-slate-50">
-                                        <td class="p-2 font-bold text-slate-800 max-w-[240px] truncate sticky left-0 bg-white">{{ row.model }}</td>
+                                        <td class="p-2 font-bold text-slate-800 max-w-[240px] truncate sticky left-0 bg-white">{{ row.displayModel || row.model }}</td>
                                         <td class="p-2 text-center"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">{{ row.category }}</span></td>
                                         <td v-for="c in pmMatrixColumns" :key="c.name" class="p-2 text-center">
                                             <template v-if="row.cells[c.name]?.status === 'not_sold'"><span class="text-[10px] text-slate-300">未上市</span></template>
@@ -861,7 +861,7 @@
                                                     <span>{{ row.category }}</span>
                                                     <span v-if="row.isOffline" class="bg-amber-100 text-amber-800 px-1 rounded">已下线</span>
                                                 </div>
-                                                <div class="font-bold text-slate-800 truncate" :title="row.model">{{ row.model }}</div>
+                                                <div class="font-bold text-slate-800 truncate" :title="row.displayModel || row.model">{{ row.displayModel || row.model }}</div>
                                             </td>
                                             <td class="p-2 font-bold whitespace-nowrap">{{ row.part }}<span v-if="row.isExtra" class="ml-1 bg-slate-200 text-slate-600 text-[9px] px-1 rounded font-bold" title="官网原叫法，未归入标准部件表">扩展</span></td>
                                             <td class="p-2 text-right font-mono text-slate-500 whitespace-nowrap">{{ row.launchPriceCny ? '¥' + row.launchPriceCny : '-' }}</td>
@@ -1725,6 +1725,7 @@ const App = {
                 brand: m.brand,
                 category: m.category,
                 model: m.name,
+                displayModel: (cal && cal.model) || m.name,
                 isOffline: !!m.isOffline,
                 offlineSince: m.offlineSince || '',
                 country: cName,
