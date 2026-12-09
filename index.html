@@ -3165,7 +3165,41 @@ ${form.rawText.slice(0, 6000)}
                     }
                     return r;
                 };
-                const normalizeMap = (obj) => Object.fromEntries(Object.entries(obj || {}).map(([k, v]) => [k, normalizeRow(v)]));
+                // 海外站点部件名是多语言的：加载时统一映射为标准部件，避免同一部件被拆成多行
+                const PM_PART_L10N = [
+                    [/batter|bater[ií]a|pila|batterie|akku|batarya|аккумулятор|батарея|バッテリー/i, '电池'],
+                    [/pantalla|écran|ecran|bildschirm|schermo|экран|画面|ディスプレイ|ekran/i, '屏幕总成'],
+                    [/tarjeta principal|carte mère|carte mere|hauptplatine|scheda madre|материнская плата|anakart|mainboard/i, '主板'],
+                    [/tapa trasera|capot|gehäuse|gehause|cover posteriore|задняя панель|arka kapak/i, '后盖/外壳'],
+                    [/cámara|camara|caméra|fotocamera|камера|カメラ/i, '摄像头'],
+                    [/clavier|tastatur|tastiera|клавиатура|klavye/i, '键盘/C壳'],
+                    [/ventilateur|lüfter|lifter|ventola|вентилятор|soğutma|sogutma/i, '风扇/散热模组'],
+                    [/altavoz|haut-parleur|lautsprecher|altoparlante|динамик|hoparlör|hoparlor/i, '扬声器/麦克风'],
+                    [/adaptateur|netzteil|alimentatore|блок питания|adaptör|adapter|charger/i, '电源适配器'],
+                    [/almacenamiento|stockage|festplatte|накопитель|depolama/i, '硬盘(SSD)'],
+                    [/memoria|mémoire|memoire|arbeitsspeicher|оперативная память|bellek/i, '内存'],
+                    [/huella|empreinte|fingerabdruck|impronta|отпечаток|parmak izi/i, '指纹识别模组']
+                ];
+                const mapLocalizedPart = (part) => {
+                    if (!part || part.startsWith('AppleCare+·')) return part;
+                    for (const [re, val] of PM_PART_L10N) if (re.test(part)) return val;
+                    return part;
+                };
+                const canonicalizeMap = (obj) => {
+                    const out = {};
+                    for (const [k, v] of Object.entries(obj || {})) {
+                        const segs = String(k).split('__');
+                        if (segs.length < 4) { out[k] = v; continue; }
+                        const part = segs.slice(3).join('__');
+                        const canon = mapLocalizedPart(part);
+                        if (canon === part) { out[k] = v; continue; }
+                        const nk = segs.slice(0, 3).join('__') + '__' + canon;
+                        const prev = out[nk];
+                        out[nk] = (!prev || String(v.lastCheckedAt || '') > String(prev.lastCheckedAt || '')) ? v : prev;
+                    }
+                    return out;
+                };
+                const normalizeMap = (obj) => canonicalizeMap(Object.fromEntries(Object.entries(obj || {}).map(([k, v]) => [k, normalizeRow(v)])));
                 const pmRestBase = `https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app/artifacts/${safeAppId}/priceMonitor`;
                 // IndexedDB 缓存：二次打开秒开，后台再增量刷新
                 const pmCache = {
