@@ -1721,8 +1721,8 @@ const App = {
                 currency: cal?.currency || cMeta.currency,
                 part,
                 isExtra,
-                priceCny: cal?.priceCny || null,
-                origPrice: cal?.origPrice || null,
+                priceCny: cal?.priceStatus === 'placeholder' ? null : (cal?.priceCny || null),
+                origPrice: cal?.priceStatus === 'placeholder' ? null : (cal?.origPrice || null),
                 taxIncluded: cal?.taxIncluded !== false,
                 laborFee: cal?.laborFee || null,
                 serviceFee: cal?.serviceFee || null,
@@ -1735,7 +1735,7 @@ const App = {
                 lastCheckedAt: cal?.lastCheckedAt || '',
                 devicePromoPriceCny: cal?.devicePromoPriceCny || null,
                 sourceUrl: cal?.sourceUrl || getOfficialPortalUrl(m.brand, cName),
-                note: cal?.note || '',
+                note: cal?.priceStatus === 'placeholder' ? (cal.note || '官网标价异常/占位，不计入比价') : (cal?.note || ''),
                 historyAnchors: anchors,
                 gapIssue: (gap && gap.status === 'open') ? gap : null
             };
