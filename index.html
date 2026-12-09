@@ -3314,7 +3314,7 @@ ${form.rawText.slice(0, 6000)}
                         const brands = (allBrands.includes('华为') ? ['华为'] : []).concat(allBrands.filter(b => b !== '华为'));
                         const merged = { ...getSeedVerifiedPrices() };
                         pmLoadProgress.value = { done: 0, total: brands.length };
-                        for (const b of brands) {
+                        const loadBrand = async (b) => {
                             // 用 JSON.stringify 处理含双引号的机型名（如 23_8" 显示器），否则分页会在第 2 页报错
                             const startKey = JSON.stringify(b + '__');
                             const endKey = JSON.stringify(b + '__\uf8ff');
@@ -3337,7 +3337,13 @@ ${form.rawText.slice(0, 6000)}
                                 }
                             } catch (_) {}
                             pmLoadProgress.value = { done: (pmLoadProgress.value.done || 0) + 1, total: brands.length };
-                        }
+                        };
+                        // 华为先拉（数据量最大，先出数），其余品牌 3 路并发，缩短整体加载时间
+                        await loadBrand(brands[0]);
+                        const queue = brands.slice(1);
+                        await Promise.all([0, 1, 2].map(async () => {
+                            while (queue.length) { const nb = queue.shift(); await loadBrand(nb); }
+                        }));
                         cloudStatus.value = 'connected';
                         if (Object.keys(merged).length) pmCache.set('calibratedMap', { ts: Date.now(), map: merged });
                     } catch (e) {
