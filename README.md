@@ -76,6 +76,33 @@ npm run scrape:dry -- --brands 华为  # 采集演练，不写云端
 
 改完 `index.html` 或 `price_scraper.js` 至少跑一遍 `npm test`。完整流程见 [TESTING.md](TESTING.md)。
 
+## 海外覆盖（公开价源）
+
+海外是否有价，取决于厂商是否公开价目，**与当地是否销售无关**。下表是经实际核查（URL/接口/状态码）的结论，证据见 `config/overseas_coverage.json`。
+
+| 品牌 | 有公开备件价的国家 | 说明 |
+|---|---|---|
+| 华为 | 14 国 | 自建 CCPC 接口，按站点语言返回本地部件名（前端/采集端均已做多语言归一） |
+| Apple | 10 国 | 官方 OLS 估价接口；沙特/菲律宾/哥伦比亚/俄罗斯 404 |
+| OPPO | 法/西/德/意/马/阿联酋 | `par-sow-cms`（欧洲）/ `sgp-sow-cms`（东南亚/中东） |
+| 一加 | 法/西/德/意 | 同 OPPO 接口 |
+| 荣耀 | 法/德/西/意 | `selfservice-eu.honor.com`，站点码 `fr_FR_X` 等，从 lv3 开始 |
+| 小米 | 仅中国 | 海外页面需登录+授权设备（judgeAuthorizationV2），无匿名价目 |
+| vivo | 仅中国 | 海外（马来西亚）接口只含手机，无平板/PC |
+| 联想 / 华硕 | 仅中国 | 海外在售但无公开备件价页；官方按 SN 出价 |
+| 三星 | 无 | 中外国网均无公开价目页 |
+
+**页面展示口径**：没有采集到数据的国家显示「未覆盖」，含义是"暂无公开备件价"，不是"未上市"。
+
+相关工具：
+
+- `npm run coverage`：品牌 × 国家覆盖矩阵（一次 shallow 请求）
+- `tools/gap-report.js`：按"该国该品牌实际公布过的部件"统计真实缺口
+- `tools/probe-overseas.js`：批量核查海外页面/接口并写证据
+- `npm run merge:dups`：合并仅大小写/全半角/空白差异的重复机型（默认演练）
+
+海外定时任务：`.github/workflows/overseas_weekly.yml`（每周日 02:00，华为 13 国 + Apple 10 国 + OPPO/一加 6 国 + 荣耀 4 国 + 快照）。
+
 ## 已知边界
 
 - 华为 / 小米 / OPPO / vivo / Apple：有公开价目接口，XHR 直连最有效；
