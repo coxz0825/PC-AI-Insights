@@ -3263,7 +3263,7 @@ ${form.rawText.slice(0, 6000)}
                     async open() {
                         if (this.db) return this.db;
                         this.db = await new Promise((resolve, reject) => {
-                            const req = indexedDB.open('pm_cache_v1', 1);
+                            const req = indexedDB.open('pm_cache_v2', 1);
                             req.onupgradeneeded = () => req.result.createObjectStore('kv');
                             req.onsuccess = () => resolve(req.result);
                             req.onerror = () => reject(req.error);
@@ -3315,12 +3315,13 @@ ${form.rawText.slice(0, 6000)}
                         const merged = { ...getSeedVerifiedPrices() };
                         pmLoadProgress.value = { done: 0, total: brands.length };
                         for (const b of brands) {
-                            const startKey = '"' + b + '__"';
-                            const endKey = '"' + b + '__\uf8ff"';
+                            // 用 JSON.stringify 处理含双引号的机型名（如 23_8" 显示器），否则分页会在第 2 页报错
+                            const startKey = JSON.stringify(b + '__');
+                            const endKey = JSON.stringify(b + '__\uf8ff');
                             let cursor = null;
                             try {
                                 for (let page = 0; page < 30; page++) {
-                                    const from = cursor || startKey;
+                                    const from = cursor ? JSON.stringify(cursor) : startKey;
                                     const qs = '?orderBy=%22%24key%22&startAt=' + encodeURIComponent(from)
                                         + '&endAt=' + encodeURIComponent(endKey) + '&limitToFirst=2500';
                                     const r = await fetch(pmRestBase + '/calibratedMap.json' + qs, { cache: 'no-store' });
