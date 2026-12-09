@@ -609,7 +609,8 @@ function extractApplePricing(payload, ctx, dateInfo) {
     const localTitle = String(node.product_loc_title || '').trim();
     const services = Array.isArray(node.services) ? node.services : [];
     if (title && services.length) {
-      const category = /ipad|平板/i.test(title) ? '平板'
+      const category = /pencil|airpods|watch|remote|adapter|case|keyboard|trackpad|magic mouse/i.test(title) ? '配件类'
+        : /ipad|平板/i.test(title) ? '平板'
         : /macbook|笔记本/i.test(title) ? '笔记本'
         : /imac|mac mini|mac studio|mac pro|台式/i.test(title) ? '台式机'
         : /display|显示器/i.test(title) ? '显示器'
