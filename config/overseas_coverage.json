@@ -185,6 +185,6 @@
   "notes": {
     "vivo_my": "vivo 马来西亚备件价接口已定位：GET https://www.vivo.com/my/support/queryProductInfosByClassifyId?classifyId=9|10|11 返回 V/X/Y 手机系列（共 80 款），再 GET /my/support/queryPriceByProductId?productId=ID 取价。经核查只含手机，无平板/笔记本，故不纳入本系统（平板/PC 备件价）覆盖范围。",
     "lenovo_fr": "联想法国在售（laptops 页面 200），但 /support/parts/ 为 404、partslookup 403 且只列 FRU 无价格；暂无公开备件价源。",
-    "xiaomi_overseas": "小米海外确有备件价页面：/my/support/spare-parts-price/ 与 /ae-en/support/spare-parts-price/（均 200），但内容需先选设备/授权（疑似按 IMEI/SN），背后接口 sg-support.asp.mi.com/*/mtop/mit-miniapp/getSupportConfig 在无正确语言/会话时返回 code 9999，未找到匿名可用的机型级价目接口。结论：海外无\"公开价目表\"，与国内 mi.com/service/materialprice 不同。"
+    "xiaomi_overseas": "已确认：小米海外备件价页面(/my/support/spare-parts-price/、/ae-en/support/spare-parts-price/)打开后正文需先\"授权设备\"（接口 judgeAuthorizationV2），未登录/未绑定设备时页面无价目；属于按设备/登录查询，不存在匿名公开的机型级价目表。"
   }
 }
