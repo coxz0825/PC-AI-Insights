@@ -1899,8 +1899,8 @@ const App = {
                 const p = String(k).split('__');
                 if (p.length < 4 || !v) continue;
                 if (['merged', 'legacy', 'superseded', 'unavailable'].includes(v.priceStatus)) continue;
-                const pk1 = parsePriceKey(k);
-                const sk = pk1.brand + '__' + pk1.country;
+                const ctry = String(p[2] || '').replace(/^_+/, '');
+                const sk = p[0] + '__' + ctry;
                 if (!stats[sk]) stats[sk] = { total: 0, verified: 0 };
                 stats[sk].total++;
                 if (Number(v.priceCny) > 0) stats[sk].verified++;
