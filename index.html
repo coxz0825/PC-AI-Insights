@@ -156,7 +156,13 @@
                         </div>
                     </div>
 
-                    <div v-if="!currentReport" class="py-16 text-center bg-white rounded-xl border border-slate-200">
+                    <div v-if="todayReportMissing" class="mb-4 flex flex-wrap items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+                            <div class="text-xs text-amber-800 font-bold">⚠ 今日（{{ actualTodayStr }}）研报尚未生成，自动任务可能未触发。可点右侧立即补生成。</div>
+                            <button @click="generateDailyReport" :disabled="isGenerating" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white rounded-lg text-xs font-bold">
+                                {{ isGenerating ? '生成中…' : '立即生成' }}
+                            </button>
+                        </div>
+                        <div v-if="!currentReport" class="py-16 text-center bg-white rounded-xl border border-slate-200">
                         <div v-if="lastApiError" class="bg-red-50 border border-red-200 p-6 rounded-xl max-w-2xl mx-auto text-left">
                             <h3 class="font-black text-red-800 mb-2">大模型引擎请求失败</h3>
                             <p class="text-red-600 text-xs font-mono break-all">{{ lastApiError }}</p>
@@ -1604,6 +1610,12 @@ const App = {
         const isGenerating = ref(false);
         const isSaving = ref(false);
         const lastApiError = ref('');
+        const todayReportMissing = computed(() => {
+            const today = actualTodayStr.value;
+            const has = (reports.value || []).some(r => r && r.date === today);
+            const hour = new Date().getHours();
+            return !has && hour >= 10;
+        });
         const newWLName = ref('');
         const newAdminPwd = ref('');
         const newViewerPwd = ref('');
@@ -3500,7 +3512,7 @@ ${form.rawText.slice(0, 6000)}
         return {
             isLoading, authError, cloudStatus, appRole, userName, activeTab, loginForm,
             handleLogin, handleLogout,
-            actualTodayStr, currentViewDate, changeViewDate, currentReport, isGenerating, lastApiError, reports,
+            actualTodayStr, currentViewDate, changeViewDate, currentReport, isGenerating, lastApiError, reports, todayReportMissing,
             generateDailyReport, superHighlight, settings, resolvedReportSummary, resolvedReportModules, resolvedReportWebsites,
             getSentimentClass, getSentimentText, hasValidChartData,
             PM_COUNTRIES, PM_CATEGORIES, PM_SUBTABS, PM_SERIES_COLORS,
