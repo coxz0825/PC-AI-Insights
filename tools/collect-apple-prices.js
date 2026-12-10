@@ -8,15 +8,15 @@ const WRITE = process.argv.includes('--write');
 const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 
 const PAGES = [
-  ['ipad-pro', '/ipad-pro/', 'iPad Pro'],
-  ['ipad-air', '/ipad-air/', 'iPad Air'],
-  ['ipad', '/ipad/', 'iPad'],
-  ['ipad-mini', '/ipad-mini/', 'iPad mini'],
-  ['macbook-pro', '/macbook-pro/', 'MacBook Pro'],
-  ['macbook-air', '/macbook-air/', 'MacBook Air'],
-  ['mac-mini', '/mac-mini/', 'Mac mini'],
-  ['imac', '/imac/', 'iMac'],
-  ['mac-studio', '/mac-studio/', 'Mac Studio']
+  ['ipad-pro', '/shop/buy-ipad/ipad-pro', 'iPad Pro'],
+  ['ipad-air', '/shop/buy-ipad/ipad-air', 'iPad Air'],
+  ['ipad', '/shop/buy-ipad/ipad', 'iPad'],
+  ['ipad-mini', '/shop/buy-ipad/ipad-mini', 'iPad mini'],
+  ['macbook-pro', '/shop/buy-mac/macbook-pro', 'MacBook Pro'],
+  ['macbook-air', '/shop/buy-mac/macbook-air', 'MacBook Air'],
+  ['mac-mini', '/shop/buy-mac/mac-mini', 'Mac mini'],
+  ['imac', '/shop/buy-mac/imac', 'iMac'],
+  ['mac-studio', '/shop/buy-mac/mac-studio', 'Mac Studio']
 ];
 
 (async () => {
@@ -26,12 +26,16 @@ const PAGES = [
   const items = [];
   for (const [slug, path, line] of PAGES) {
     try {
-      await page.goto('https://www.apple.com.cn' + path, { waitUntil: 'domcontentloaded', timeout: 45000 });
-      await page.waitForTimeout(3500);
-      const text = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
-      const starts = [...text.matchAll(/RMB\s*([\d,]+)\s*起/g)].map(m => Number(m[1].replace(/,/g, ''))).filter(v => v > 0);
-      const anyAll = [...text.matchAll(/RMB\s*([\d,]+)/g)].map(m => Number(m[1].replace(/,/g, ''))).filter(v => v > 0);
-      const price = starts.length ? Math.min(...starts) : (anyAll.length ? Math.min(...anyAll) : 0);
+      let text = '';
+      for (let attempt = 0; attempt < 2 && !text.match(/RMB\s*[\d,]+\s*起/); attempt++) {
+        await page.goto('https://www.apple.com.cn' + path, { waitUntil: 'domcontentloaded', timeout: 45000 });
+        await page.waitForTimeout(6000);
+        text = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+      }
+      const starts = [...text.matchAll(/RMB\s*([\d,]+)\s*起/g)].map(m => Number(m[1].replace(/,/g, ''))).filter(v => v > 1000);
+      const anyAll = [...text.matchAll(/RMB\s*([\d,]+)/g)].map(m => Number(m[1].replace(/,/g, ''))).filter(v => v > 1000);
+      // 商品购买页首屏第一个 “RMB x 起” 即该产品线起售价
+      const price = starts.length ? starts[0] : (anyAll.length ? anyAll[0] : 0);
       if (!price) { console.log('  无价格', slug); continue; }
       items.push({ brand: 'Apple', line, slug, priceCny: price, source: 'https://www.apple.com.cn' + path, kind: 'official-current', checkedAt: today });
       console.log('  ', line, price);
