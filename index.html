@@ -1647,6 +1647,26 @@ const App = {
             { key: 'gte10k', label: '10000 元以上', min: 10000, max: Infinity },
             { key: 'unknown', label: '未知（无首发价）', min: -1, max: -1 }
         ];
+        const pmNormModel = (s) => String(s || '').toLowerCase().replace(/[\s\-_.()（）\[\]，,、+\/"']/g, '').replace(/英寸|吋|款|版|wifi|wi-fi/g, '');
+        const pmDevicePriceIndex = computed(() => {
+            const exact = new Map();
+            const pref = new Map();
+            for (const [k, v] of Object.entries(pmDevicePrices.value || {})) {
+                exact.set(k, v);
+                const seg = String(k).split('__');
+                if (seg.length >= 2) {
+                    const pk = seg[0] + '__' + pmNormModel(seg[1]).slice(0, 10);
+                    if (!pref.has(pk)) pref.set(pk, v);
+                }
+            }
+            return { exact, pref };
+        });
+        const pmDevicePriceOf = (brand, name) => {
+            const ex = pmDevicePriceIndex.value.exact.get(brand + '__' + name);
+            if (ex) return Number(ex.priceCny) || 0;
+            const pf = pmDevicePriceIndex.value.pref.get(brand + '__' + pmNormModel(name).slice(0, 10));
+            return pf ? (Number(pf.priceCny) || 0) : 0;
+        };
         const pmBandByPrice = (price) => {
             const v = Number(price);
             if (!(v > 0)) return 'unknown';
@@ -1769,8 +1789,8 @@ const App = {
                 currency: cal?.currency || cMeta.currency,
                 part,
                 isExtra,
-                launchPriceCny: Number(cal?.launchPriceCny) || Number(m.launchPriceCny) || Number((pmDevicePrices.value[m.brand + '__' + m.name] || {}).priceCny) || null,
-                band: pmBandByPrice(Number(cal?.launchPriceCny) || Number(m.launchPriceCny) || Number((pmDevicePrices.value[m.brand + '__' + m.name] || {}).priceCny)),
+                launchPriceCny: Number(cal?.launchPriceCny) || Number(m.launchPriceCny) || pmDevicePriceOf(m.brand, m.name) || null,
+                band: pmBandByPrice(Number(cal?.launchPriceCny) || Number(m.launchPriceCny) || pmDevicePriceOf(m.brand, m.name)),
                 priceCny: cal?.priceStatus === 'placeholder' ? null : (cal?.priceCny || null),
                 origPrice: cal?.priceStatus === 'placeholder' ? null : (cal?.origPrice || null),
                 taxIncluded: cal?.taxIncluded !== false,
