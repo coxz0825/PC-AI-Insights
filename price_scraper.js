@@ -130,7 +130,7 @@ function withAuth(url) {
   return url + (url.includes('?') ? '&' : '?') + 'auth=' + encodeURIComponent(fbIdToken);
 }
 
-async function fbGet(path, retries = 2) {
+async function fbGet(path, retries = 4) {
   const url = `${FIREBASE_DB_URL}/${path}.json`;
   let lastErr;
   for (let i = 0; i <= retries; i++) {
@@ -140,7 +140,7 @@ async function fbGet(path, retries = 2) {
       return await res.json();
     } catch (e) {
       lastErr = e;
-      if (i < retries) await new Promise(r => setTimeout(r, 2000));
+      if (i < retries) await new Promise(r => setTimeout(r, 3000));
     }
   }
   throw new Error(`Firebase GET ${path} 失败: ${lastErr && lastErr.message}`);
