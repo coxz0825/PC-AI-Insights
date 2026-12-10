@@ -11,7 +11,8 @@ if (!file) { console.error('用法：node tools/link-launch-prices.js <json文�
 const items = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 const norm = (s) => String(s || '').toLowerCase();
-const SYN = [[/拯救者/g,'legion'],[/天选/g,'tuf'],[/灵耀/g,'zenbook'],[/无畏/g,'vivobook'],[/红米/g,'redmi'],[/小米/g,'xiaomi'],[/一加/g,'oneplus'],[/荣耀/g,'honor'],[/华为/g,'huawei']];
+const compact = (s) => norm(s).replace(/[^a-z0-9\u4e00-\u9fa5]/g, '');
+const SYN = [[/拯救者/g,'legion'],[/天选/g,'tuf'],[/灵耀/g,'zenbook'],[/无畏/g,'vivobook'],[/红米/g,'redmi'],[/小米/g,'xiaomi'],[/一加/g,'oneplus'],[/荣耀/g,'honor'],[/华为/g,'huawei'],[/平板/g,'pad'],[/笔记本/g,'book']];
 const tokens = (s) => {
   let x = norm(s);
   for (const [re, rep] of SYN) x = x.replace(re, rep);
@@ -19,7 +20,9 @@ const tokens = (s) => {
 };
 
 (async () => {
-  const cm = await (await fetch(`${BASE}/customModels.json`)).json();
+  let cm = null;
+  for (let i = 0; i < 5; i++) { try { cm = await (await fetch(`${BASE}/customModels.json`)).json(); break; } catch (_) { await new Promise(r => setTimeout(r, 4000)); } }
+  if (!cm) { console.error('读取机型库失败'); process.exit(1); }
   const models = (Array.isArray(cm) ? cm : Object.values(cm || {})).slice();
   // 价格键里存在、但机型库没登记的型号也纳入匹配（只需名字）
   try {
@@ -41,12 +44,16 @@ const tokens = (s) => {
     const hits = models.filter(m => {
       if (m.brand !== it.brand) return false;
       const nm = norm(m.name);
-      return key.every(t => nm.includes(t));
+      const nc = compact(m.name);
+      return key.every(t => nm.includes(t) || nc.includes(compact(t)));
     });
     // 严格化：数字型号必须一致，且命中数不超过 3，避免把 Pad 7 匹配到 Pad 6
     const digits = (String(it.query).match(/\d{1,4}/g) || []);
     const strict = hits.filter(m => digits.every(d => norm(m.name).includes(d)));
-    const finalHits = strict.length <= 3 ? strict : [];
+    const qc = compact(it.query);
+    // 只接受归一化后完全同名的机型，宁可不写也不把 Pad 3 的价格安到 Pad 头上
+    const exact = strict.filter(m => compact(m.name) === qc);
+    const finalHits = exact;
     results.push({ ...it, matched: finalHits.map(m => m.name) });
     console.log(it.brand, it.query, '→ strict', strict.length, '写入', finalHits.length, finalHits.slice(0,3).map(m=>m.name.slice(0,40)).join(' | '));
   }
