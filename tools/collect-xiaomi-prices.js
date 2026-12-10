@@ -8,7 +8,9 @@ const WRITE = process.argv.includes('--write');
 const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 const norm = (s) => String(s || '').toLowerCase().replace(/[\s\-_.()（）\[\]，,、+\\/"']/g, '').replace(/英寸|吋|款|版|wifi|wi-fi/g, '');
 const H = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126', 'Referer': 'https://www.mi.com/', 'Accept': 'application/json' };
-const QUERIES = ['平板', '笔记本', 'REDMI Pad', 'Xiaomi Pad', 'REDMI Book'];
+const QUERIES = ['平板', '笔记本', 'REDMI Pad', 'Xiaomi Pad', 'REDMI Book', 'Xiaomi 平板'];
+const MAX = Number((process.argv.find(a => a.startsWith('--max=')) || '').split('=')[1]) || 60;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 (async () => {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.PW_EXECUTABLE || undefined, args: ['--no-sandbox'] });
@@ -31,13 +33,19 @@ const QUERIES = ['平板', '笔记本', 'REDMI Pad', 'Xiaomi Pad', 'REDMI Book']
   console.log('候选 product_id', found.size);
 
   const rows = [];
-  for (const [id, name] of found) {
-    try {
-      const j = await (await fetch(`https://api2.order.mi.com/product/view?product_id=${id}&version=2`, { headers: H })).json();
-      const gi = (((j.data || {}).goods_list || [])[0] || {}).goods_info || {};
-      const price = Number(gi.price);
-      if (price > 0) rows.push({ id, name: gi.name || name, price, url: `https://www.mi.com/shop/buy/detail?product_id=${id}` });
-    } catch (_) {}
+  const candidates = [...found.entries()].filter(([, nm]) => /pad|平板|book|笔记本|redmibook/i.test(nm)).slice(0, MAX);
+  console.log('参与取价', candidates.length);
+  for (const [id, name] of candidates) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const j = await (await fetch(`https://api2.order.mi.com/product/view?product_id=${id}&version=2`, { headers: H })).json();
+        const gi = (((j.data || {}).goods_list || [])[0] || {}).goods_info || {};
+        const price = Number(gi.price);
+        if (price > 0) rows.push({ id, name: gi.name || name, price, url: `https://www.mi.com/shop/buy/detail?product_id=${id}` });
+        break;
+      } catch (_) { await sleep(2000); }
+    }
+    await sleep(1200);
   }
   console.log('取到价格', rows.length, rows.slice(0, 3).map(r => r.name.slice(0, 20) + '=' + r.price).join(' | '));
 
