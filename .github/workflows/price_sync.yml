@@ -88,8 +88,8 @@ jobs:
           FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
           SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
         run: |
-          START=$(( $(date +%j) * 40 % 136 ))
-          node tools/scrape-xiaomi.js 40 电脑办公 $START --write
+          START=$(( $(date +%j) * 15 % 136 ))
+          node tools/scrape-xiaomi.js 15 电脑办公 $START --write
         continue-on-error: true
 
       - name: 7.5 数据体检
