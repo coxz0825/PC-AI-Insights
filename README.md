@@ -36,6 +36,23 @@
 
 改名兼容：`PM_PART_ALIASES` 把旧部件名映射到现行名字，避免历史已入库实价丢失；被"拆分"的部件（如台式机 `内存/SSD模组` → `内存` + `硬盘(SSD)`）不继承，必须重新采集。官网其他叫法会以「扩展」标签兜底展示，不会静默丢弃。
 
+## 定时触发（Vercel Cron，兜底 GitHub 调度）
+
+GitHub Actions 的 schedule 经常延迟/丢窗口，因此增加 Vercel Cron：
+
+- `api/trigger.js`：受保护的服务端函数，调用 GitHub `workflow_dispatch`；
+- `vercel.json`：每天 UTC 20:30 触发研报、21:45 触发价格采集。
+
+部署前在 Vercel 项目环境变量中配置：
+
+| 变量 | 说明 |
+|---|---|
+| `GITHUB_TOKEN` | 具备 repo/workflow 权限的 GitHub Token |
+| `REPO` | 例如 `coxz0825/PC-AI-Insights` |
+| `CRON_SECRET` | 可选，手动调用时的校验串 |
+
+配置后即使 GitHub 定时不触发，Vercel 也会每天把任务推起来。
+
 ## 数据采集
 
 ### 方式一：GitHub Actions（默认）
