@@ -73,10 +73,26 @@ async function fetchBrand(brand) {
   // 未登记部件名只作提示，不计为失败（厂商部件命名差异较大）
 
 
+  // 官网价（售价区间数据源）体检
+  let deviceCount = 0, deviceBad = 0, deviceStale = 0;
+  try {
+    const dp = await (await fetch(`${BASE}/devicePrices.json`)).json() || {};
+    const entries = Object.entries(dp);
+    deviceCount = entries.length;
+    const month = new Date().toISOString().slice(0, 7);
+    for (const [, v] of entries) {
+      const p = Number(v && v.priceCny);
+      if (!(p >= 300 && p <= 60000)) deviceBad++;
+      if (v && v.checkedAt && !String(v.checkedAt).startsWith(month)) deviceStale++;
+    }
+  } catch (_) {}
+  if (deviceBad) issues.push(`官网价异常：${deviceBad} 条（不在 300–60000）`);
+
   console.log(`体检范围：${rows.length} 行（active ${active}，历史/隐藏 ${hidden}），读取失败品牌 ${failedBrands.length ? failedBrands.join(',') : '无'}`);
   console.log(`历史数组：缺 ${noH} / 坏 ${badH} / 乱序 ${unsorted}`);
   console.log(`价格：零价 ${zero} 行；陈旧(<本月) ${stale} 行`);
   console.log(`未登记部件名 ${unknownPart} 行；近似重复机型组 ${dupModels}`);
+  console.log(`官网价：${deviceCount} 台；异常 ${deviceBad}；超过一个月未更新 ${deviceStale}`);
   console.log(issues.length ? `⚠ ${issues.join('；')}` : '✅ 未发现结构性问题');
 
   if (process.argv.includes('--dups')) {
