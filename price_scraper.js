@@ -173,7 +173,7 @@ async function discoverCatalogSkus(catalogCfg, budget, onLog) {
   if (!base) return [];
   const qs = catalogCfg.query || 'sparePartFlag=Y&channelCode=WEBSITE&countryCode=CN&langCode=zh-cn&country=CN&language=zh-cn&siteCode=zh_CN';
   const maxRequests = Number(catalogCfg.maxRequests) || 400;
-  const maxSkus = Number(catalogCfg.maxSkus) || 200;
+  const maxSkus = Number(process.env.CATALOG_MAX_SKUS) || Number(catalogCfg.maxSkus) || 200;
   let requests = 0;
   const out = [];
 
