@@ -11,11 +11,29 @@ if (!file) { console.error('用法：node tools/link-launch-prices.js <json文�
 const items = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 const norm = (s) => String(s || '').toLowerCase();
-const tokens = (s) => (norm(s).match(/[a-z0-9]{3,}|[\u4e00-\u9fa5]{2,}/g) || []).filter(t => !/^(the|and|pro|plus|max|gb|tb|wifi|lte|5g|4g|gen)$/.test(t));
+const SYN = [[/拯救者/g,'legion'],[/天选/g,'tuf'],[/灵耀/g,'zenbook'],[/无畏/g,'vivobook'],[/红米/g,'redmi'],[/小米/g,'xiaomi'],[/一加/g,'oneplus'],[/荣耀/g,'honor'],[/华为/g,'huawei']];
+const tokens = (s) => {
+  let x = norm(s);
+  for (const [re, rep] of SYN) x = x.replace(re, rep);
+  return (x.match(/[a-z0-9]{2,}|[\u4e00-\u9fa5]{2,}/g) || []).filter(t => !/^(the|and|pro|plus|max|gb|tb|wifi|lte|5g|4g|gen|款)$/.test(t));
+};
 
 (async () => {
   const cm = await (await fetch(`${BASE}/customModels.json`)).json();
-  const models = (Array.isArray(cm) ? cm : Object.values(cm || {}));
+  const models = (Array.isArray(cm) ? cm : Object.values(cm || {})).slice();
+  // 价格键里存在、但机型库没登记的型号也纳入匹配（只需名字）
+  try {
+    const keys = Object.keys(await (await fetch(`${BASE}/calibratedMap.json?shallow=true`)).json() || {});
+    const seen = new Set(models.map(m => m.brand + '__' + m.name));
+    for (const k of keys) {
+      const seg = String(k).split('__');
+      if (seg.length < 4) continue;
+      const id = seg[0] + '__' + seg[1];
+      if (seen.has(id)) continue;
+      seen.add(id);
+      models.push({ brand: seg[0], name: seg[1] });
+    }
+  } catch (_) {}
   const results = [];
   for (const it of items) {
     const ts = tokens(it.query);
