@@ -399,6 +399,10 @@
                             <div v-if="pmFilter.band" class="mb-3 text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-3 py-2">
                             <b>同价位对比口径</b>：当前筛选「{{ pmBandLabel(pmFilter.band) }}」——按中国首发价分组，仅在<b>同价位区间</b>内比较各机型部件/备件价格；跨价位直接比价没有意义（定位与用料不同）。
                             <span v-if="pmFilter.band === 'unknown'" class="text-amber-700">（该区间机型暂无首发价，无法分组）</span>
+                            <span v-else-if="pmBandSummary" class="block mt-1 text-emerald-700">
+                                该区间共 <b>{{ pmBandSummary.models }}</b> 台机型、<b>{{ pmBandSummary.rows }}</b> 条价格；
+                                中位价：屏幕 ¥{{ pmBandSummary.screen || '-' }} · 电池 ¥{{ pmBandSummary.battery || '-' }} · 主板 ¥{{ pmBandSummary.mainboard || '-' }}
+                            </span>
                         </div>
                         <h3 class="font-black text-slate-900 text-sm mb-3"><i class="fas fa-th text-sky-600 mr-2"></i>品牌 × 国家真实核验覆盖矩阵 (绿=已核验实价 · 黄=在售待抓 · 灰=暂无公开价/未覆盖 · 点击快速定位)</h3>
                             <table class="w-full text-xs border-collapse">
@@ -1675,6 +1679,18 @@ const App = {
             return hit ? hit.key : 'gte10k';
         };
         const pmBandLabel = (key) => (PM_LAUNCH_BANDS.find(b => b.key === key) || {}).label || '未知';
+        // 当前价位区间的对比摘要：机型数、价格条数、屏幕/电池/主板中位价
+        const pmBandSummary = computed(() => {
+            const band = pmFilter.band;
+            if (!band) return null;
+            const rows = pmRecords.value.filter(r => r.band === band && r.priceCny > 0);
+            const models = new Set(rows.map(r => r.model));
+            const median = (part) => {
+                const arr = rows.filter(r => r.part === part).map(r => r.priceCny).sort((a, b) => a - b);
+                return arr.length ? arr[Math.floor(arr.length / 2)] : null;
+            };
+            return { models: models.size, rows: rows.length, screen: median('屏幕总成'), battery: median('电池'), mainboard: median('主板') };
+        });
         const pmDraftFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', band: '', keyword: '' });
         const pmFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', band: '', keyword: '' });
         const hasPendingPmFilter = computed(() => Object.keys(pmDraftFilter).some(k => pmDraftFilter[k] !== pmFilter[k]));
@@ -3470,7 +3486,7 @@ ${form.rawText.slice(0, 6000)}
             pmTrendModel, pmTrendCountry, pmTrendTableData, pmTrendFeeSummary,
             pmAlertsList, pmAlertsPage, pmAlertsTotalPages, paginatedPmAlerts,
             pmListPage, pmListTotalPages, paginatedPmList,
-            pmFullTableFilter, pmFullTablePage, pmFullTableStats, PM_LAUNCH_BANDS, pmBandLabel, filteredPmFullTable, pmFullTableTotalPages, paginatedPmFullTable,
+            pmFullTableFilter, pmFullTablePage, pmFullTableStats, PM_LAUNCH_BANDS, pmBandLabel, pmBandSummary, filteredPmFullTable, pmFullTableTotalPages, paginatedPmFullTable,
             openGapIssuesList, openGapIssuesCount, pmTraverseLogs, pmCustomPromptRule, pmSnPool,
             viewRowTrend, toggleModelOffline, exportFullTableCsv, runFullTraverseCrawl, openCustomPromptModal, openManualFillByGap,
             openBatchSnModal, openPlaywrightDispatchModal, openPasteOfficialTextModal,
