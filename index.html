@@ -3358,6 +3358,11 @@ ${form.rawText.slice(0, 6000)}
                     [/^扬声器_麦克风$/, '扬声器/麦克风'],
                     [/^键盘_C壳$/, '键盘/C壳'],
                     [/^后盖_外壳$/, '后盖/外壳'],
+                    [/^充电口_小板$|^充电接口$/, '充电口/小板'],
+                    [/^后壳_D壳$/, '后壳/D壳'],
+                    [/^指纹组件$/, '指纹识别模组'],
+                    [/^Battery service$/i, '电池'],
+                    [/^Cover$/i, '后盖/外壳'],
                     [/huella|empreinte|fingerabdruck|impronta|отпечаток|parmak izi/i, '指纹识别模组']
                 ];
                 const mapLocalizedPart = (part) => {
