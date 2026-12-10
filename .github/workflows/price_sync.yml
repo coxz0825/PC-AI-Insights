@@ -113,6 +113,20 @@ jobs:
         run: node tools/collect-huawei-prices.js --write
         continue-on-error: true
 
+      - name: 7.8 Apple 官网价（售价区间）
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/collect-apple-prices.js --write
+        continue-on-error: true
+
+      - name: 7.9 荣耀官网价（售价区间）
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/collect-honor-prices.js --write
+        continue-on-error: true
+
       - name: 8. 云端快照备份
         env:
           FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
