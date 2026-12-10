@@ -400,7 +400,7 @@
                             <b>同价位对比口径</b>：当前筛选「{{ pmBandLabel(pmFilter.band) }}」——按中国首发价分组，仅在<b>同价位区间</b>内比较各机型部件/备件价格；跨价位直接比价没有意义（定位与用料不同）。
                             <span v-if="pmFilter.band === 'unknown'" class="text-amber-700">（该区间机型暂无首发价，无法分组）</span>
                             <span v-else-if="pmBandSummary" class="block mt-1 text-emerald-700">
-                                该区间共 <b>{{ pmBandSummary.models }}</b> 台机型、<b>{{ pmBandSummary.rows }}</b> 条价格；
+                                该区间共 <b>{{ pmBandSummary.models }}</b> 台机型、<b>{{ pmBandSummary.rows }}</b> 条价格<span class="text-emerald-600" v-if="pmBandSummary.byCat">（<span v-for="(cnt, cat) in pmBandSummary.byCat" :key="cat">{{ cat }} {{ cnt }} 条 </span>）</span>；
                                 中位价：屏幕 ¥{{ pmBandSummary.screen || '-' }} · 电池 ¥{{ pmBandSummary.battery || '-' }} · 主板 ¥{{ pmBandSummary.mainboard || '-' }}
                             </span>
                         </div>
@@ -1689,7 +1689,9 @@ const App = {
                 const arr = rows.filter(r => r.part === part).map(r => r.priceCny).sort((a, b) => a - b);
                 return arr.length ? arr[Math.floor(arr.length / 2)] : null;
             };
-            return { models: models.size, rows: rows.length, screen: median('屏幕总成'), battery: median('电池'), mainboard: median('主板') };
+            const byCat = {};
+            rows.forEach(r => { byCat[r.category] = (byCat[r.category] || 0) + 1; });
+            return { models: models.size, rows: rows.length, screen: median('屏幕总成'), battery: median('电池'), mainboard: median('主板'), byCat };
         });
         const pmDraftFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', band: '', keyword: '' });
         const pmFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', band: '', keyword: '' });
