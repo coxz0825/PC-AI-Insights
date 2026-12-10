@@ -3428,7 +3428,7 @@ ${form.rawText.slice(0, 6000)}
                                 for (let page = 0; page < 30; page++) {
                                     const from = cursor ? JSON.stringify(cursor) : startKey;
                                     const qs = '?orderBy=%22%24key%22&startAt=' + encodeURIComponent(from)
-                                        + '&endAt=' + encodeURIComponent(endKey) + '&limitToFirst=2500';
+                                        + '&endAt=' + encodeURIComponent(endKey) + '&limitToFirst=4000';
                                     const r = await fetch(pmRestBase + '/calibratedMap.json' + qs, { cache: 'no-store' });
                                     if (!r.ok) break;
                                     const chunk = await r.json();
@@ -3437,7 +3437,7 @@ ${form.rawText.slice(0, 6000)}
                                     if (!fresh.length) break;
                                     Object.assign(merged, normalizeMap(chunk));
                                     pmCalibratedMap.value = { ...merged };
-                                    if (keys.length < 2500) break;
+                                    if (keys.length < 4000) break;
                                     cursor = keys[keys.length - 1];
                                 }
                             } catch (_) {}
