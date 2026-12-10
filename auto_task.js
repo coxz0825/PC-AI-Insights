@@ -16,14 +16,22 @@ async function runTask() {
 
     try {
         console.log("正在拉取云端配置...");
-        const configRes = await fetch(`${DB_URL}/artifacts/${APP_ID}/settings/config.json`);
+        async function fetchWithRetry(url, opts, tries = 4) {
+  let lastErr = null;
+  for (let i = 0; i < tries; i++) {
+    try { return await fetch(url, opts); } catch (e) { lastErr = e; await new Promise(r => setTimeout(r, 3000 * (i + 1))); }
+  }
+  throw lastErr;
+}
+
+const configRes = await fetchWithRetry(`${DB_URL}/artifacts/${APP_ID}/settings/config.json`);
         const settings = await configRes.json();
         
         if (!settings || !settings.modules) {
             throw new Error("未能获取到云端配置，或配置为空。");
         }
 
-        const reportRes = await fetch(`${DB_URL}/artifacts/${APP_ID}/reports/${todayStr}.json`);
+        const reportRes = await fetchWithRetry(`${DB_URL}/artifacts/${APP_ID}/reports/${todayStr}.json`);
         const existingReport = await reportRes.json();
         if (existingReport && existingReport.date === todayStr) {
             console.log("今日研报已存在，跳过执行。");
@@ -51,7 +59,7 @@ async function runTask() {
         const endpoint = (settings.deepseekBaseUrl || "https://api.deepseek.com").replace(/\/+$/, '') + '/chat/completions';
         
         console.log("正在请求大模型引擎...");
-        const aiRes = await fetch(endpoint, {
+        const aiRes = await fetchWithRetry(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
             body: JSON.stringify({ 
@@ -81,7 +89,7 @@ async function runTask() {
         };
 
         console.log("数据处理完成，正在回传云端数据库...");
-        const saveRes = await fetch(`${DB_URL}/artifacts/${APP_ID}/reports/${todayStr}.json`, {
+        const saveRes = await fetchWithRetry(`${DB_URL}/artifacts/${APP_ID}/reports/${todayStr}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(finalPayload)

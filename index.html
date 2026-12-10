@@ -301,6 +301,13 @@
                                 </select>
                             </div>
                             <div>
+                                <label class="block text-[10px] font-black text-emerald-600 uppercase mb-1">售价区间（中国首发价）</label>
+                                <select v-model="pmDraftFilter.band" class="w-full px-2.5 py-2 bg-emerald-50/60 border border-emerald-200 rounded-lg text-xs font-bold">
+                                    <option value="">全部区间</option>
+                                    <option v-for="b in PM_LAUNCH_BANDS" :key="b.key" :value="b.key">{{ b.label }}</option>
+                                </select>
+                            </div>
+                            <div>
                                 <label class="block text-[10px] font-black text-sky-600 uppercase mb-1">售卖最小机型 ({{ pmDraftModelOptions.length }})</label>
                                 <select v-model="pmDraftFilter.model" class="w-full px-2.5 py-2 bg-sky-50/60 border border-sky-200 rounded-lg text-xs font-bold">
                                     <option value="">全部机型</option>
@@ -388,7 +395,11 @@
                         </div>
 
                         <div class="bg-white rounded-xl border border-slate-200 p-5 overflow-x-auto">
-                            <h3 class="font-black text-slate-900 text-sm mb-3"><i class="fas fa-th text-sky-600 mr-2"></i>品牌 × 国家真实核验覆盖矩阵 (绿=已核验实价 · 黄=在售待抓 · 灰=暂无公开价/未覆盖 · 点击快速定位)</h3>
+                            <div v-if="pmFilter.band" class="mb-3 text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-3 py-2">
+                            <b>同价位对比口径</b>：当前筛选「{{ pmBandLabel(pmFilter.band) }}」——按中国首发价分组，仅在<b>同价位区间</b>内比较各机型部件/备件价格；跨价位直接比价没有意义（定位与用料不同）。
+                            <span v-if="pmFilter.band === 'unknown'" class="text-amber-700">（该区间机型暂无首发价，无法分组）</span>
+                        </div>
+                        <h3 class="font-black text-slate-900 text-sm mb-3"><i class="fas fa-th text-sky-600 mr-2"></i>品牌 × 国家真实核验覆盖矩阵 (绿=已核验实价 · 黄=在售待抓 · 灰=暂无公开价/未覆盖 · 点击快速定位)</h3>
                             <table class="w-full text-xs border-collapse">
                                 <thead>
                                     <tr class="bg-slate-50 border-b border-slate-200">
@@ -842,6 +853,7 @@
                                         <tr class="bg-slate-900 text-white whitespace-nowrap">
                                             <th class="p-2 text-left">厂商/国家</th>
                                             <th class="p-2 text-left">品类 / 售卖最小机型</th>
+                                        <th class="p-2 text-center">售价区间</th>
                                             <th class="p-2 text-left">部件</th>
                                             <th class="p-2 text-right">首发价</th>
                                             <th class="p-2 text-right">最新价 (CNY)</th>
@@ -862,6 +874,9 @@
                                                     <span v-if="row.isOffline" class="bg-amber-100 text-amber-800 px-1 rounded">已下线</span>
                                                 </div>
                                                 <div class="font-bold text-slate-800 truncate" :title="row.displayModel || row.model">{{ row.displayModel || row.model }}</div>
+                                            </td>
+                                            <td class="p-2 text-center whitespace-nowrap">
+                                                <span :class="['text-[10px] px-1.5 py-0.5 rounded font-bold', row.band === 'unknown' ? 'bg-slate-100 text-slate-400' : 'bg-emerald-50 text-emerald-700']">{{ pmBandLabel(row.band) }}</span>
                                             </td>
                                             <td class="p-2 font-bold whitespace-nowrap">{{ row.part }}<span v-if="row.isExtra" class="ml-1 bg-slate-200 text-slate-600 text-[9px] px-1 rounded font-bold" title="官网原叫法，未归入标准部件表">扩展</span></td>
                                             <td class="p-2 text-right font-mono text-slate-500 whitespace-nowrap">{{ row.launchPriceCny ? '¥' + row.launchPriceCny : '-' }}</td>
@@ -1618,8 +1633,28 @@ const App = {
         };
 
         // 筛选状态
-        const pmDraftFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', keyword: '' });
-        const pmFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', keyword: '' });
+        // 上市价区间（每 1000 元一档，依据中国首发价）
+        const PM_LAUNCH_BANDS = [
+            { key: 'lt1k', label: '1000 元以下', min: 0, max: 999 },
+            { key: '1-2k', label: '1000–2000 元', min: 1000, max: 1999 },
+            { key: '2-3k', label: '2000–3000 元', min: 2000, max: 2999 },
+            { key: '3-4k', label: '3000–4000 元', min: 3000, max: 3999 },
+            { key: '4-5k', label: '4000–5000 元', min: 4000, max: 4999 },
+            { key: '5-6k', label: '5000–6000 元', min: 5000, max: 5999 },
+            { key: '6-8k', label: '6000–8000 元', min: 6000, max: 7999 },
+            { key: '8-10k', label: '8000–10000 元', min: 8000, max: 9999 },
+            { key: 'gte10k', label: '10000 元以上', min: 10000, max: Infinity },
+            { key: 'unknown', label: '未知（无首发价）', min: -1, max: -1 }
+        ];
+        const pmBandByPrice = (price) => {
+            const v = Number(price);
+            if (!(v > 0)) return 'unknown';
+            const hit = PM_LAUNCH_BANDS.find(b => b.key !== 'unknown' && v >= b.min && v <= b.max);
+            return hit ? hit.key : 'gte10k';
+        };
+        const pmBandLabel = (key) => (PM_LAUNCH_BANDS.find(b => b.key === key) || {}).label || '未知';
+        const pmDraftFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', band: '', keyword: '' });
+        const pmFilter = reactive({ brand: '', country: '', category: '', model: '', part: '', quarter: '', band: '', keyword: '' });
         const hasPendingPmFilter = computed(() => Object.keys(pmDraftFilter).some(k => pmDraftFilter[k] !== pmFilter[k]));
 
         const pmAllBrands = computed(() => Array.from(new Set([...PM_BASE_BRANDS, ...pmCustomBrands.value])));
@@ -1733,6 +1768,8 @@ const App = {
                 currency: cal?.currency || cMeta.currency,
                 part,
                 isExtra,
+                launchPriceCny: Number(cal?.launchPriceCny) || Number(m.launchPriceCny) || null,
+                band: pmBandByPrice(Number(cal?.launchPriceCny) || Number(m.launchPriceCny)),
                 priceCny: cal?.priceStatus === 'placeholder' ? null : (cal?.priceCny || null),
                 origPrice: cal?.priceStatus === 'placeholder' ? null : (cal?.origPrice || null),
                 taxIncluded: cal?.taxIncluded !== false,
@@ -1828,6 +1865,7 @@ const App = {
                 if (pmFilter.category && r.category !== pmFilter.category) return false;
                 if (pmFilter.model && r.model !== pmFilter.model) return false;
                 if (pmFilter.part && r.part !== pmFilter.part) return false;
+                if (pmFilter.band && r.band !== pmFilter.band) return false;
                 if (pmFilter.quarter && r.historyAnchors.length > 0 && !r.historyAnchors.some(a => a.quarter === pmFilter.quarter)) return false;
                 if (kw) {
                     const hay = `${r.brand} ${r.country} ${r.category} ${r.model} ${r.part} ${r.note}`.toLowerCase();
@@ -2353,7 +2391,7 @@ const App = {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] })
                 });
-                if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+                if (!res.ok) { let t = ''; try { t = (await res.text()).slice(0, 180); } catch (_) {} throw new Error(`Gemini HTTP ${res.status}${t ? ': ' + t : ''}`); }
                 const json = await res.json();
                 return json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
             } else {
@@ -2368,7 +2406,7 @@ const App = {
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.deepseekApiKey.trim()}` },
                     body: JSON.stringify(body)
                 });
-                if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}`);
+                if (!res.ok) { let t = ''; try { t = (await res.text()).slice(0, 180); } catch (_) {} throw new Error(`DeepSeek HTTP ${res.status}${t ? ': ' + t : ''}`); }
                 const json = await res.json();
                 return json?.choices?.[0]?.message?.content || '';
             }
@@ -3039,7 +3077,17 @@ ${form.rawText.slice(0, 6000)}
                 const siteNames = (settings.coreWebsites || []).map(w => `${w.name}(${w.description})`).join('；');
                 const prompt = `你是平板与PC行业首席分析师。请针对日期 ${currentViewDate.value} 生成最新宏观行业研报，覆盖模块：${modNames}；核心生态：${siteNames}。
 仅返回纯 JSON：{"summary":"宏观执行摘要","modules":[{"name":"模块名","sentiment":"positive|neutral|negative","deconstructedIntents":["热词1","热词2"],"content":"深度正文","sources":[{"title":"来源","url":"https://..."}]}],"websites":[{"name":"生态名","content":"动向正文"}],"chartData":[{"name":"平板","value":80},{"name":"AI PC","value":92}]}`;
-                const parsed = parseJsonSafely(await callConfiguredLlm(prompt, { maxTokens: 4000 }));
+                const tryModels = [...new Set([settings.reportLlmModel || settings.deepseekModel, 'deepseek-chat'].filter(Boolean))];
+                let raw = '';
+                let lastErr = null;
+                for (const mdl of tryModels) {
+                    try {
+                        raw = await callConfiguredLlm(prompt, { model: mdl, maxTokens: 4000 });
+                        if (raw && raw.trim()) break;
+                    } catch (e) { lastErr = e; }
+                }
+                if (!raw || !raw.trim()) throw lastErr || new Error('大模型返回为空（请检查模型名/额度/网络）');
+                const parsed = parseJsonSafely(raw);
                 const newReport = { id: currentViewDate.value, date: currentViewDate.value, ...parsed, updatedAt: Date.now() };
                 reports.value = [newReport, ...reports.value.filter(r => r.date !== newReport.date)];
                 await set(dbRef(db, `artifacts/${safeAppId}/reports/${currentViewDate.value}`), newReport);
@@ -3399,7 +3447,7 @@ ${form.rawText.slice(0, 6000)}
             pmTrendModel, pmTrendCountry, pmTrendTableData, pmTrendFeeSummary,
             pmAlertsList, pmAlertsPage, pmAlertsTotalPages, paginatedPmAlerts,
             pmListPage, pmListTotalPages, paginatedPmList,
-            pmFullTableFilter, pmFullTablePage, pmFullTableStats, filteredPmFullTable, pmFullTableTotalPages, paginatedPmFullTable,
+            pmFullTableFilter, pmFullTablePage, pmFullTableStats, PM_LAUNCH_BANDS, pmBandLabel, filteredPmFullTable, pmFullTableTotalPages, paginatedPmFullTable,
             openGapIssuesList, openGapIssuesCount, pmTraverseLogs, pmCustomPromptRule, pmSnPool,
             viewRowTrend, toggleModelOffline, exportFullTableCsv, runFullTraverseCrawl, openCustomPromptModal, openManualFillByGap,
             openBatchSnModal, openPlaywrightDispatchModal, openPasteOfficialTextModal,
