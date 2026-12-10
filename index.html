@@ -232,6 +232,7 @@
                         <span>{{ pmDataSummary.brands }} 个品牌</span>
                         <span>{{ pmDataSummary.countries }} 个国家</span>
                         <span v-if="pmDataSummary.latest">最近核验 {{ pmDataSummary.latest }}</span>
+                        <span v-if="pmDataSummary.devicePriced">售价区间已覆盖 {{ pmDataSummary.devicePriced }} 台</span>
                     </div>
                     <div class="text-[10px] text-slate-400 leading-relaxed">
                         海外公开价源：华为 14 国 · Apple 10 国 · OPPO 6 国 · 一加 4 国 · 荣耀 4 国；其余品牌当前仅中国区。
@@ -1918,7 +1919,7 @@ const App = {
             const countries = new Set(pmRecords.value.map(r => r.country));
             let latest = '';
             pmRecords.value.forEach(r => { if (r.lastCheckedAt && r.lastCheckedAt > latest) latest = r.lastCheckedAt; });
-            return { rows, brands: brands.size, countries: countries.size, latest };
+            return { rows, brands: brands.size, countries: countries.size, latest, devicePriced: Object.keys(pmDevicePrices.value || {}).length };
         });
         const pmCrossBorder = reactive({ freight: 120, tariffPct: 13 });
         const pmTrendModel = ref(PM_BASE_MODELS[28].name);
