@@ -301,7 +301,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-black text-emerald-600 uppercase mb-1">售价区间（中国首发价）</label>
+                                <label class="block text-[10px] font-black text-emerald-600 uppercase mb-1">售价区间（首发/官网价）</label>
                                 <select v-model="pmDraftFilter.band" class="w-full px-2.5 py-2 bg-emerald-50/60 border border-emerald-200 rounded-lg text-xs font-bold">
                                     <option value="">全部区间</option>
                                     <option v-for="b in PM_LAUNCH_BANDS" :key="b.key" :value="b.key">{{ b.label }}</option>
@@ -1614,6 +1614,7 @@ const App = {
         const pmModelRequests = ref([]);
         const pmPortalRegistry = ref({});
         const pmGapIssues = ref({});
+        const pmDevicePrices = ref({});
         const pmTraverseLogs = ref([]);
         const pmSnPool = ref([]);
         const pmGithubConfig = reactive(JSON.parse(localStorage.getItem(`pc_ai_gh_cfg_${safeAppId}`) || '{"repo":"","token":""}'));
@@ -1768,8 +1769,8 @@ const App = {
                 currency: cal?.currency || cMeta.currency,
                 part,
                 isExtra,
-                launchPriceCny: Number(cal?.launchPriceCny) || Number(m.launchPriceCny) || null,
-                band: pmBandByPrice(Number(cal?.launchPriceCny) || Number(m.launchPriceCny)),
+                launchPriceCny: Number(cal?.launchPriceCny) || Number(m.launchPriceCny) || Number((pmDevicePrices.value[m.brand + '__' + m.name] || {}).priceCny) || null,
+                band: pmBandByPrice(Number(cal?.launchPriceCny) || Number(m.launchPriceCny) || Number((pmDevicePrices.value[m.brand + '__' + m.name] || {}).priceCny)),
                 priceCny: cal?.priceStatus === 'placeholder' ? null : (cal?.priceCny || null),
                 origPrice: cal?.priceStatus === 'placeholder' ? null : (cal?.origPrice || null),
                 taxIncluded: cal?.taxIncluded !== false,
@@ -3366,13 +3367,14 @@ ${form.rawText.slice(0, 6000)}
                             const ageH = (Date.now() - (cached.ts || 0)) / 3600000;
                             if (ageH < 24) pmCalibratedMap.value = { ...getSeedVerifiedPrices(), ...normalizeMap(cached.map) };
                         }
-                        const [customBrands, customModels, offlineModels, health, daily, requests, portal, gaps, snPool, traverse, prompt, logs] = await Promise.all([
+                        const [customBrands, customModels, offlineModels, health, daily, requests, portal, gaps, snPool, traverse, prompt, logs, devicePrices] = await Promise.all([
                             getChild('customBrands'), getChild('customModels'), getChild('offlineModels'),
                             getChild('healthOverrides'), getChild('dailyChecks'), getChild('modelRequests'),
                             getChild('portalRegistry'), getChild('gapIssues'), getChild('snPool'),
-                            getChild('traverseLogs'), getChild('customPromptRule'), getChild('logs')
+                            getChild('traverseLogs'), getChild('customPromptRule'), getChild('logs'), getChild('devicePrices')
                         ]);
                         applyPmState({ customBrands, customModels, offlineModels, healthOverrides: health, dailyChecks: daily, modelRequests: requests, portalRegistry: portal, gapIssues: gaps, snPool, traverseLogs: traverse, customPromptRule: prompt, logs });
+                        pmDevicePrices.value = devicePrices || {};
                         const allBrands = [...new Set([...(Array.isArray(customBrands) ? customBrands : []), ...PM_BASE_BRANDS])];
                         // 华为最大，放最前并分页拉取，先出数据
                         const brands = (allBrands.includes('华为') ? ['华为'] : []).concat(allBrands.filter(b => b !== '华为'));
