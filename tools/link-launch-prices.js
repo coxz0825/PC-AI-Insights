@@ -18,7 +18,8 @@ const fetchT = async (url, opts = {}, ms = 15000) => {
 const norm = (s) => String(s || '').toLowerCase();
 const compact = (s) => { let x = norm(s); for (const [re, rep] of SYN) x = x.replace(re, rep); return x.replace(/[^a-z0-9\u4e00-\u9fa5]/g, ''); };
 const _ccCache = new Map();
-const compactCore = (s) => { const k = String(s || ''); if (_ccCache.has(k)) return _ccCache.get(k); const v = compact(k).replace(/wifi|lte|5g|4g|cellular|全网通|插卡|版/g, ''); _ccCache.set(k, v); return v; };
+const STRIP = /大陆电商版|官方版|官旗版|京东|天猫|苏宁|渠道版|\d+ghz|wifi|lte|5g|4g|cellular|全网通|插卡/g;
+const compactCore = (s) => { const k = String(s || ''); if (_ccCache.has(k)) return _ccCache.get(k); const v = compact(k).replace(STRIP, ''); _ccCache.set(k, v); return v; };
 const SYN = [[/拯救者/g,'legion'],[/天选/g,'tuf'],[/灵耀/g,'zenbook'],[/无畏/g,'vivobook'],[/红米/g,'redmi'],[/小米/g,'xiaomi'],[/一加/g,'oneplus'],[/荣耀/g,'honor'],[/华为/g,'huawei'],[/小新/g,'xiaoxin'],[/平板/g,'pad'],[/笔记本/g,'book']];
 const tokens = (s) => {
   let x = norm(s);
