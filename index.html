@@ -846,6 +846,7 @@
                                         📦 已下线留档 ({{ pmFullTableStats.offline }})
                                     </button>
                                 </div>
+                                <button @click="exportPmCsv" class="px-2.5 py-1.5 rounded-lg font-bold border bg-white text-slate-600 border-slate-200 hover:border-sky-400 mr-2">⬇ 导出 CSV</button>
                                 <div class="text-xs text-slate-500 font-bold">
                                     共 {{ filteredPmFullTable.length }} 条 · {{ pmFullTablePage }}/{{ Math.max(1, pmFullTableTotalPages) }} 页
                                 </div>
@@ -1962,6 +1963,25 @@ const App = {
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `查询生效：命中 ${filteredPmRecords.value.length} 条槽位`, showConfirmButton: false, timer: 1600 });
         };
 
+        const exportPmCsv = () => {
+            const rows = filteredPmFullTable.value;
+            if (!rows.length) { Swal.fire({ icon: 'info', title: '当前筛选没有数据' }); return; }
+            const head = ['品牌', '国家', '品类', '机型', '售价区间', '部件', '最新价(CNY)', '原币', '原币价格', '最低价', '最高价', '最近核验'];
+            const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+            const lines = [head.map(esc).join(',')];
+            for (const r of rows) {
+                lines.push([
+                    r.brand, r.country, r.category, r.displayModel || r.model, pmBandLabel(r.band), r.part,
+                    r.priceCny || '', r.currency || '', r.origPrice || '', r.minPriceCny || '', r.maxPriceCny || '', r.lastCheckedAt || ''
+                ].map(esc).join(','));
+            }
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = '备件价格_' + new Date().toISOString().slice(0, 10) + '.csv';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        };
         const resetPmFilters = () => {
             Object.keys(pmDraftFilter).forEach(k => { pmDraftFilter[k] = ''; pmFilter[k] = ''; });
             pmListPage.value = 1;
@@ -3488,7 +3508,7 @@ ${form.rawText.slice(0, 6000)}
             pmTrendModel, pmTrendCountry, pmTrendTableData, pmTrendFeeSummary,
             pmAlertsList, pmAlertsPage, pmAlertsTotalPages, paginatedPmAlerts,
             pmListPage, pmListTotalPages, paginatedPmList,
-            pmFullTableFilter, pmFullTablePage, pmFullTableStats, PM_LAUNCH_BANDS, pmBandLabel, pmBandSummary, filteredPmFullTable, pmFullTableTotalPages, paginatedPmFullTable,
+            pmFullTableFilter, pmFullTablePage, pmFullTableStats, PM_LAUNCH_BANDS, pmBandLabel, pmBandSummary, exportPmCsv, filteredPmFullTable, pmFullTableTotalPages, paginatedPmFullTable,
             openGapIssuesList, openGapIssuesCount, pmTraverseLogs, pmCustomPromptRule, pmSnPool,
             viewRowTrend, toggleModelOffline, exportFullTableCsv, runFullTraverseCrawl, openCustomPromptModal, openManualFillByGap,
             openBatchSnModal, openPlaywrightDispatchModal, openPasteOfficialTextModal,
