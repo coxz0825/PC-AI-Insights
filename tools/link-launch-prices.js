@@ -12,7 +12,7 @@ const items = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 const norm = (s) => String(s || '').toLowerCase();
 const compact = (s) => norm(s).replace(/[^a-z0-9\u4e00-\u9fa5]/g, '');
-const SYN = [[/拯救者/g,'legion'],[/天选/g,'tuf'],[/灵耀/g,'zenbook'],[/无畏/g,'vivobook'],[/红米/g,'redmi'],[/小米/g,'xiaomi'],[/一加/g,'oneplus'],[/荣耀/g,'honor'],[/华为/g,'huawei'],[/平板/g,'pad'],[/笔记本/g,'book']];
+const SYN = [[/拯救者/g,'legion'],[/天选/g,'tuf'],[/灵耀/g,'zenbook'],[/无畏/g,'vivobook'],[/红米/g,'redmi'],[/小米/g,'xiaomi'],[/一加/g,'oneplus'],[/荣耀/g,'honor'],[/华为/g,'huawei'],[/小新/g,'xiaoxin'],[/平板/g,'pad'],[/笔记本/g,'book']];
 const tokens = (s) => {
   let x = norm(s);
   for (const [re, rep] of SYN) x = x.replace(re, rep);
@@ -51,9 +51,15 @@ const tokens = (s) => {
     const digits = (String(it.query).match(/\d{1,4}/g) || []);
     const strict = hits.filter(m => digits.every(d => norm(m.name).includes(d)));
     const qc = compact(it.query);
-    // 只接受归一化后完全同名的机型，宁可不写也不把 Pad 3 的价格安到 Pad 头上
-    const exact = strict.filter(m => compact(m.name) === qc);
-    const finalHits = exact;
+    // 同名，或仅多了网络制式后缀（wifi/5g/全网通…）；Pro/Ultra/数字型号等一律拒绝
+    const okRemainder = (rem) => rem === '' || /^(wifi|lte|5g|4g|cellular|版|全网通|插卡|wlan)/.test(rem);
+    const exact = strict.filter(m => {
+      const cm = compact(m.name);
+      if (cm === qc) return true;
+      if (cm.startsWith(qc)) return okRemainder(cm.slice(qc.length));
+      return false;
+    });
+    const finalHits = exact.length <= 6 ? exact : [];
     results.push({ ...it, matched: finalHits.map(m => m.name) });
     console.log(it.brand, it.query, '→ strict', strict.length, '写入', finalHits.length, finalHits.slice(0,3).map(m=>m.name.slice(0,40)).join(' | '));
   }
