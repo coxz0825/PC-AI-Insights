@@ -1,19 +1,20 @@
 # 在线平台最新巡检快照
 
-> 由 `.github/workflows/status_refresh.yml` 自动生成，请勿手工编辑。生成时间：2026-12-28T04:06:05.348Z（北京时间 2026/12/28 12:06:05）。
+> 由 `.github/workflows/status_refresh.yml` 自动生成，请勿手工编辑。生成时间：2026-12-28T04:07:11.279Z（北京时间 2026/12/28 12:07:11）。
 
 **总体状态：✅ 正常**
 
 ## 1. GitHub 仓库与工作流
 
-- 仓库：[`coxz0825/PC-AI-Insights`](https://github.com/coxz0825/PC-AI-Insights)（公开，默认分支 `main`，最近 push 2026-12-10T05:53:57Z）
-- 最新提交：`b02d8ec` 2026-12-10T05:53:56Z · coxz0825 · docs: 状态说明
+- 仓库：[`coxz0825/PC-AI-Insights`](https://github.com/coxz0825/PC-AI-Insights)（公开，默认分支 `main`，最近 push 2026-12-28T04:06:39Z）
+- 最新提交：`9e49563` 2026-12-28T04:06:35Z · coxz0825 · feat(ops): 增加每周在线巡检与数据防丢失手册
 
 | 工作流 | 文件 | 状态 |
 |---|---|---|
 | 晨间宏观研报自动化引擎 | `.github/workflows/daily_report.yml` | active |
 | 海外备件价周更（华为 13 国 + Apple 10 国） | `.github/workflows/overseas_weekly.yml` | active |
 | 备件价格采集与云端校准引擎 (月度全量 + 每日缺漏补抓) | `.github/workflows/price_sync.yml` | active |
+| 在线平台巡检与状态刷新（每周） | `.github/workflows/status_refresh.yml` | active |
 
 | 关键任务 | 最近成功完成（UTC） | 结论 | 触发 | 距今天数 | 链接 |
 |---|---|---|---|---|---|

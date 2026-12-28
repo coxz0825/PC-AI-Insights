@@ -1,6 +1,6 @@
 {
-  "generatedAtUTC": "2026-12-28T04:06:05.348Z",
-  "generatedAtBeijing": "2026/12/28 12:06:05",
+  "generatedAtUTC": "2026-12-28T04:07:11.279Z",
+  "generatedAtBeijing": "2026/12/28 12:07:11",
   "overallOk": true,
   "github": {
     "repo": {
@@ -9,16 +9,16 @@
       "archived": false,
       "disabled": false,
       "defaultBranch": "main",
-      "pushedAt": "2026-12-10T05:53:57Z",
+      "pushedAt": "2026-12-28T04:06:39Z",
       "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights"
     },
     "commit": {
-      "sha": "b02d8eca5b7a9eb68873313d6e57b43e39fd9132",
-      "shortSha": "b02d8ec",
-      "date": "2026-12-10T05:53:56Z",
+      "sha": "9e4956381285e10a70256a856c8ba46ae9b509ce",
+      "shortSha": "9e49563",
+      "date": "2026-12-28T04:06:35Z",
       "author": "coxz0825",
-      "message": "docs: 状态说明",
-      "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights/commit/b02d8eca5b7a9eb68873313d6e57b43e39fd9132"
+      "message": "feat(ops): 增加每周在线巡检与数据防丢失手册",
+      "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights/commit/9e4956381285e10a70256a856c8ba46ae9b509ce"
     },
     "workflows": [
       {
@@ -37,6 +37,12 @@
         "id": 433479142,
         "name": "备件价格采集与云端校准引擎 (月度全量 + 每日缺漏补抓)",
         "path": ".github/workflows/price_sync.yml",
+        "state": "active"
+      },
+      {
+        "id": 471078860,
+        "name": "在线平台巡检与状态刷新（每周）",
+        "path": ".github/workflows/status_refresh.yml",
         "state": "active"
       }
     ],
@@ -113,7 +119,7 @@
       "sha256": "b0e4cb679391e386dd313bf2618f8c2104d7328c0c56210633fdcb85504671e0",
       "localIndexSha256": "b0e4cb679391e386dd313bf2618f8c2104d7328c0c56210633fdcb85504671e0",
       "matchesLocalIndex": true,
-      "vercelId": "sin1::96dn2-1798430772381-ed4b98a07f89",
+      "vercelId": "sfo1::kjwgs-1798430833297-6751856f160f",
       "cache": "HIT"
     },
     "trigger": {
