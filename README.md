@@ -125,6 +125,8 @@ npm run scrape:dry -- --brands 华为  # 采集演练，不写云端
 
 **最新突破扫描（2026-12-28）**：用 dsh-ego-browser 实测全部厂商后找到的新官方价源见 [docs/price-sources/SCAN-2026-12-28.md](docs/price-sources/SCAN-2026-12-28.md)，证据 JSON 在 `docs/price-sources/evidence/2026-12-28/`；浏览器工具（dsh-ego-browser 与 Kimi 扩展）用法见 [docs/ops/BROWSER-TOOLS.md](docs/ops/BROWSER-TOOLS.md)。
 
+**客户有限查询地址**：除本平台外，2026-12-28 新增第三方参考源「价格监控作战台」<http://120.76.40.182:4173/>（HTTP 明文、公开只读视图、覆盖中国及海外 5 市场全品类整机/SKU/服务/备件价）；定位、使用边界与离线归档见 [docs/ops/EXTERNAL-QUERY-SOURCES.md](docs/ops/EXTERNAL-QUERY-SOURCES.md)。
+
 相关工具：
 
 - `npm run coverage`：品牌 × 国家覆盖矩阵（一次 shallow 请求）
