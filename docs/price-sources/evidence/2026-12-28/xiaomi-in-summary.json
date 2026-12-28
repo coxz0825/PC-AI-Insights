@@ -1,0 +1,76 @@
+{
+ "brand": "小米",
+ "country": "印度",
+ "api": "https://in-go.buy.mi.com/in/serviceplus/api/fos/public/v1/mi-store/spare-part?sort=id&order=DESC",
+ "httpStatus": 200,
+ "totalRows": 1891,
+ "byCategory": {
+  "Mobile": 1471,
+  "Tablet": 107,
+  "TV": 262,
+  "Laptop": 38,
+  "Ecosystem": 13
+ },
+ "tabletModels": [
+  "Redmi Pad 2 Pro 5G",
+  "Redmi Pad Pro 5G",
+  "Redmi Pad SE",
+  "Redmi Pad 2 4G",
+  "Redmi Pad 2",
+  "Xiaomi Pad 7",
+  "Xiaomi Pad 6",
+  "Xiaomi Pad 5",
+  "Redmi Pad SE 4G",
+  "Redmi Pad Pro",
+  "Redmi Pad",
+  "POCO PAD 5G"
+ ],
+ "laptopModels": [
+  "Xiaomi Notebook Pro 120 Series",
+  "Mi Notebook 14 HoriZon",
+  "Mi Notebook 14",
+  "Redmi Book 15",
+  "Mi Notebook Ultra",
+  "Mi Notebook Pro",
+  "Redmi Book 15 Pro",
+  "Laptop"
+ ],
+ "tabletRows": 107,
+ "laptopRows": 38,
+ "currency": "INR",
+ "sample": [
+  {
+   "brand": "小米",
+   "category": "平板",
+   "model": "Redmi Pad 2 Pro 5G",
+   "country": "印度",
+   "currency": "INR",
+   "partRaw": "Back Cover",
+   "partGroup": "Back Cover",
+   "price": 1999,
+   "source": "https://www.mi.com/in/support/spare-part-prices/"
+  },
+  {
+   "brand": "小米",
+   "category": "平板",
+   "model": "Redmi Pad 2 Pro 5G",
+   "country": "印度",
+   "currency": "INR",
+   "partRaw": "Display",
+   "partGroup": "LCD Module",
+   "price": 7199,
+   "source": "https://www.mi.com/in/support/spare-part-prices/"
+  },
+  {
+   "brand": "小米",
+   "category": "平板",
+   "model": "Redmi Pad 2 Pro 5G",
+   "country": "印度",
+   "currency": "INR",
+   "partRaw": "Rear Camera Wide 13M",
+   "partGroup": "Camera",
+   "price": 599,
+   "source": "https://www.mi.com/in/support/spare-part-prices/"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "brand": "realme",
+ "country": "印度",
+ "productsApi": "https://customer-api.realme.com/in/gcsm/spare-parts/products",
+ "pricesApiTemplate": "https://customer-api.realme.com/in/gcsm/spare-parts/prices?marketingModelCode={code}",
+ "rows": 26,
+ "models": [
+  {
+   "model": "realme Book",
+   "category": "笔记本",
+   "rows": 1
+  },
+  {
+   "model": "realme Pad Mini",
+   "category": "平板",
+   "rows": 1
+  },
+  {
+   "model": "realme Pad",
+   "category": "平板",
+   "rows": 1
+  },
+  {
+   "model": "realme Pad 2",
+   "category": "平板",
+   "rows": 2
+  },
+  {
+   "model": "realme Pad 2 Lite",
+   "category": "平板",
+   "rows": 6
+  },
+  {
+   "model": "realme Pad 3",
+   "category": "平板",
+   "rows": 7
+  },
+  {
+   "model": "realme Pad 3 5G",
+   "category": "平板",
+   "rows": 8
+  }
+ ],
+ "note": "仅 Tablet/Laptop 品类的官方价格接口返回；部分机型仅有充电器/数据线等少量配件价"
+}

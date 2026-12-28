@@ -1,0 +1,2707 @@
+{
+ "source": "https://www.samsung.com/in/support/spare-part-pricing-list-for-repair/",
+ "currency": "INR",
+ "note": "页面内嵌 myProducts 数据；价格为页面展示的零件参考价（不含 GST 与人工），MotherBoard/Camera 等为数组子项",
+ "models": [
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S12 Ultra 5G",
+   "ModelNumber": "SM-X946B",
+   "Display": "32,180",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "8,180",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "84,110",
+     "fiveonetwoGB": "96,430",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "4,080",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s12-ultra-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S12 Ultra",
+   "ModelNumber": "SM-X940N",
+   "Display": "32,180",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "8,180",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "80,340",
+     "fiveonetwoGB": "92,600",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "4,080",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s12-ultra.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S12+ 5G",
+   "ModelNumber": "SM-X846B",
+   "Display": "25,510",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,660",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "83,400",
+     "fiveonetwoGB": "96,410",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "4,050",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s12-plus-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S12+",
+   "ModelNumber": "SM-X840N",
+   "Display": "25,510",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,660",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "79,610",
+     "fiveonetwoGB": "92,590",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "4,050",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s12-plus.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S11 Ultra 5G",
+   "ModelNumber": "SM-X936B",
+   "Display": "28,200",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,800",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "41,530",
+     "fiveonetwoGB": "46,280",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,940",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s11-ultra-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S11 Ultra Wi-Fi",
+   "ModelNumber": "SM-X930N",
+   "Display": "28,200",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,800",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "35,880",
+     "fiveonetwoGB": "54,950",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,940",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s11-ultra-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S11 5G",
+   "ModelNumber": "SM-X736B",
+   "Display": "15,780",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "7,190",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "34,870",
+     "twofivesixGB": "35,950",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,690",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s11-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S11 Wi-Fi",
+   "ModelNumber": "SM-X730N",
+   "Display": "15,780",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "7,190",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "31,460",
+     "twofivesixGB": "32,410",
+     "fiveonetwoGB": "44,800",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,080",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s11-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S10 FE+ Wi-Fi",
+   "ModelNumber": "SM-X620N",
+   "Display": "10,900",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "5,780",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "24,030",
+     "twofivesixGB": "29,050",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,200",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s10-fe-plus-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S10 FE+ 5G",
+   "ModelNumber": "SM-X626B",
+   "Display": "10,900",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "5,780",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "14,090",
+     "twofivesixGB": "14,410",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,200",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s10-fe-plus-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S10 FE 5G",
+   "ModelNumber": "SM-X526B",
+   "Display": "7,460",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "5,240",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "22,750",
+     "twofivesixGB": "27,650",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,990",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s10-fe-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S10 FE Wi-Fi",
+   "ModelNumber": "SM-X520N",
+   "Display": "7,460",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "5,240",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "19,250",
+     "twofivesixGB": "24,150",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,990",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s10-fe-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S10 Ultra 5G",
+   "ModelNumber": "SM-X926B",
+   "Display": "27,720",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "7,300",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "43,050",
+     "fiveonetwoGB": "45,310",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,770",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s10-ultra-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S10 Ultra",
+   "ModelNumber": "SM-X920N",
+   "Display": "27,720",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "7,300",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "38,150",
+     "fiveonetwoGB": "42,000",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,770",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s10-ultra.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S10+ 5G",
+   "ModelNumber": "SM-X826B",
+   "Display": "19,840",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,410",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "42,350",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,080",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s10-plus-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S10+",
+   "ModelNumber": "SM-X820N",
+   "Display": "19,840",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,410",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "37,100",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,080",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s10-plus.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S9 FE+ Wi-Fi",
+   "ModelNumber": "SM-X610N",
+   "Display": "10,860",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "5,700",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "22,100",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,410",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s9-fe-plus-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S9 FE 5G",
+   "ModelNumber": "SM-X516B",
+   "Display": "7,240",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "5,440",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "15,010",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "1,790",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s9-fe-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S9 FE Wi-Fi",
+   "ModelNumber": "SM-X510N",
+   "Display": "7,240",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "5,440",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "18,600",
+     "twofivesixGB": "14,080",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "1,790",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s9-fe-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A11+ 5G",
+   "ModelNumber": "SM-X236B",
+   "Display": "4,500",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "1,540",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "12,640",
+     "twofivesixGB": "15,400",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "1,920",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a11-plus-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A11+ Wi-Fi",
+   "ModelNumber": "SM-X230N",
+   "Display": "4,500",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "1,470",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "9,800",
+     "twofivesixGB": "13,650",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "1,920",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a11-plus-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A11",
+   "ModelNumber": "SM-X135G",
+   "Display": "4,100",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "1,210",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "14,480",
+     "onetwoeightGB": "23,740",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "1,330",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a11.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A11 Wi-Fi",
+   "ModelNumber": "SM-X133N",
+   "Display": "4,200",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "1,170",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "14,410",
+     "onetwoeightGB": "8,520",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "1,330",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a11-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A9 LTE",
+   "ModelNumber": "SM-X115N",
+   "Display": "4,000",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "1,260",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "7,020",
+     "onetwoeightGB": "",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "1,330",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a9-lte.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A9+ 5G",
+   "ModelNumber": "SM-X216B",
+   "Display": "4,630",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "1,790",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "14,420",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,040",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a9-plus.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A9+",
+   "ModelNumber": "SM-X210N",
+   "Display": "4,630",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "1,870",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "9,700",
+     "onetwoeightGB": "",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,040",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a9-plus-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A9 Wi-Fi",
+   "ModelNumber": "SM-X110N",
+   "Display": "3,310",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "1,260",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "5,690",
+     "onetwoeightGB": "",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "1,330",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a9-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S9 Ultra 5G",
+   "ModelNumber": "SM-X916B",
+   "Display": "26,670",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,720",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "45,190",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "4,330",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s9-ultra-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S9 Ultra",
+   "ModelNumber": "SM-X910N",
+   "Display": "26,670",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,870",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "33,960",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "4,330",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s9-ultra.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S9+ 5G",
+   "ModelNumber": "SM-X816B",
+   "Display": "22,760",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,410",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "41,810",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,190",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s9-plus-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S9+",
+   "ModelNumber": "SM-X810N",
+   "Display": "22,760",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,450",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "38,710",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,190",
+   "SubBattery": "",
+   "SPenKit": "2,590",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s9-plus.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S9 5G",
+   "ModelNumber": "SM-X716B",
+   "Display": "12,780",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "7,010",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "34,380",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,570",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s9-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S9",
+   "ModelNumber": "SM-X710N",
+   "Display": "12,780",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "7,010",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "29,400",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,570",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s9.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S8 Ultra 5G",
+   "ModelNumber": "SM-X906B",
+   "Display": "32,120",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,670",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "40,670",
+     "twofivesixGB": "41,110",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,560",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "1,980",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "2,450",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s8-ultra-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S8 Ultr Wi-Fi",
+   "ModelNumber": "SM-X900N",
+   "Display": "32,120",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "8,230",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "34,920",
+     "twofivesixGB": "38,300",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,560",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "1,980",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "2,450",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s8-ultr-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S8+",
+   "ModelNumber": "SM-X806B",
+   "Display": "20,290",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,410",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "37,370",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,520",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "2,460",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "1,000",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s8-plus.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S8+ Wi-Fi",
+   "ModelNumber": "SM-X800N",
+   "Display": "20,290",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,410",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "36,450",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "3,520",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "2,460",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "1,000",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s8-plus-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S8 5G",
+   "ModelNumber": "SM-X706B",
+   "Display": "12,410",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,440",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "37,550",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,480",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "2,460",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "1,000",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s8-5g.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S8 Wi-Fi",
+   "ModelNumber": "SM-X700N",
+   "Display": "12,410",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "6,440",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "19,280",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,480",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "2,460",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "1,000",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s8-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S7+ LTE",
+   "ModelNumber": "SM-T975N",
+   "Display": "21,700",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "24,240",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,910",
+   "SubBattery": "",
+   "SPenKit": "2,500",
+   "Camera": [
+    {
+     "Front": "720",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "2,220",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s7-plus-lte.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab S7+ Wi-Fi",
+   "ModelNumber": "SM-T970N",
+   "Display": "21,700",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "",
+     "sixfourGB": "",
+     "onetwoeightGB": "16,090",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,910",
+   "SubBattery": "",
+   "SPenKit": "2,500",
+   "Camera": [
+    {
+     "Front": "720",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "2,220",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-s7-plus-wi-fi.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A8 LTE",
+   "ModelNumber": "SM-X205N",
+   "Display": "6,590",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "1,590",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "6,580",
+     "sixfourGB": "11,770",
+     "onetwoeightGB": "17,640",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,750",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "220",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "490",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a8-lte.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A8 Wi-Fi 4GB",
+   "ModelNumber": "SM-X200N",
+   "Display": "6,590",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "1,570",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "5,600",
+     "sixfourGB": "6,300",
+     "onetwoeightGB": "16,740",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "2,750",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "220",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "490",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a8-wi-fi-4gb.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A7 Lite LTE",
+   "ModelNumber": "SM-T225N",
+   "Display": "4,780",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "820",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "5,270",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "1,480",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "370",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "750",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a7-lite-lte.png"
+  },
+  {
+   "Series": "Galaxy Tab",
+   "Product": "Galaxy Tab A7 Lite",
+   "ModelNumber": "SM-T220N",
+   "Display": "4,000",
+   "LCD": "",
+   "SubDisplay": "",
+   "DisplayRepair": "",
+   "screencomponent": [
+    {
+     "componentscreenrepair": "N/A",
+     "oled": "",
+     "frame": ""
+    }
+   ],
+   "BackGlass": "810",
+   "BackGlassCeramic": "",
+   "MotherBoard": [
+    {
+     "onesixGB": "",
+     "threetwoGB": "4,300",
+     "sixfourGB": "",
+     "onetwoeightGB": "",
+     "twofivesixGB": "",
+     "fiveonetwoGB": "",
+     "oneTB": "",
+     "Subboard": ""
+    }
+   ],
+   "MainBattery": "1,480",
+   "SubBattery": "",
+   "SPenKit": "",
+   "Camera": [
+    {
+     "Front": "370",
+     "FrontSub": "",
+     "Depth": "",
+     "Back": "750",
+     "Iris": "",
+     "TOF": "",
+     "Macro": "",
+     "UltraWide": "",
+     "AutoFocus": "",
+     "Wide": "",
+     "Tele": ""
+    }
+   ],
+   "Tape": [
+    {
+     "Rework": "",
+     "Ceramic": "",
+     "Battery": "",
+     "BackGlass": "",
+     "FingerPrint": "",
+     "Bracket": "",
+     "Display": ""
+    }
+   ],
+   "ImageName": "product-galaxy-tab-a7-lite.png"
+  }
+ ]
+}

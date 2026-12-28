@@ -1,0 +1,174 @@
+{
+ "source": "Firebase RTDB priceMonitor (read-only)",
+ "snapshotAtUTC": "2026-12-28T06:22:56.773Z",
+ "totalRows": 25207,
+ "devicePrices": 1707,
+ "brands": {
+  "AOC": {
+   "rows": 1,
+   "pricedRows": 0,
+   "hiddenRows": 0,
+   "countries": 0,
+   "models": 0,
+   "parts": 0,
+   "countryList": []
+  },
+  "Apple": {
+   "rows": 4176,
+   "pricedRows": 1538,
+   "hiddenRows": 2638,
+   "countries": 10,
+   "models": 104,
+   "parts": 8,
+   "countryList": [
+    "中国",
+    "土耳其",
+    "墨西哥",
+    "德国",
+    "意大利",
+    "日本",
+    "法国",
+    "西班牙",
+    "阿联酋",
+    "马来西亚"
+   ]
+  },
+  "OPPO": {
+   "rows": 328,
+   "pricedRows": 328,
+   "hiddenRows": 0,
+   "countries": 9,
+   "models": 28,
+   "parts": 28,
+   "countryList": [
+    "中国",
+    "日本",
+    "马来西亚",
+    "菲律宾",
+    "意大利",
+    "德国",
+    "法国",
+    "西班牙",
+    "墨西哥"
+   ]
+  },
+  "realme": {
+   "rows": 28,
+   "pricedRows": 28,
+   "hiddenRows": 0,
+   "countries": 1,
+   "models": 4,
+   "parts": 12,
+   "countryList": [
+    "中国"
+   ]
+  },
+  "vivo": {
+   "rows": 189,
+   "pricedRows": 189,
+   "hiddenRows": 0,
+   "countries": 1,
+   "models": 34,
+   "parts": 7,
+   "countryList": [
+    "中国"
+   ]
+  },
+  "一加": {
+   "rows": 110,
+   "pricedRows": 110,
+   "hiddenRows": 0,
+   "countries": 5,
+   "models": 7,
+   "parts": 20,
+   "countryList": [
+    "德国",
+    "意大利",
+    "法国",
+    "西班牙",
+    "中国"
+   ]
+  },
+  "三星": {
+   "rows": 1,
+   "pricedRows": 0,
+   "hiddenRows": 0,
+   "countries": 0,
+   "models": 0,
+   "parts": 0,
+   "countryList": []
+  },
+  "华为": {
+   "rows": 16706,
+   "pricedRows": 16044,
+   "hiddenRows": 660,
+   "countries": 14,
+   "models": 1786,
+   "parts": 174,
+   "countryList": [
+    "德国",
+    "阿联酋",
+    "马来西亚",
+    "日本",
+    "中国",
+    "墨西哥",
+    "哥伦比亚",
+    "土耳其",
+    "意大利",
+    "法国",
+    "菲律宾",
+    "西班牙",
+    "俄罗斯",
+    "沙特"
+   ]
+  },
+  "华硕": {
+   "rows": 55,
+   "pricedRows": 55,
+   "hiddenRows": 0,
+   "countries": 1,
+   "models": 7,
+   "parts": 10,
+   "countryList": [
+    "中国"
+   ]
+  },
+  "小米": {
+   "rows": 841,
+   "pricedRows": 841,
+   "hiddenRows": 0,
+   "countries": 1,
+   "models": 135,
+   "parts": 18,
+   "countryList": [
+    "中国"
+   ]
+  },
+  "联想": {
+   "rows": 745,
+   "pricedRows": 745,
+   "hiddenRows": 0,
+   "countries": 1,
+   "models": 88,
+   "parts": 14,
+   "countryList": [
+    "中国"
+   ]
+  },
+  "荣耀": {
+   "rows": 2027,
+   "pricedRows": 1970,
+   "hiddenRows": 57,
+   "countries": 5,
+   "models": 351,
+   "parts": 24,
+   "countryList": [
+    "法国",
+    "意大利",
+    "西班牙",
+    "中国",
+    "德国"
+   ]
+  }
+ }
+}

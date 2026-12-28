@@ -1,0 +1,215 @@
+{
+  "scanDate": "2026-12-28",
+  "scanTool": "dsh-ego-browser 0.18.0 (ego_navigate / ego_js / ego_screenshot / ego_click) + Node fetch read-only checks",
+  "notes": "所有探测均为只读 GET/POST 查询；未写入 Firebase。第三方媒体/商家数据不计入官方突破。",
+  "brands": {
+    "华为": {
+      "currentCloud": "14国；16,044条有效实价；1,786机型；174部件",
+      "newFinding": "existing CCPC 接口继续正常（云端报告行数最多）；本轮未发现需要替换的渠道",
+      "verdict": "已有主力来源，保持"
+    },
+    "Apple": {
+      "currentCloud": "10国；1,538条实价",
+      "breakthrough": "OLS pricing-estimate API 对额外 14 个 locale 返回 200 且含服务价格",
+      "newLocales": ["en-gb","en-ca","en-au","en-sg","en-in","de-ch","fr-ch","nl-nl","sv-se","en-ie","zh-hk","zh-tw","ko-kr","en-nz"],
+      "notWorking": ["en-sa(404)","en-ph(404)"],
+      "evidenceFile": "apple-new-locales-probe.json",
+      "effort": "低：在 xhr_endpoints 增加 Apple__<国家> 配置即可",
+      "verdict": "立即可扩展（最高性价比）"
+    },
+    "小米": {
+      "currentCloud": "仅中国；841条；135机型",
+      "breakthrough1": {
+        "country": "印度",
+        "officialPage": "https://www.mi.com/in/support/spare-part-prices/",
+        "api": "https://in-go.buy.mi.com/in/serviceplus/api/fos/public/v1/mi-store/spare-part?sort=id&order=DESC",
+        "httpStatus": 200,
+        "totalRows": 1891,
+        "byProductCategory": {"Mobile": 1471, "Tablet": 107, "TV": 262, "Laptop": 38, "Ecosystem": 13},
+        "tabletRows": 107,
+        "tabletModels": 12,
+        "laptopRows": 38,
+        "laptopModels": 8,
+        "currency": "INR",
+        "sampleTabletModels": ["Redmi Pad 2 Pro 5G","Redmi Pad Pro 5G","Redmi Pad SE","Redmi Pad 2 4G","Redmi Pad 2","Xiaomi Pad 7","Xiaomi Pad 6","Xiaomi Pad 5","POCO PAD 5G"],
+        "samplePrices": {"Redmi Pad 2 Pro 5G": {"Display": 7199, "Battery": 1999, "MotherBoard 8GB+256GB": 13999, "Back Cover": 1999, "Speaker": 99}},
+        "mapping": "partName 英文（Display→屏幕总成、Battery→电池、Mother Board→主板、Back Cover→后盖/外壳、Camera→摄像头、Speaker→扬声器/麦克风、PCB-SB→充电口/小板、Speaker 等）"
+      },
+      "breakthrough2": {
+        "region": "欧洲（官方 Spare-Parts MI 商城，Shopify）",
+        "officialPage": "https://spare-parts.mi.com/hu/collections/all",
+        "api": "https://spare-parts.mi.com/{locale}/products.json?limit=250&page=N",
+        "verifiedLocale": "hu",
+        "huProducts": 873,
+        "huTabletRelatedTitles": 89,
+        "huLaptopTitles": 0,
+        "currency": "EUR",
+        "otherLocalesResponding200": ["de","fr","it","nl","ro","cs","sk","hr"],
+        "caveats": "含大量胶带/螺丝/粘合剂等小件与手机件，需按标准部件过滤；部分 locale 访问过快触发 local_rate_limited(429)，生产采集需限速与缓存",
+        "sampleTitles": ["Xiaomi Pad 7 Akkumulátor-BM81-30%","Redmi Pad 2 9.7 Akkumulátor-30%-BP30","Redmi Pad 2 9.7 Előlap-kijelző modul"]
+      },
+      "evidenceFiles": ["xiaomi-in-summary.json","xiaomi-in-tablet-laptop-parts.json"],
+      "verdict": "最高突破：印度官方 JSON + 欧洲官方商城；可立即新增印度为第二国家并扩展欧洲"
+    },
+    "荣耀": {
+      "currentCloud": "5国（中国+法德西意）；1,970条实价；351机型",
+      "breakthrough": "selfservice-eu.honor.com 同一接口对新国家站点也有返回；抽样首个 SKU 已在 5 个新国家拿到有效价格",
+      "newRegionsWithSampledPrices": {"比利时": 42, "波兰": 30, "捷克": 30, "匈牙利": 18, "斯洛伐克": 12},
+      "newRegionsCatalogOnlyInSample": ["英国","罗马尼亚","芬兰","保加利亚","土耳其","阿联酋","马来西亚","泰国","新加坡","香港"],
+      "caveat": "后 10 个新国家仅抽样第一个 SKU 的价格为空，需要换 SKU/全量重试；不能据此判定无价。泰国站点系列为泰文，现有过滤正则不匹配",
+      "evidenceFile": "honor-new-regions-probe.json",
+      "verdict": "高突破：至少 +5 个欧洲国家可采，需补充本地化品类名与 FX"
+    },
+    "OPPO": {
+      "currentCloud": "9国；328条；28机型",
+      "breakthrough": "现有 getProduct/getPartPriceNew 接口接受更多地区代码；新探测到 10+ 个含平板的国家",
+      "newRegions": ["id","th","vn","sg","nz","tw","se","gr","pt","be","dk","fi"],
+      "samplePriceItems": {"id": 7, "th": 7, "vn": 7, "sg": 6, "nz": 8, "tw": 5, "se": 8, "gr": 6, "pt": 9, "be": 8, "dk": 8, "fi": 8},
+      "currencyDiscovery": "响应项自带 retailPriceCurrency；瑞典(se)返回 EUR 而非 SEK，不能用地区本币硬编码。波兰为 PLN、新加坡 SGD、泰国 THB、印尼 IDR、台湾 TWD 等。",
+      "samplePrices": {"SE Pad 5 Screen": "EUR 160.00", "PL OnePlus Pad 3 Screen": "PLN 868.00", "ID Pad 5 Screen": "IDR 2500000", "TH Pad 5 Screen": "THB 4000", "SG Pad 5 Screen": "SGD 400"},
+      "evidenceFile": "oppo-new-regions-probe.json",
+      "verdict": "高突破：同一接口低成本扩国；必须改为读取响应内 currency 并维护 FX 表"
+    },
+    "一加": {
+      "currentCloud": "5国；110条；7机型",
+      "newRegions": ["se","pl","ro","cz","gr","pt","be","at","dk","fi","no"],
+      "foundCombos": 11,
+      "samplePriceItems": {"se": 8, "pl": 7, "ro": 0, "cz": 0, "gr": 8, "pt": 8, "be": 8, "at": 8, "dk": 8, "fi": 8, "no": 8},
+      "models": "OnePlus Pad 3 / OnePlus Pad Lite / OnePlus Pad Go 2",
+      "verdict": "高突破：可与 OPPO 共用新增地区清单"
+    },
+    "realme": {
+      "currentCloud": "仅中国；28条；4机型",
+      "breakthrough": {
+        "country": "印度",
+        "officialPage": "https://www.realme.com/in/support/spare-parts-price",
+        "productsApi": "https://customer-api.realme.com/in/gcsm/spare-parts/products",
+        "pricesApi": "https://customer-api.realme.com/in/gcsm/spare-parts/prices?marketingModelCode={code}",
+        "tabletModels": 7,
+        "laptopModels": 1,
+        "rowsWithPrice": 26,
+        "modelsWithPrice": 7,
+        "currency": "INR",
+        "samplePrices": {"realme Pad 3": {"Battery": 7999, "Screen Component": 9999, "Mainboard 8G 128G": 17999}, "realme Pad 3 5G": {"Mainboard 8G 256G": 18999, "Battery": 7999, "Screen Component": 9999}, "realme Pad 2 Lite": {"Battery": 3799, "Screen Component": 4490, "Mainboard 8G 128G": 8990}},
+        "caveat": "realme Pad X 和 Pad Mini 等仅返回充电器/数据线或 0 条；API 结构为分组 displayName→list"
+      },
+      "also": "OPPO API 在埃及(eg)返回 realme Pad Mini/Pad 3/Pad 3 5G/Pad 共 4 款含价",
+      "evidenceFiles": ["realme-in-summary.json","realme-in-tablet-laptop-parts.json","oppo-new-regions-probe.json"],
+      "verdict": "高突破：realme 印度从 0 到 7 款有价；埃及也可加"
+    },
+    "vivo": {
+      "currentCloud": "仅中国；189条；34机型",
+      "finding": "vivo 多个海外站点有 spareManagement 价格查询页（至少 16 个 locale 返回 200），但马来西亚/印度等页面模型列表只有手机系列（X/V/Y/T/Z/NEX），没有 Pad/Tablet 系列；海外不提供平板备件价",
+      "verdict": "暂不扩国；保留中国来源"
+    },
+    "三星": {
+      "currentCloud": "0 条实价",
+      "breakthrough": {
+        "country": "印度",
+        "entry": "https://www.samsung.com/in/support/sparepartcost/ → Mobile Devices → https://www.samsung.com/in/support/spare-part-pricing-list-for-repair/",
+        "mechanism": "页面内嵌 var myProducts=[...] 共 179 款；其中 Series=Galaxy Tab 45 款",
+        "tabModels": 45,
+        "numericPriceCells": 231,
+        "priceFields": {"Display": 45, "BackGlass": 43, "MotherBoard": 71, "MainBattery": 45, "SPenKit": 3, "Camera": 24},
+        "currency": "INR",
+        "sample": {"Galaxy Tab S12 Ultra 5G SM-X946B": {"Display": "32,180", "BackGlass": "8,180", "MainBattery": "4,080", "MotherBoard 256GB": "84,110", "MotherBoard 512GB": "96,430"}},
+        "caveat": "价格不含 GST 与人工；可能是不同存储版本的主板价；页面为动态下拉，需 DOM/脚本解析而非简单文本",
+        "noGalaxyBook": "same dataset has no Galaxy Book laptop series"
+      },
+      "evidenceFile": "samsung-in-galaxy-tab-parts.json",
+      "verdict": "最高突破：三星从 0 到 45 款平板有官方参考价；笔记本未覆盖"
+    },
+    "联想": {
+      "currentCloud": "仅中国 SN 查询；745条；88机型",
+      "breakthrough": {
+        "country": "英国（以及多国 Parts Lookup 商店）",
+        "officialPage": "https://support.lenovo.com/gb/en/parts-lookup",
+        "apis": ["POST /gb/en/api/v4/upsell/partCommodity/queryDisplayCommodity", "POST /gb/en/api/v4/upsell/parts/findBestSellingParts"],
+        "commodityCategories": 11,
+        "bestSellingPartsReturned": 100,
+        "visibleGBP": {"5D10Y67266 LCD Module 11.6 HD Touch": "£22.34 (Est Value £159.60)", "5D10T79505 LCD Module": "£22.60", "5B11M90058 BATTERY 15.44V 57Wh 4cell": "£70.14"},
+        "note": "API 的 products 字段列出兼容 machine type（如 21CB/21CC…），可用于反查机型；全国站有本地化路径与货币",
+        "caveat": "需进一步验证按机型号查询返回的完整性与 API 的认证/频控"
+      },
+      "verdict": "高突破：从仅中国 SN 到海外官方零件店（GBP 等）可选"
+    },
+    "惠普": {
+      "currentCloud": "0 条实价",
+      "breakthrough": {
+        "country": "美国（另有英国等本地化 parts-store）",
+        "officialPage": "https://www.hp.com/us-en/parts-store",
+        "partsSurfer": "https://partsurfer.hp.com/（公开 BFF API: GET /bff/proxy/get?input=/Part/GetPart/{part}/country/US/usertype/EXT 可查描述，不含价格）",
+        "usBatteriesCategory": "https://www.hp.com/us-en/parts-store/listings/laptops-desktop-pcs-peripheral-parts/batteries?hpps-is-orderable=orderable",
+        "batteryOrderableResults": 186,
+        "storeCategories": ["Batteries","AC Adaptors & Power Supply Units","Keyboard & Touchpads","Power Cords & Cables","Screens & Displays","Kits & Maintenance Kits"],
+        "samplePrices": {"HP 3-Cell 41Wh Li-ion Battery HT03XL (L11119-855)": "$127.61"},
+        "mechanism": "Magento GraphQL /us-en/parts-store/graphql GetCategoryProducts；页面为动态但公开可读",
+        "caveat": "部件级价格/料号，不是按平板/笔记本整机一一对应；需补兼容机型映射"
+      },
+      "verdict": "高突破：首次拿到 HP 官方大量零部件价格；仍需做机型号映射"
+    },
+    "戴尔": {
+      "currentCloud": "0 条实价",
+      "finding": {
+        "country": "美国",
+        "officialPage": "https://www.dell.com/en-us/shopping/genuine-replacement-parts",
+        "resultCount": 22,
+        "priceCountOnPage": 20,
+        "sampleItems": {"Dell Laptop Keyboard Assembly": "$27.99", "Bottom Base Cover with WLAN and Screw": "$27.99", "Palmrest Assembly with Dual Pointing": "$33.99", "Dell Cooling Fan": "$27.99", "Dell Monitor Screen": "$249.99", "Motherboard Assembly": "$94.99"},
+        "caveat": "仅有 22 个 curated SKU（多为旧款/通用件），不是按机型完整价表"
+      },
+      "verdict": "有限突破：官方有公开价格但覆盖很小，优先级低于 HP/联想"
+    },
+    "华硕": {
+      "currentCloud": "仅中国；55条；7机型；现有 scrape-asus 走 SN → GetPartPrice",
+      "finding": "保外维修零件费用查询页在更多站点存在：CN/US/AU/TW/DE/CA-en 返回 200；GB/global/in 404。仍以 SN 为前提",
+      "verdict": "可扩国但受 SN 限制，没有无 SN 的全量价表；优先级中低"
+    },
+    "AOC": {
+      "currentCloud": "0 条实价",
+      "finding": "中国官网 aocmonitor.com.cn/valueAdded 的「显示器保外收费标准」只公开技服费/上门费/检测费；材料费写明按维修站查询 TPV SPMS（备件系统）建议零售价，不公开",
+      "verdict": "无公开零件价表，暂不投入"
+    },
+    "Google": {
+      "currentCloud": "0 条实价",
+      "finding": "store.google.com/us/repair 打开重定向到 Google 账号登录；官方公开零件价未取得。第三方 iFixit 作为官方合作方公开 Pixel Tablet 配件（如电池 $59.99、屏幕总成 $199.99，媒体/搜索页证据），可作为第三方价格基准但非厂商直接价表",
+      "verdict": "低优先；可补 iFixit 参考价但不冒充官方"
+    }
+  },
+  "newBrandCandidates": {
+    "Microsoft Surface": {
+      "country": "法国（Microsoft Store）",
+      "officialPage": "https://www.microsoft.com/fr-fr/store/collections/surface-laptops-repair-parts",
+      "itemsShown": "1–50 of 79 (Surface Laptop repair parts)",
+      "currency": "EUR",
+      "samplePrices": {"Surface Laptop 13 pouces battery": "149,99 €", "Surface Laptop 13 pouces display module": "from 321,99 €", "Surface Laptop 13 pouces keyboard": "from 172,99 €", "Surface Laptop 13 pouces SSD": "from 140,99 €", "Surface Laptop thermal module": "57,99 €"},
+      "verdict": "强候选新品牌：官方零件多且有价，建议加入对比"
+    },
+    "MSI": {
+      "country": "欧盟",
+      "officialPage": "https://eu-spareparts.msi.com/en-fr",
+      "exampleProduct": "https://eu-spareparts.msi.com/en-fr/products/gcs-selling-materials-s9n-0b3a2e3-aq2",
+      "priceExample": "MSI BATTERY S9N-0B3A2E3-AQ2 €82,80（含税，页面列出兼容 Crosshair 17 C12VG）",
+      "categories": ["battery","adaptor","cable","fansink","hinge","hinge-cover","keyboard","lcd-bezel","lcd-cover","lower-case","panel","speaker","touchpad","upper-case","webcam","wlan"],
+      "verdict": "强候选新品牌：官方 EU 零件店、按型号兼容性列示，建议加入对比"
+    },
+    "Acer": {
+      "finding": "搜索结果有 Acer 官方经销商价格册 PDF（旧年份、面向渠道），未找到面向消费者且按机型的完整备件价表",
+      "verdict": "暂不投入"
+    },
+    "Razer": {
+      "finding": "未找到官方公开备件价表；只有社区/第三方电池价格",
+      "verdict": "暂不投入"
+    }
+  },
+  "priority": [
+    {"rank": 1, "target": "Apple 增加14个locale", "effort": "低", "gain": "10→24国，API结构已通"},
+    {"rank": 2, "target": "小米印度官方 JSON + 小米欧洲 Shopify 商城", "effort": "低-中", "gain": "小米从1国增至印度+欧洲；印度有107条平板/38条笔记本实价"},
+    {"rank": 3, "target": "OPPO/一加/realme 扩地区并改用响应 currency", "effort": "低-中", "gain": "新增18个地区；realme 印度7款有价"},
+    {"rank": 4, "target": "荣耀新增 BE/PL/CZ/HU/SK，继续验证其余10国", "effort": "中", "gain": "5→至少10国，抽样132条"},
+    {"rank": 5, "target": "三星印度 Galaxy Tab 官方价表解析", "effort": "中", "gain": "0→45款平板、231个价格单元"},
+    {"rank": 6, "target": "HP 官方 Parts Store + Lenovo 海外 Parts Lookup", "effort": "中", "gain": "补两个零覆盖大牌的官方零部件价（需做机型映射）"},
+    {"rank": 7, "target": "新品牌 Microsoft Surface 与 MSI", "effort": "中", "gain": "为对比增加两家有公开官方价的 PC 厂商"},
+    {"rank": 8, "target": "Dell 官方店(22 SKU) / ASUS 海外 SN 查询 / 其他", "effort": "高或收益低", "gain": "有限或受 SN 限制，后置"}
+  ]
+}

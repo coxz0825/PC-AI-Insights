@@ -1,0 +1,467 @@
+{
+ "brand": "Apple",
+ "tagId": "TAG_1750382034263",
+ "pricingType": "OOW",
+ "existingLocales": [
+  "zh-cn",
+  "en-ae",
+  "fr-fr",
+  "de-de",
+  "ja-jp",
+  "es-mx",
+  "it-it",
+  "es-es",
+  "en-my",
+  "tr-tr"
+ ],
+ "newLocales": [
+  {
+   "locale": "en-gb",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "£195"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Other damage",
+     "price": "£1,109"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Battery service",
+     "price": "£195"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Other damage",
+     "price": "£1,159"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "£175"
+    }
+   ]
+  },
+  {
+   "locale": "en-ca",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "$275"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Other damage",
+     "price": "$1,585"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Battery service",
+     "price": "$275"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Other damage",
+     "price": "$1,645"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "$245"
+    }
+   ]
+  },
+  {
+   "locale": "en-au",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "A$339"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Other damage",
+     "price": "A$1,915"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Battery service",
+     "price": "A$339"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Other damage",
+     "price": "A$2,005"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "A$309"
+    }
+   ]
+  },
+  {
+   "locale": "en-sg",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "S$295"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Other damage",
+     "price": "S$1,695"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Battery service",
+     "price": "S$295"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Other damage",
+     "price": "S$1,765"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "S$265"
+    }
+   ]
+  },
+  {
+   "locale": "en-in",
+   "status": 200,
+   "servicesWithPrice": 106,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "INR 21,900"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Other damage",
+     "price": "INR 132,300"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Battery service",
+     "price": "INR 21,900"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Other damage",
+     "price": "INR 137,800"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "INR 19,900"
+    }
+   ]
+  },
+  {
+   "locale": "de-ch",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Batterieservice",
+     "price": "CHF 189"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Sonstiger Schaden",
+     "price": "CHF 1.085"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Batterieservice",
+     "price": "CHF 189"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Sonstiger Schaden",
+     "price": "CHF 1.149"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "Batterieservice",
+     "price": "CHF 169"
+    }
+   ]
+  },
+  {
+   "locale": "fr-ch",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Réparation de la batterie",
+     "price": "CHF 189"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Autres dommages",
+     "price": "CHF 1.085"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Réparation de la batterie",
+     "price": "CHF 189"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Autres dommages",
+     "price": "CHF 1.149"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "Réparation de la batterie",
+     "price": "CHF 169"
+    }
+   ]
+  },
+  {
+   "locale": "nl-nl",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Service voor batterij",
+     "price": "€225"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Overige schade",
+     "price": "€1.269"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Service voor batterij",
+     "price": "€225"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Overige schade",
+     "price": "€1.329"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "Service voor batterij",
+     "price": "€205"
+    }
+   ]
+  },
+  {
+   "locale": "sv-se",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Batteriservice",
+     "price": "SEK 2 545"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Annan skada",
+     "price": "SEK 14 745"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Batteriservice",
+     "price": "SEK 2 545"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Annan skada",
+     "price": "SEK 15 325"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "Batteriservice",
+     "price": "SEK 2 295"
+    }
+   ]
+  },
+  {
+   "locale": "en-ie",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "€225"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Other damage",
+     "price": "€1,269"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Battery service",
+     "price": "€225"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Other damage",
+     "price": "€1,329"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "€205"
+    }
+   ]
+  },
+  {
+   "locale": "zh-hk",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "電池維修",
+     "price": "HK$1,549"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "其他損壞",
+     "price": "HK$8,949"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "電池維修",
+     "price": "HK$1,549"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "其他損壞",
+     "price": "HK$9,349"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "電池維修",
+     "price": "HK$1,409"
+    }
+   ]
+  },
+  {
+   "locale": "zh-tw",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "電池維修服務",
+     "price": "NT$6,790"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "其他損壞",
+     "price": "NT$38,890"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "電池維修服務",
+     "price": "NT$6,790"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "其他損壞",
+     "price": "NT$40,890"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "電池維修服務",
+     "price": "NT$5,950"
+    }
+   ]
+  },
+  {
+   "locale": "ko-kr",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "배터리 서비스",
+     "price": "₩305,000"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "기타 손상",
+     "price": "₩1,827,000"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "배터리 서비스",
+     "price": "₩305,000"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "기타 손상",
+     "price": "₩1,907,000"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "배터리 서비스",
+     "price": "₩279,000"
+    }
+   ]
+  },
+  {
+   "locale": "en-nz",
+   "status": 200,
+   "servicesWithPrice": 104,
+   "samples": [
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "NZ$389"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi",
+     "label": "Other damage",
+     "price": "NZ$2,239"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Battery service",
+     "price": "NZ$389"
+    },
+    {
+     "model": "iPad Pro 13-inch (M5) Wi-Fi + Cellular",
+     "label": "Other damage",
+     "price": "NZ$2,339"
+    },
+    {
+     "model": "iPad Pro 11-inch (M5) Wi-Fi",
+     "label": "Battery service",
+     "price": "NZ$355"
+    }
+   ]
+  }
+ ]
+}

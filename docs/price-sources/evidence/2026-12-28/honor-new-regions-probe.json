@@ -1,0 +1,283 @@
+[
+ {
+  "key": "uk",
+  "cc": "GB",
+  "lang": "en",
+  "site": "en_GB_X",
+  "country": "英国",
+  "currency": "GBP",
+  "series": 14,
+  "picked": 7,
+  "skus": 6,
+  "parts": 0,
+  "models": [
+   "HONOR MagicBook Pro 14 Intel® Core™ Ultra 9 Processor 285H 32GB+1TB (FMB-P) grey",
+   "HONOR MagicPad4 WIFI 16GB+512GB (YLE-W09) Gray",
+   "HONOR MagicPad4 WIFI 12GB+256GB (YLE-W09) White",
+   "HONOR MagicPad3 WIFI 16GB+512GB (CGA-W00) Gray",
+   "HONOR Pad 20 Pro 12.1 inch WIFI 8GB+256GB (MLA-W09) Gray",
+   "HONOR Pad 20 12.1 inch WIFI 8GB+256GB (HEY4-W09) Gray"
+  ],
+  "sampleItem": ""
+ },
+ {
+  "key": "be",
+  "cc": "BE",
+  "lang": "nl",
+  "site": "nl_BE_X",
+  "country": "比利时",
+  "currency": "EUR",
+  "series": 7,
+  "picked": 3,
+  "skus": 7,
+  "parts": 42,
+  "models": [
+   "HONOR MagicPad4 WIFI 12GB+256GB (YLE-W09) Gray",
+   "HONOR MagicPad4 WIFI 16GB+512GB (YLE-W09) Gray",
+   "HONOR MagicPad2 12.3 inch WIFI Only 12GB+256GB (ROD2-W09) Black",
+   "HONOR Pad 20 Pro 12.1 inch WIFI Only 8GB+256GB (MLA-W09) Grey",
+   "HONOR Pad 20 12.1 inch WIFI Only 8GB+256GB (HEY4-W09) Grey",
+   "HONOR Pad X9 Max 13.0 inch WIFI Only 4GB+128GB (YAG-W09) Gray",
+   "HONOR Pad X9 11.5 inch WIFI Only 4GB+128GB (ELN-W09) Space Gray"
+  ],
+  "sampleItem": "{\"serviceMaterialClassification\":\"00056\",\"itemPriceList\":[{\"priceTypeLocalDesc\":\".\",\"labourCost\":\"0\",\"priceTypeCode\":\"1\",\"manualAdjustPrice\":null,\"totalPrice\":\"57.84\",\"price\":\"57.84\",\"itemCode\":\"9706ADDT\",\"link\":\"\",\"itemDetail\":\"\",\"startTime\":\"20260721120000\",\"endTime\":\"20991231000000\",\"remarks\":\"\"}],\"sparePartTypeLocalDesc\":\"Camera aan de voorzijde (hoofdcamera)\",\"sparePartTypeCode\":\"11\",\"serviceMaterialClassificationDesc\":\"Camera\"}"
+ },
+ {
+  "key": "pl",
+  "cc": "PL",
+  "lang": "pl",
+  "site": "pl_PL_X",
+  "country": "波兰",
+  "currency": "PLN",
+  "series": 8,
+  "picked": 3,
+  "skus": 5,
+  "parts": 30,
+  "models": [
+   "HONOR MagicPad4 12.3 inch WIFI Only 12GB+256GB (YLE-W09) Gray",
+   "HONOR Pad 20 5G 6GB+128GB (HEY4-W09) Gray",
+   "HONOR Pad 20 WIFI 6GB+256GB (HEY4-W09) Gray",
+   "HONOR Pad X8b 11.0 WIFI 4GB+128GB (NDL2-W09) Gray",
+   "HONOR Pad X8b 11.0 LTE 4GB+128GB (NDL2-W09) Gray"
+  ],
+  "sampleItem": "{\"serviceMaterialClassification\":\"00056\",\"itemPriceList\":[{\"priceTypeLocalDesc\":null,\"labourCost\":\"0\",\"priceTypeCode\":\"1\",\"manualAdjustPrice\":null,\"totalPrice\":\"29\",\"price\":\"29\",\"itemCode\":\"9706ADDT\",\"link\":\"\",\"itemDetail\":\"\",\"startTime\":\"20260415173000\",\"endTime\":\"20991231000000\",\"remarks\":\"\"}],\"sparePartTypeLocalDesc\":\"Przednia kamera\",\"sparePartTypeCode\":\"11\",\"serviceMaterialClassificationDesc\":\"Aparat/kamera\"}"
+ },
+ {
+  "key": "ro",
+  "cc": "RO",
+  "lang": "ro",
+  "site": "ro_RO_X",
+  "country": "罗马尼亚",
+  "currency": "RON",
+  "series": 7,
+  "picked": 2,
+  "skus": 5,
+  "parts": 0,
+  "models": [
+   "HONOR Pad X8b 11.0 WIFI 4GB+128GB (NDL2-W09) Gray",
+   "HONOR Pad X8b 11.0 LTE 4GB+128GB (NDL2-W09) Gray",
+   "HONOR Pad 20 5G 6GB+128GB (HEY4-W09) Gray",
+   "HONOR Pad 20 WIFI 6GB+128GB (HEY4-W09) Gray",
+   "HONOR Pad 10 12.1 inch WIFI Only 8GB+256GB (HEY3-E09) Gray"
+  ],
+  "sampleItem": ""
+ },
+ {
+  "key": "fi",
+  "cc": "FI",
+  "lang": "fi",
+  "site": "fi_FI_X",
+  "country": "芬兰",
+  "currency": "EUR",
+  "series": 7,
+  "picked": 2,
+  "skus": 4,
+  "parts": 0,
+  "models": [
+   "HONOR Pad 20 5G 6GB+128GB (HEY4-W09) Gray",
+   "HONOR Pad 9 12.1 inch WIFI Only 8GB+256GB (HEY2-W09) Space Gray",
+   "HONOR Pad X8b 11.0 LTE 4GB+128GB (NDL2-W09) Gray",
+   "HONOR Pad X8 10.1 inch LTE 4GB+64GB (AGM3-AL09HN) Blue Hour"
+  ],
+  "sampleItem": ""
+ },
+ {
+  "key": "cz",
+  "cc": "CZ",
+  "lang": "cs",
+  "site": "cs_CZ_X",
+  "country": "捷克",
+  "currency": "CZK",
+  "series": 8,
+  "picked": 3,
+  "skus": 5,
+  "parts": 30,
+  "models": [
+   "HONOR MagicPad4 12.3 inch WIFI Only 12GB+256GB (YLE-W09) Gray",
+   "HONOR Pad 20 WIFI 6GB+256GB (HEY4-W39) Grey",
+   "HONOR Pad 20 5G 6GB+128GB (HEY4-N09) Grey",
+   "HONOR Pad X8b 11 inch WIFI Only 4GB+128GB (NDL2-W09) Space Grey",
+   "HONOR Pad X8b 11 inch LTE 4GB+128GB (NDL2-L09) Space Grey"
+  ],
+  "sampleItem": "{\"serviceMaterialClassification\":\"00056\",\"itemPriceList\":[{\"priceTypeLocalDesc\":\".\",\"labourCost\":\"0\",\"priceTypeCode\":\"1\",\"manualAdjustPrice\":null,\"totalPrice\":\"157\",\"price\":\"157\",\"itemCode\":\"9706ADDT\",\"link\":\"\",\"itemDetail\":\"\",\"startTime\":\"20260415174000\",\"endTime\":\"20991231000000\",\"remarks\":\"\"}],\"sparePartTypeLocalDesc\":\"Přední kamera (hlavní)\",\"sparePartTypeCode\":\"11\",\"serviceMaterialClassificationDesc\":\"Fotoaparát\"}"
+ },
+ {
+  "key": "hu",
+  "cc": "HU",
+  "lang": "hu",
+  "site": "hu_HU_X",
+  "country": "匈牙利",
+  "currency": "HUF",
+  "series": 7,
+  "picked": 2,
+  "skus": 3,
+  "parts": 18,
+  "models": [
+   "HONOR Pad 20 5G 6GB+128GB (HEY4-W09) Gray",
+   "HONOR Pad 20 WIFI 6GB+128GB (HEY4-W09) Gray",
+   "HONOR Pad X8b 11.0 LTE 4GB+128GB (NDL2-W09) Gray"
+  ],
+  "sampleItem": "{\"serviceMaterialClassification\":\"00056\",\"itemPriceList\":[{\"priceTypeLocalDesc\":\" \",\"labourCost\":\"0\",\"priceTypeCode\":\"1\",\"manualAdjustPrice\":null,\"totalPrice\":\"8563\",\"price\":\"8563\",\"itemCode\":\"9706AEHS\",\"link\":\"\",\"itemDetail\":\"\",\"startTime\":\"20261203190000\",\"endTime\":\"20991231000000\",\"remarks\":\"\"}],\"sparePartTypeLocalDesc\":\"Elülső kamera (fő)\",\"sparePartTypeCode\":\"11\",\"serviceMaterialClassificationDesc\":\"Kamera\"}"
+ },
+ {
+  "key": "sk",
+  "cc": "SK",
+  "lang": "sk",
+  "site": "sk_SK_X",
+  "country": "斯洛伐克",
+  "currency": "EUR",
+  "series": 6,
+  "picked": 2,
+  "skus": 2,
+  "parts": 12,
+  "models": [
+   "HONOR Pad 20 5G 6GB+128GB (HEY4-W09) Gray",
+   "HONOR Pad X8b 11.0 LTE 4GB+128GB (NDL2-W09) Gray"
+  ],
+  "sampleItem": "{\"serviceMaterialClassification\":\"00056\",\"itemPriceList\":[{\"priceTypeLocalDesc\":\".\",\"labourCost\":\"0\",\"priceTypeCode\":\"1\",\"manualAdjustPrice\":null,\"totalPrice\":\"23\",\"price\":\"23\",\"itemCode\":\"9706AEHS\",\"link\":\"\",\"itemDetail\":\"\",\"startTime\":\"20261013220000\",\"endTime\":\"20991231000000\",\"remarks\":\"\"}],\"sparePartTypeLocalDesc\":\"Predná kamera (hlavná)\",\"sparePartTypeCode\":\"11\",\"serviceMaterialClassificationDesc\":\"Kamera\"}"
+ },
+ {
+  "key": "bg",
+  "cc": "BG",
+  "lang": "bg",
+  "site": "bg_BG_X",
+  "country": "保加利亚",
+  "currency": "BGN",
+  "series": 6,
+  "picked": 2,
+  "skus": 4,
+  "parts": 0,
+  "models": [
+   "HONOR Pad 20 5G 6GB+128GB (HEY4-W09) Gray",
+   "HONOR Pad 20 WIFI 6GB+128GB (HEY4-W09) Gray",
+   "HONOR Pad X8b 11.0 LTE 4GB+128GB (NDL2-W09) Gray",
+   "HONOR Pad X8b 11.0 WIFI 4GB+128GB (NDL2-W09) Gray"
+  ],
+  "sampleItem": ""
+ },
+ {
+  "key": "tr",
+  "cc": "TR",
+  "lang": "tr",
+  "site": "tr_TR_X",
+  "country": "土耳其",
+  "currency": "TRY",
+  "series": 11,
+  "picked": 5,
+  "skus": 6,
+  "parts": 0,
+  "models": [
+   "HONOR MagicPad4 12GB+256GB (YLE-W09) Gray Inbox Keyboard and Pen",
+   "HONOR MagicPad 2 12GB+256GB (ROD2-W09) Black",
+   "HONOR MagicBook 14 2021 AMD R5-5500U 8GB SSD 512GB (NMH-WDQ9HN) Space Grey",
+   "HONOR Magicbook 16 2021 R5 16GB+512GB (HYM-W56) Space Grey",
+   "HONOR Pad 20 6GB+128GB 12.1 inch Wifi-only (HEY4-W09) Gray",
+   "HONOR Pad 20 Pro Paperlike Edition 8GB+256GB Wifi-only Inbox Keyboard and Pen (MLA-W09) Gray"
+  ],
+  "sampleItem": ""
+ },
+ {
+  "key": "ae",
+  "cc": "AE",
+  "lang": "en",
+  "site": "en_AE_X",
+  "country": "阿联酋",
+  "currency": "AED",
+  "series": 15,
+  "picked": 6,
+  "skus": 6,
+  "parts": 0,
+  "models": [
+   "HONOR MagicBook Art 14 32GB+1TB (MRA-721) Emerald Green",
+   "HONOR MagicPad4 16GB+512GB (YLE-W09) Gray",
+   "HONOR MagicPad4 12GB+256GB (YLE-W09) Gray",
+   "HONOR MagicPad3 16GB+512GB (CGA-W00) Gray",
+   "HONOR Pad 10 8GB+256GB (HEY3-W00)  Gray",
+   "HONOR Pad 9 16GB+256GB (HEY2-W09) Space Gray"
+  ],
+  "sampleItem": ""
+ },
+ {
+  "key": "my",
+  "cc": "MY",
+  "lang": "en",
+  "site": "en_MY_X",
+  "country": "马来西亚",
+  "currency": "MYR",
+  "series": 16,
+  "picked": 8,
+  "skus": 6,
+  "parts": 0,
+  "models": [
+   "HONOR MagicBook Pro 14 2025 Ultra5 UMA 32GB+1TB (FMB-P) White",
+   "HONOR MagicPad4 12GB+256GB WIFI (YLE-W09) Gray",
+   "HONOR MagicPad4 16GB+512GB WIFI (YLE-W09) Gray",
+   "HONOR MagicPad3 WIFI 16GB+512GB (CGA-W00) White",
+   "HONOR MagicBook Art 14 2025 Ultra7 UMA 32GB+1TB (MRB-A) Emerald Green",
+   "HONOR MagicBook Art 14 (MRA-561) Emerald Green"
+  ],
+  "sampleItem": ""
+ },
+ {
+  "key": "sg",
+  "cc": "SG",
+  "lang": "en",
+  "site": "en_SG_X",
+  "country": "新加坡",
+  "currency": "SGD",
+  "series": 10,
+  "picked": 5,
+  "skus": 6,
+  "parts": 0,
+  "models": [
+   "HONOR MagicBook Art 14 2025 Ultra7 UMA 32GB+1TB (MRB-A) Mocha Brown",
+   "HONOR MagicPad4 16GB+512GB WIFI (YLE-W09) Gray",
+   "HONOR MagicPad2 WIFI 12GB+256GB (ROD2-W09) Midnight White",
+   "HONOR Pad X8b LTE 6GB+128GB (NDL2-L09) Space Grey",
+   "HONOR Pad X8b LTE 8GB+256GB (NDL2-L09) Space Grey",
+   "HONOR Pad X9 4GB+128GB (ELN-L09) Space Grey"
+  ],
+  "sampleItem": ""
+ },
+ {
+  "key": "hk",
+  "cc": "HK",
+  "lang": "zh",
+  "site": "zh_HK_X",
+  "country": "香港",
+  "currency": "HKD",
+  "series": 11,
+  "picked": 4,
+  "skus": 6,
+  "parts": 0,
+  "models": [
+   "HONOR MagicBook Art 14 2025 14.6吋 ARL Ultra7 UMA 32GB SSD 1TB (MRB-A) 雲染丹霞 WIN11 HOME",
+   "HONOR MagicBook Art 14 2024 14吋 MTL Ultra5 UMA 16GB 1TB (MRA-561) 夏日橄欖",
+   "HONOR MagicPad4 12.3吋 WIFI 16GB+512GB (YLE-W09) 灰色",
+   "HONOR MagicPad3 13.3吋 WIFI 16GB+512GB (CGA-W00) 月影白",
+   "HONOR Pad 10 12.1吋 WIFI 8GB+256GB (HEY3-W00) 蒼山灰",
+   "HONOR Pad 8 6GB+128GB (HEY-W09) 曙光藍"
+  ],
+  "sampleItem": ""
+ }
+]

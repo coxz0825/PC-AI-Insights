@@ -118,6 +118,8 @@ npm run scrape:dry -- --brands 华为  # 采集演练，不写云端
 
 **页面展示口径**：没有采集到数据的国家显示「未覆盖」，含义是"暂无公开备件价"，不是"未上市"。
 
+**最新突破扫描（2026-12-28）**：用 dsh-ego-browser 实测全部厂商后找到的新官方价源（小米印度/欧洲、三星印度 Galaxy Tab、Apple 追加 14 个 locale、OPPO/一加/realme 扩地区、荣耀新国、HP/Lenovo 海外官方零件店、Microsoft Surface/MSI 新品牌候选等）见 [docs/price-sources/SCAN-2026-12-28.md](docs/price-sources/SCAN-2026-12-28.md)，证据 JSON 在 `docs/price-sources/evidence/2026-12-28/`。
+
 相关工具：
 
 - `npm run coverage`：品牌 × 国家覆盖矩阵（一次 shallow 请求）

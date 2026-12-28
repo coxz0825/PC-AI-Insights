@@ -1,0 +1,610 @@
+[
+ {
+  "region": "id",
+  "currency": "IDR",
+  "brand": "OPPO",
+  "listCount": 157,
+  "targetCount": 8,
+  "models": [
+   "OPPO Pad 5 Matte Display Edition",
+   "OPPO Pad SE Matte Display Edition",
+   "OPPO Pad 3 Matte Display Edition",
+   "OPPO Pad Neo",
+   "OPPO Pad 2",
+   "OPPO Pad 2",
+   "OPPO Pad Air",
+   "OPPO Pad Air"
+  ],
+  "sampleModel": "OPPO Pad 5 Matte Display Edition",
+  "priceItems": 7,
+  "samples": [
+   "Komponen Layar=2500000.00",
+   "Mainboard (8G 256G)=4000000.00",
+   "Baterai=1500000.00",
+   "Kamera Depan=200000.00"
+  ]
+ },
+ {
+  "region": "th",
+  "currency": "THB",
+  "brand": "OPPO",
+  "listCount": 152,
+  "targetCount": 8,
+  "models": [
+   "OPPO Pad 5 Matte Display Edition",
+   "OPPO Pad 3 Pro",
+   "OPPO Pad 3 Matte Display Edition",
+   "OPPO Pad 2",
+   "OPPO Pad SE",
+   "OPPO Pad SE Matte Display Edition",
+   "OPPO Pad Air",
+   "OPPO Pad Neo"
+  ],
+  "sampleModel": "OPPO Pad 5 Matte Display Edition",
+  "priceItems": 7,
+  "samples": [
+   "ส่วนประกอบหน้าจอ=4000.00",
+   "เมนบอร์ด (8G 256G)=7200.00",
+   "แบตเตอรี่=3000.00",
+   "กล้องหน้า=400.00"
+  ]
+ },
+ {
+  "region": "vn",
+  "currency": "VND",
+  "brand": "OPPO",
+  "listCount": 163,
+  "targetCount": 9,
+  "models": [
+   "OPPO Pad Mini Matte Display Edition",
+   "OPPO Pad 5 Matte Display Edition",
+   "OPPO Pad SE Matte Display Edition",
+   "OPPO Pad SE",
+   "OPPO Pad 3 Pro",
+   "OPPO Pad 3 Matte Display Edition",
+   "OPPO Pad Neo",
+   "OPPO Pad 2"
+  ],
+  "sampleModel": "OPPO Pad Mini Matte Display Edition",
+  "priceItems": 7,
+  "samples": [
+   "Màn hình=6690000.00",
+   "Bo mạch chủ (8G 256G)=12490000.00",
+   "Pin=3290000.00",
+   "Camera trước=390000.00"
+  ]
+ },
+ {
+  "region": "sg",
+  "currency": "SGD",
+  "brand": "OPPO",
+  "listCount": 93,
+  "targetCount": 9,
+  "models": [
+   "OPPO Pad Mini Matte Display Edition",
+   "OPPO Pad 5 Matte Display Edition",
+   "OPPO Pad SE Matte Display Edition",
+   "OPPO Pad SE",
+   "OPPO Pad Neo",
+   "OPPO Pad 3 Matte Display Edition",
+   "OPPO Pad 3 Pro",
+   "OPPO Pad Air"
+  ],
+  "sampleModel": "OPPO Pad Mini Matte Display Edition",
+  "priceItems": 6,
+  "samples": [
+   "Screen Component=400.00",
+   "Mainboard（8G 256G）=720.00",
+   "Battery=120.00",
+   "Front Camera=15.00"
+  ]
+ },
+ {
+  "region": "nz",
+  "currency": "NZD",
+  "brand": "OPPO",
+  "listCount": 38,
+  "targetCount": 4,
+  "models": [
+   "OPPO Pad SE",
+   "OPPO Pad Neo",
+   "OPPO Pad Air",
+   "OPPO Pad 2"
+  ],
+  "sampleModel": "OPPO Pad SE",
+  "priceItems": 8,
+  "samples": [
+   "Screen Component=130.00",
+   "Mainboard（6G 128G）=220.00",
+   "Mainboard（4G 128G）=170.00",
+   "Battery=150.00"
+  ]
+ },
+ {
+  "region": "tw",
+  "currency": "TWD",
+  "brand": "OPPO",
+  "listCount": 98,
+  "targetCount": 6,
+  "models": [
+   "OPPO Pad 3 Matte Display Edition",
+   "OPPO Pad 2",
+   "OPPO Pad Neo",
+   "OPPO Pad SE Matte Display Edition",
+   "OPPO Pad Air",
+   "OPPO Pad SE"
+  ],
+  "sampleModel": "OPPO Pad 3 Matte Display Edition",
+  "priceItems": 5,
+  "samples": [
+   "螢幕組件=4950.00",
+   "主機板（8G/256G）=8290.00",
+   "電池=3500.00",
+   "前置鏡頭=650.00"
+  ]
+ },
+ {
+  "region": "eg",
+  "currency": "EGP",
+  "brand": "realme",
+  "listCount": 104,
+  "targetCount": 4,
+  "models": [
+   "realme Pad Mini",
+   "realme Pad 3 5G",
+   "realme Pad 3",
+   "realme Pad"
+  ],
+  "sampleModel": "realme Pad Mini",
+  "priceItems": 6,
+  "samples": [
+   "مجموعة الشاشة=2990.00",
+   "بطارية=850.00",
+   "كاميرا خلفية=920.00",
+   "كاميرا أمامية=520.00"
+  ]
+ },
+ {
+  "region": "se",
+  "currency": "SEK",
+  "brand": "OPPO",
+  "listCount": 10,
+  "targetCount": 2,
+  "models": [
+   "OPPO Pad 5",
+   "OPPO Pad SE"
+  ],
+  "sampleModel": "OPPO Pad 5",
+  "priceItems": 8,
+  "samples": [
+   "Screen Component=160.00",
+   "Battery=86.00",
+   "Front Camera=65.00",
+   "Rear Camera=70.00"
+  ]
+ },
+ {
+  "region": "se",
+  "currency": "SEK",
+  "brand": "一加",
+  "listCount": 9,
+  "targetCount": 3,
+  "models": [
+   "OnePlus Pad 3",
+   "OnePlus Pad Lite",
+   "OnePlus Pad Go 2"
+  ],
+  "sampleModel": "OnePlus Pad 3",
+  "priceItems": 8,
+  "samples": [
+   "Screen Component=236.00",
+   "Battery=140.00",
+   "Key=65.00",
+   "Middle frame=115.00"
+  ]
+ },
+ {
+  "region": "pl",
+  "currency": "PLN",
+  "brand": "一加",
+  "listCount": 8,
+  "targetCount": 2,
+  "models": [
+   "OnePlus Pad 3",
+   "OnePlus Pad Lite"
+  ],
+  "sampleModel": "OnePlus Pad 3",
+  "priceItems": 7,
+  "samples": [
+   "Komponent ekranu=868.00",
+   "主板（16G 512G）=2420.00",
+   "主板（12G 256G）=2238.00",
+   "Bateria=475.00"
+  ]
+ },
+ {
+  "region": "ro",
+  "currency": "RON",
+  "brand": "OPPO",
+  "listCount": 20,
+  "targetCount": 1,
+  "models": [
+   "OPPO Pad SE"
+  ],
+  "sampleModel": "OPPO Pad SE",
+  "priceItems": 1,
+  "samples": [
+   "屏幕组件=474.56"
+  ]
+ },
+ {
+  "region": "ro",
+  "currency": "RON",
+  "brand": "一加",
+  "listCount": 8,
+  "targetCount": 2,
+  "models": [
+   "OnePlus Pad 3",
+   "OnePlus Pad Lite"
+  ],
+  "sampleModel": "OnePlus Pad 3",
+  "priceItems": 0,
+  "samples": []
+ },
+ {
+  "region": "cz",
+  "currency": "CZK",
+  "brand": "OPPO",
+  "listCount": 31,
+  "targetCount": 2,
+  "models": [
+   "OPPO Pad 5",
+   "OPPO Pad SE"
+  ],
+  "sampleModel": "OPPO Pad 5",
+  "priceItems": 0,
+  "samples": []
+ },
+ {
+  "region": "cz",
+  "currency": "CZK",
+  "brand": "一加",
+  "listCount": 8,
+  "targetCount": 2,
+  "models": [
+   "OnePlus Pad 3",
+   "OnePlus Pad Lite"
+  ],
+  "sampleModel": "OnePlus Pad 3",
+  "priceItems": 0,
+  "samples": []
+ },
+ {
+  "region": "gr",
+  "currency": "EUR",
+  "brand": "OPPO",
+  "listCount": 31,
+  "targetCount": 2,
+  "models": [
+   "OPPO Pad 5",
+   "OPPO Pad SE"
+  ],
+  "sampleModel": "OPPO Pad 5",
+  "priceItems": 6,
+  "samples": [
+   "Εξάρτημα οθόνης=160.00",
+   "Μπαταρία=86.00",
+   "Μπροστινή κάμερα=65.00",
+   "Πίσω κάμερα=70.00"
+  ]
+ },
+ {
+  "region": "gr",
+  "currency": "EUR",
+  "brand": "一加",
+  "listCount": 8,
+  "targetCount": 2,
+  "models": [
+   "OnePlus Pad 3",
+   "OnePlus Pad Lite"
+  ],
+  "sampleModel": "OnePlus Pad 3",
+  "priceItems": 8,
+  "samples": [
+   "Εξάρτημα οθόνης=236.00",
+   "Μπαταρία=140.00",
+   "Πλήκτρα/Κουμπιά=65.00",
+   "Μεσαίο πλαίσιο=115.00"
+  ]
+ },
+ {
+  "region": "pt",
+  "currency": "EUR",
+  "brand": "OPPO",
+  "listCount": 28,
+  "targetCount": 3,
+  "models": [
+   "OPPO Pad 5",
+   "OPPO Pad SE Matte Display Edition",
+   "OPPO Pad SE"
+  ],
+  "sampleModel": "OPPO Pad 5",
+  "priceItems": 9,
+  "samples": [
+   "Screen Component=160.00",
+   "Battery=86.00",
+   "Cato=55.00",
+   "Key=55.00"
+  ]
+ },
+ {
+  "region": "pt",
+  "currency": "EUR",
+  "brand": "一加",
+  "listCount": 8,
+  "targetCount": 2,
+  "models": [
+   "OnePlus Pad 3",
+   "OnePlus Pad Lite"
+  ],
+  "sampleModel": "OnePlus Pad 3",
+  "priceItems": 8,
+  "samples": [
+   "Screen Component=236.00",
+   "Battery=140.00",
+   "Key=65.00",
+   "Middle frame=115.00"
+  ]
+ },
+ {
+  "region": "be",
+  "currency": "EUR",
+  "brand": "OPPO",
+  "listCount": 31,
+  "targetCount": 2,
+  "models": [
+   "OPPO Pad 5",
+   "OPPO Pad SE"
+  ],
+  "sampleModel": "OPPO Pad 5",
+  "priceItems": 8,
+  "samples": [
+   "Screen Component=110.00",
+   "Battery=36.00",
+   "Front Camera=15.00",
+   "Rear Camera=20.00"
+  ]
+ },
+ {
+  "region": "be",
+  "currency": "EUR",
+  "brand": "一加",
+  "listCount": 9,
+  "targetCount": 3,
+  "models": [
+   "OnePlus Pad 3",
+   "OnePlus Pad Lite",
+   "OnePlus Pad Go 2"
+  ],
+  "sampleModel": "OnePlus Pad 3",
+  "priceItems": 8,
+  "samples": [
+   "Screen Component=185.13",
+   "Battery=90.00",
+   "Key=14.52",
+   "Middle frame=64.13"
+  ]
+ },
+ {
+  "region": "at",
+  "currency": "EUR",
+  "brand": "一加",
+  "listCount": 8,
+  "targetCount": 2,
+  "models": [
+   "OnePlus Pad 3",
+   "OnePlus Pad Lite"
+  ],
+  "sampleModel": "OnePlus Pad 3",
+  "priceItems": 8,
+  "samples": [
+   "Bildschirmkomponente=236.00",
+   "Akku=140.00",
+   "Taste/Knopf=65.00",
+   "Mittelrahmen=115.00"
+  ]
+ },
+ {
+  "region": "dk",
+  "currency": "DKK",
+  "brand": "OPPO",
+  "listCount": 10,
+  "targetCount": 2,
+  "models": [
+   "OPPO Pad 5",
+   "OPPO Pad SE"
+  ],
+  "sampleModel": "OPPO Pad 5",
+  "priceItems": 8,
+  "samples": [
+   "Screen Component=160.00",
+   "Battery=86.00",
+   "Front Camera=65.00",
+   "Rear Camera=70.00"
+  ]
+ },
+ {
+  "region": "dk",
+  "currency": "DKK",
+  "brand": "一加",
+  "listCount": 8,
+  "targetCount": 2,
+  "models": [
+   "OnePlus Pad 3",
+   "OnePlus Pad Lite"
+  ],
+  "sampleModel": "OnePlus Pad 3",
+  "priceItems": 8,
+  "samples": [
+   "Screen Component=236.00",
+   "Battery=140.00",
+   "Key=65.00",
+   "Middle frame=115.00"
+  ]
+ },
+ {
+  "region": "fi",
+  "currency": "EUR",
+  "brand": "OPPO",
+  "listCount": 10,
+  "targetCount": 2,
+  "models": [
+   "OPPO Pad 5",
+   "OPPO Pad SE"
+  ],
+  "sampleModel": "OPPO Pad 5",
+  "priceItems": 8,
+  "samples": [
+   "屏幕组件=160.00",
+   "电池=86.00",
+   "前置摄像头=65.00",
+   "后置摄像头=70.00"
+  ]
+ },
+ {
+  "region": "fi",
+  "currency": "EUR",
+  "brand": "一加",
+  "listCount": 8,
+  "targetCount": 2,
+  "models": [
+   "OnePlus Pad 3",
+   "OnePlus Pad Lite"
+  ],
+  "sampleModel": "OnePlus Pad 3",
+  "priceItems": 8,
+  "samples": [
+   "屏幕组件=236.00",
+   "电池=140.00",
+   "按键=65.00",
+   "中框=115.00"
+  ]
+ },
+ {
+  "region": "no",
+  "currency": "NOK",
+  "brand": "一加",
+  "listCount": 8,
+  "targetCount": 2,
+  "models": [
+   "OnePlus Pad 3",
+   "OnePlus Pad Lite"
+  ],
+  "sampleModel": "OnePlus Pad 3",
+  "priceItems": 8,
+  "samples": [
+   "Screen Component=236.00",
+   "Battery=140.00",
+   "Key=65.00",
+   "Middle frame=115.00"
+  ]
+ },
+ {
+  "region": "my",
+  "currency": "MYR",
+  "brand": "OPPO",
+  "listCount": 129,
+  "targetCount": 9,
+  "models": [
+   "OPPO Pad 5 Matte Display Edition",
+   "OPPO Pad Neo",
+   "OPPO Pad 3 Matte Display Edition",
+   "OPPO Pad SE Matte Display Edition",
+   "OPPO Pad 3 Pro",
+   "OPPO Pad 2",
+   "OPPO Pad SE",
+   "OPPO Pad Air"
+  ],
+  "sampleModel": "OPPO Pad 5 Matte Display Edition",
+  "priceItems": 5,
+  "samples": [
+   "Screen Component=479.00",
+   "Mainboard（8G 256G）=949.00",
+   "Battery=349.00",
+   "Front Camera=39.00"
+  ]
+ },
+ {
+  "region": "ph",
+  "currency": "PHP",
+  "brand": "OPPO",
+  "listCount": 124,
+  "targetCount": 7,
+  "models": [
+   "OPPO Pad 5",
+   "OPPO Pad SE",
+   "OPPO Pad 3 Matte Display Edition",
+   "OPPO Pad 5 Matte Display Edition",
+   "OPPO Pad SE Matte Display Edition",
+   "OPPO Pad Neo",
+   "OPPO Pad Air"
+  ],
+  "sampleModel": "OPPO Pad 5",
+  "priceItems": 0,
+  "samples": []
+ },
+ {
+  "region": "jp",
+  "currency": "JPY",
+  "brand": "OPPO",
+  "listCount": 28,
+  "targetCount": 5,
+  "models": [
+   "OPPO Pad Air",
+   "OPPO Pad Neo",
+   "OPPO Pad SE",
+   "OPPO Pad 3 Matte Display Edition",
+   "OPPO Pad 2"
+  ],
+  "sampleModel": "OPPO Pad Air",
+  "priceItems": 5,
+  "samples": [
+   "ディスプレイ=17600.00",
+   "メイン基板=24800.00",
+   "バッテリー=8500.00",
+   "[メインカメラ]=8000.00"
+  ]
+ },
+ {
+  "region": "mx",
+  "currency": "MXN",
+  "brand": "OPPO",
+  "listCount": 56,
+  "targetCount": 2,
+  "models": [
+   "OPPO Pad SE",
+   "OPPO Pad Neo"
+  ],
+  "sampleModel": "OPPO Pad SE",
+  "priceItems": 7,
+  "samples": [
+   "Componentes de pantalla=1930.01",
+   "Placa base (6G+128G)=2669.16",
+   "Batería=1314.05",
+   "Cámara frontal=123.19"
+  ]
+ },
+ {
+  "region": "co",
+  "currency": "COP",
+  "brand": "OPPO",
+  "listCount": 54,
+  "targetCount": 1,
+  "models": [
+   "OPPO Pad Neo"
+  ],
+  "sampleModel": "OPPO Pad Neo",
+  "priceItems": 0,
+  "samples": []
+ }
+]
