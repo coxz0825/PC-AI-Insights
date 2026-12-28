@@ -1,6 +1,6 @@
 {
-  "generatedAtUTC": "2026-12-28T04:16:00.779Z",
-  "generatedAtBeijing": "2026/12/28 12:16:00",
+  "generatedAtUTC": "2026-12-28T07:41:20.722Z",
+  "generatedAtBeijing": "2026/12/28 15:41:20",
   "overallOk": true,
   "github": {
     "repo": {
@@ -9,16 +9,16 @@
       "archived": false,
       "disabled": false,
       "defaultBranch": "main",
-      "pushedAt": "2026-12-28T04:15:40Z",
+      "pushedAt": "2026-12-28T07:40:25Z",
       "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights"
     },
     "commit": {
-      "sha": "6dc51446d077b4093de1869e0bc96945129040b0",
-      "shortSha": "6dc5144",
-      "date": "2026-12-28T04:15:36Z",
+      "sha": "144ae2b29a9257c963aba27ee0cce1c2e1fc9d3f",
+      "shortSha": "144ae2b",
+      "date": "2026-12-28T07:40:22Z",
       "author": "coxz0825",
-      "message": "docs(ops): 记录 Vercel Cron 兜底实测结果与触发端点加固建议",
-      "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights/commit/6dc51446d077b4093de1869e0bc96945129040b0"
+      "message": "feat(price): 扩至43国家/地区，新增三星印度/Surface/MSI与Apple等新地区采集",
+      "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights/commit/144ae2b29a9257c963aba27ee0cce1c2e1fc9d3f"
     },
     "workflows": [
       {
@@ -53,18 +53,18 @@
         "maxAgeHours": 36,
         "latestRun": {
           "conclusion": "success",
-          "event": "workflow_dispatch",
-          "createdAt": "2026-12-28T04:15:06Z",
-          "updatedAt": "2026-12-28T04:15:24Z",
-          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52222731940"
+          "event": "schedule",
+          "createdAt": "2026-12-28T07:08:58Z",
+          "updatedAt": "2026-12-28T07:09:15Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52245304534"
         },
         "latestSuccess": {
-          "event": "workflow_dispatch",
-          "runStartedAt": "2026-12-28T04:15:06Z",
-          "updatedAt": "2026-12-28T04:15:24Z",
-          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52222731940"
+          "event": "schedule",
+          "runStartedAt": "2026-12-28T07:08:58Z",
+          "updatedAt": "2026-12-28T07:09:15Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52245304534"
         },
-        "latestSuccessAgeHours": 0,
+        "latestSuccessAgeHours": 0.5,
         "fresh": true
       },
       "price_sync": {
@@ -84,7 +84,7 @@
           "updatedAt": "2026-12-28T01:56:13Z",
           "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52202070395"
         },
-        "latestSuccessAgeHours": 2.3,
+        "latestSuccessAgeHours": 5.8,
         "fresh": true
       },
       "overseas_weekly": {
@@ -104,7 +104,7 @@
           "updatedAt": "2026-12-26T21:24:59Z",
           "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52009468400"
         },
-        "latestSuccessAgeHours": 30.9,
+        "latestSuccessAgeHours": 34.3,
         "fresh": true
       }
     },
@@ -115,11 +115,11 @@
       "url": "https://pc-ai-insights.vercel.app",
       "ok": true,
       "httpStatus": 200,
-      "bytes": 295676,
-      "sha256": "b0e4cb679391e386dd313bf2618f8c2104d7328c0c56210633fdcb85504671e0",
-      "localIndexSha256": "b0e4cb679391e386dd313bf2618f8c2104d7328c0c56210633fdcb85504671e0",
+      "bytes": 301420,
+      "sha256": "af69ef96274cc9d444e30617bc7d60285f477243d8229342d3d0ca0162e7936d",
+      "localIndexSha256": "af69ef96274cc9d444e30617bc7d60285f477243d8229342d3d0ca0162e7936d",
       "matchesLocalIndex": true,
-      "vercelId": "cle1::tj5sr-1798431362807-7890481435a4",
+      "vercelId": "pdx1::zlthl-1798443682762-baa2153d813d",
       "cache": "MISS"
     },
     "trigger": {
@@ -134,29 +134,29 @@
   },
   "firebase": {
     "db": "https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app/artifacts/1_676319801033_web_fe725fd11529ebef886718",
-    "lastSyncAtMs": 1798422157059,
-    "lastSyncAt": "2026-12-28T01:42:37.059Z",
-    "lastSyncAgeHours": 2.6,
-    "calibratedMapRows": 25207,
-    "customModels": 3201,
+    "lastSyncAtMs": 1798443448095,
+    "lastSyncAt": "2026-12-28T07:37:28.095Z",
+    "lastSyncAgeHours": 0.1,
+    "calibratedMapRows": 27878,
+    "customModels": 3290,
     "devicePrices": 1707,
     "backupsCount": 5,
     "backups": [
-      "2026-12-26T07-07-35",
       "2026-12-26T21-24-51",
       "2026-12-27T01-38-25",
       "2026-12-27T06-51-08",
-      "2026-12-28T01-55-58"
+      "2026-12-28T01-55-58",
+      "2026-12-28T06-45-04"
     ],
-    "latestBackup": "2026-12-28T01-55-58",
-    "latestBackupCreatedAt": "2026-12-28T01:55:58.293Z",
-    "latestBackupNote": "每日自动快照",
+    "latestBackup": "2026-12-28T06-45-04",
+    "latestBackupCreatedAt": "2026-12-28T06:45:04.726Z",
+    "latestBackupNote": "扩国扩品前-2026-12-28-Kimi实测后",
     "latestBackupRows": 25207,
     "latestBackupModels": 3201,
-    "latestBackupAgeHours": 2.3,
+    "latestBackupAgeHours": 0.9,
     "reportsCount": 145,
     "latestReportDate": "2026-12-28",
-    "latestReportAgeHours": 12.3
+    "latestReportAgeHours": 15.7
   },
   "checks": [
     {
@@ -167,27 +167,27 @@
     {
       "name": "晨间宏观研报最近一次成功运行在 36h 内",
       "ok": true,
-      "detail": "workflow_dispatch，完成于 2026-12-28T04:15:24Z（距今 0h）"
+      "detail": "schedule，完成于 2026-12-28T07:09:15Z（距今 0.5h）"
     },
     {
       "name": "备件价格采集与校准最近一次成功运行在 36h 内",
       "ok": true,
-      "detail": "schedule，完成于 2026-12-28T01:56:13Z（距今 2.3h）"
+      "detail": "schedule，完成于 2026-12-28T01:56:13Z（距今 5.8h）"
     },
     {
       "name": "海外备件价周更最近一次成功运行在 216h 内",
       "ok": true,
-      "detail": "schedule，完成于 2026-12-26T21:24:59Z（距今 30.9h）"
+      "detail": "schedule，完成于 2026-12-26T21:24:59Z（距今 34.3h）"
     },
     {
       "name": "Vercel 首页 HTTP 200",
       "ok": true,
-      "detail": "HTTP 200，295676 字节"
+      "detail": "HTTP 200，301420 字节"
     },
     {
       "name": "Vercel 线上 HTML 与仓库 index.html 的 SHA-256 一致",
       "ok": true,
-      "detail": "b0e4cb679391e386dd313bf2618f8c2104d7328c0c56210633fdcb85504671e0"
+      "detail": "af69ef96274cc9d444e30617bc7d60285f477243d8229342d3d0ca0162e7936d"
     },
     {
       "name": "Vercel 触发函数在线（未授权 GET 返回 401）",
@@ -197,22 +197,22 @@
     {
       "name": "Firebase 数据有最近同步时间",
       "ok": true,
-      "detail": "2026-12-28T01:42:37.059Z（距今 2.6h）"
+      "detail": "2026-12-28T07:37:28.095Z（距今 0.1h）"
     },
     {
       "name": "Firebase 最近同步在 36h 内",
       "ok": true,
-      "detail": "2.6h"
+      "detail": "0.1h"
     },
     {
       "name": "Firebase 云端快照存在且最新一份在 48h 内",
       "ok": true,
-      "detail": "2026-12-28T01-55-58（25207 行 / 3201 机型）"
+      "detail": "2026-12-28T06-45-04（25207 行 / 3201 机型）"
     },
     {
       "name": "Firebase 最新研报在 36h 内",
       "ok": true,
-      "detail": "2026-12-28（按当日 00:00 北京时间距今 12.3h）"
+      "detail": "2026-12-28（按当日 00:00 北京时间距今 15.7h）"
     }
   ]
 }
