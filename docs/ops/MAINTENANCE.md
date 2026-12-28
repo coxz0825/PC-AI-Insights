@@ -71,3 +71,4 @@ Get-Content docs\ops\STATUS-LATEST.md -Encoding UTF8
 - 新采集器：`tools/scrape-xiaomi-in.js`（小米印度官方 JSON）、`tools/scrape-realme-in.js`（realme 印度独立 API）、`tools/scrape-samsung-in.js`（三星印度 Galaxy Tab 内嵌价表）、`tools/apply-manual-prices.js`（`config/manual_verified_prices.json` 人工核验官方样本）。
 - 扩展既有采集器：`tools/scrape-oppo.js` 新增 18 个地区并改为读取响应 `retailPriceCurrency` 逐项换算；`tools/scrape-honor-catalog.js` 新增 BE/PL/CZ/HU/SK 及本地化部件词；`config/xhr_endpoints.json` 新增 13 个 Apple locale。
 - `price_sync.yml` 已加入 6.6–6.9 新步骤；`package.json` 增加 `scrape:xiaomi-in`、`scrape:realme-in`、`scrape:samsung-in`、`apply:manual-prices`。
+- 刷新后对账：`node tools/reconcile-pending.js --write` 会把 `unresolvedIssues`/`gapIssues` 中已取得实价的条目自动标记 `resolved`，其余保留审计字段；默认演练，`--write` 才写云端，写入前先 `cloud-ops backup`。

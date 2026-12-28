@@ -25,6 +25,18 @@
         .hl-product { color: #ef4444; font-weight: 900; }
         .hl-data { color: #059669; font-weight: 900; background: #ecfdf5; padding: 0 4px; border-radius: 4px; }
         .hl-date { color: #0f172a; font-weight: 900; background: #e2e8f0; padding: 0 4px; border-radius: 4px; border-bottom: 2px solid #cbd5e1; }
+        /* 价格总览：紧凑矩阵 + 冻结厂商列/国家表头（仅在本容器内滚动，不遮挡页面其他内容） */
+        .pm-coverage-scroll { max-height: calc(100vh - 235px); min-height: 150px; overflow: auto; position: relative; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+        .pm-coverage-table { border-collapse: separate; border-spacing: 0; min-width: max-content; width: 100%; font-size: 11px; }
+        .pm-coverage-table th, .pm-coverage-table td { border-bottom: 1px solid #f1f5f9; border-right: 1px solid #f8fafc; }
+        .pm-coverage-table thead th { position: sticky; top: 0; z-index: 20; background: #f1f5f9 !important; color: #475569; font-weight: 800; text-align: center; padding: 5px 4px; font-size: 10px; line-height: 1.15; white-space: nowrap; box-shadow: inset 0 -1px 0 #cbd5e1; }
+        .pm-coverage-table thead th.pm-sticky-brand { left: 0; z-index: 40; background: #e2e8f0 !important; text-align: left; padding: 5px 7px; min-width: 74px; width: 74px; box-shadow: inset 0 -1px 0 #cbd5e1, 2px 0 4px -2px rgba(15,23,42,.2); }
+        .pm-coverage-table td.pm-sticky-brand { position: sticky; left: 0; z-index: 12; background: #fff !important; font-weight: 900; color: #1e293b; padding: 2px 7px; white-space: nowrap; font-size: 11px; line-height: 1.25; border-right: 1px solid #cbd5e1; box-shadow: 2px 0 4px -2px rgba(15,23,42,.15); }
+        .pm-coverage-table tbody tr:nth-child(even) td.pm-sticky-brand { background: #f8fafc !important; }
+        .pm-coverage-table tbody tr:hover td.pm-sticky-brand { background: #e0f2fe !important; }
+        .pm-coverage-table td.pm-coverage-cell { padding: 2px 4px; text-align: center; cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; font-size: 10px; line-height: 1.2; white-space: nowrap; transition: filter .12s ease; }
+        .pm-coverage-table td.pm-coverage-cell:hover { filter: brightness(.94); outline: 2px solid #38bdf8; outline-offset: -2px; position: relative; z-index: 5; }
+        .pm-coverage-table tbody tr { height: 22px; }
     </style>
 </head>
 <body>
@@ -236,12 +248,12 @@
                         <span class="text-slate-300">|</span>
                         <span>{{ pmDataSummary.rows }} 条价格</span>
                         <span>{{ pmDataSummary.brands }} 个品牌</span>
-                        <span>{{ pmDataSummary.countries }} 个国家</span>
+                        <span>{{ pmDataSummary.countries }} 个国家/地区</span>
                         <span v-if="pmDataSummary.latest">最近核验 {{ pmDataSummary.latest }}</span>
                         <span v-if="pmDataSummary.devicePriced">售价区间已覆盖 {{ pmDataSummary.devicePriced }} 台</span>
                     </div>
                     <div class="text-[10px] text-slate-400 leading-relaxed">
-                        海外公开价源：华为 14 国 · Apple 10 国 · OPPO 6 国 · 一加 4 国 · 荣耀 4 国；其余品牌当前仅中国区。
+                        海外公开价源：{{ pmOverseasSummary }}；其余品牌当前仅中国区。
                         <span class="text-slate-500">「未覆盖」= 该国家/品牌暂无公开备件价，<b>不代表当地不销售</b>。</span>
                     </div>
 
@@ -394,14 +406,14 @@
                         <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
                             <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-[10px] text-slate-400 font-bold">监控品牌</div><div class="text-2xl font-black text-slate-900">{{ pmAllBrands.length }}</div></div>
                             <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-[10px] text-slate-400 font-bold">覆盖国家</div><div class="text-2xl font-black text-slate-900">{{ PM_COUNTRIES.length }}</div></div>
-                            <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-[10px] text-slate-400 font-bold">在售/下线机型</div><div class="text-2xl font-black text-sky-600">{{ pmAllModels.length }} <span class="text-xs text-slate-400">({{ pmOfflineCount }}下线)</span></div></div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-[10px] text-slate-400 font-bold">在售/下线机型</div><div class="text-2xl font-black text-sky-600">{{ pmAllModels.length }} <span class="text-[10px] text-slate-400 whitespace-nowrap">({{ pmOfflineCount }}下线)</span></div></div>
                             <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-[10px] text-slate-400 font-bold">建档在售槽位</div><div class="text-2xl font-black text-slate-800">{{ pmRecords.length }}</div></div>
                             <div class="bg-white p-4 rounded-xl border border-emerald-200 bg-emerald-50/40"><div class="text-[10px] text-emerald-700 font-bold">已核验实价</div><div class="text-2xl font-black text-emerald-700">{{ pmTotalVerifiedCount }}</div></div>
                             <div class="bg-white p-4 rounded-xl border border-amber-200 bg-amber-50/40 cursor-pointer" @click="pmSubTab = 'fulltable'; pmFullTableFilter = 'gaps'"><div class="text-[10px] text-amber-800 font-bold">待补齐遗留项</div><div class="text-2xl font-black text-amber-600">{{ openGapIssuesCount }}</div></div>
                             <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-[10px] text-slate-400 font-bold">巡检正常/异常</div><div class="text-xl font-black"><span class="text-emerald-600">{{ pmMonitorStats.ok }}</span> / <span class="text-rose-600">{{ pmMonitorStats.failed }}</span></div></div>
                         </div>
 
-                        <div class="bg-white rounded-xl border border-slate-200 p-5 overflow-x-auto">
+                        <div class="bg-white rounded-xl border border-slate-200 p-3">
                             <div v-if="pmFilter.band" class="mb-3 text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-3 py-2">
                             <b>同价位对比口径</b>：当前筛选「{{ pmBandLabel(pmFilter.band) }}」——按中国首发价分组，仅在<b>同价位区间</b>内比较各机型部件/备件价格；跨价位直接比价没有意义（定位与用料不同）。
                             <span v-if="pmFilter.band === 'unknown'" class="text-amber-700">（该区间机型暂无首发价，无法分组）</span>
@@ -410,24 +422,29 @@
                                 中位价：屏幕 ¥{{ pmBandSummary.screen || '-' }} · 电池 ¥{{ pmBandSummary.battery || '-' }} · 主板 ¥{{ pmBandSummary.mainboard || '-' }}
                             </span>
                         </div>
-                        <h3 class="font-black text-slate-900 text-sm mb-3"><i class="fas fa-th text-sky-600 mr-2"></i>品牌 × 国家真实核验覆盖矩阵 (绿=已核验实价 · 黄=在售待抓 · 灰=暂无公开价/未覆盖 · 点击快速定位)</h3>
-                            <table class="w-full text-xs border-collapse">
+                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-2">
+                            <h3 class="font-black text-slate-900 text-sm"><i class="fas fa-th text-sky-600 mr-2"></i>品牌 × 国家真实核验覆盖矩阵 <span class="font-normal text-[11px] text-slate-500">(绿=已核验实价 · 黄=在售待抓 · 灰=暂无公开价/未覆盖 · 点击快速定位)</span></h3>
+                            <span class="text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-100 rounded-full px-2 py-0.5 whitespace-nowrap"><i class="fas fa-thumbtack mr-1"></i>厂商列 / 国家表头已冻结</span>
+                        </div>
+                        <div class="pm-coverage-scroll custom-scrollbar">
+                            <table class="pm-coverage-table">
                                 <thead>
-                                    <tr class="bg-slate-50 border-b border-slate-200">
-                                        <th class="p-2 text-left font-black text-slate-600">厂商</th>
-                                        <th v-for="c in PM_COUNTRIES" :key="c.name" class="p-2 text-center font-black text-slate-600">{{ c.name }}</th>
+                                    <tr>
+                                        <th class="pm-sticky-brand">厂商</th>
+                                        <th v-for="c in PM_COUNTRIES" :key="c.name">{{ c.name }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="b in pmAllBrands" :key="b" class="border-b border-slate-100">
-                                        <td class="p-2 font-black text-slate-800 whitespace-nowrap">{{ b }}</td>
-                                        <td v-for="c in PM_COUNTRIES" :key="c.name" @click="quickSelectBrandCountry(b, c.name)"
-                                            :class="['p-2 text-center cursor-pointer font-mono font-bold transition-all hover:ring-2 hover:ring-sky-400', getCoverageCellClass(b, c.name)]">
-                                            {{ getCoverageLabel(b, c.name) }}
+                                    <tr v-for="row in pmCoverageMatrix" :key="row.brand">
+                                        <td class="pm-sticky-brand">{{ row.brand }}</td>
+                                        <td v-for="cell in row.cells" :key="cell.country" @click="quickSelectBrandCountry(row.brand, cell.country)"
+                                            :title="cell.title" :class="['pm-coverage-cell', cell.cls]">
+                                            {{ cell.label }}
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
+                        </div>
                         </div>
                     </div>
 
@@ -1313,6 +1330,9 @@ const PM_LOCAL_CACHE_KEY = `pc_ai_pm_cache_${safeAppId}`;
 // 2. 价格监控基础维表 (全部厂商 × 国家/地区 × 7品类 × 官网技术库)
 // ==========================================
 const PM_BASE_BRANDS = ['华为', '联想', '惠普', '戴尔', 'Apple', '三星', 'OPPO', 'vivo', '小米', 'Google', 'AOC', '华硕', '荣耀', '一加', 'realme', 'Surface', 'MSI'];
+// 价格库统一状态口径：历史归档/作废/未售记录不进入覆盖统计；展示与存储统一按「品牌__机型__国家__标准部件」聚合
+const PM_HIDDEN_PRICE_STATUS = new Set(['merged', 'legacy', 'superseded', 'unavailable']);
+const isPmCoverageSlot = (v) => !!v && !v.notSold && !PM_HIDDEN_PRICE_STATUS.has(v.priceStatus);
 const PM_COUNTRIES = [
     { name: '中国', currency: 'CNY', rateToCny: 1 },
     { name: '阿联酋', currency: 'AED', rateToCny: 1.820479 },
@@ -1763,9 +1783,7 @@ const App = {
             pmCustomModels.value.forEach(m => map.set(modelMapKey(m.brand, m.name), { ...m }));
             // 价格表里有、但机型库没登记的（海外机型常见）：从数据反推机型，避免"抓到了却看不到"
             for (const [k, v] of Object.entries(pmCalibratedMap.value || {})) {
-                if (!v || v.notSold) continue;
-                if (!(Number(v.priceCny) > 0)) continue;
-                if (['merged', 'legacy', 'superseded', 'unavailable'].includes(v.priceStatus)) continue;
+                if (!isPmCoverageSlot(v) || !(Number(v.priceCny) > 0)) continue;
                 const segs0 = String(k).split('__');
                 if (segs0.length < 4) continue;
                 const brand = segs0[0], name = segs0[1], country = String(segs0[2] || '').replace(/^_+/, '');
@@ -1834,7 +1852,7 @@ const App = {
             const idx = new Map();
             const aliasValues = new Set(Object.values(PM_PART_ALIASES).flat());
             for (const [k, v] of Object.entries(pmCalibratedMap.value || {})) {
-                if (!v || v.notSold || v.priceStatus === 'merged' || v.priceStatus === 'legacy' || v.priceStatus === 'unavailable' || v.priceStatus === 'superseded') continue;
+                if (!isPmCoverageSlot(v)) continue;
                 const segs = String(k).split('__');
                 if (segs.length < 4) continue;
                 const part = segs[segs.length - 1];
@@ -1953,7 +1971,12 @@ const App = {
 
         watch([pmCustomModels, pmOfflineModels, pmCalibratedMap, pmPortalRegistry, pmGapIssues], rebuildPmRecords, { deep: true, immediate: true });
         // 调试钩子：便于核对国家/记录构成（只读）
-        window.__pmDebug = () => ({ rows: pmRecords.value.length, countries: [...new Set(pmRecords.value.map(r => r.country))], odd: pmRecords.value.filter(r => String(r.country || '').startsWith('_')).slice(0, 6).map(r => ({ brand: r.brand, model: r.model, country: r.country, part: r.part, rowKey: r.rowKey })) });
+        window.__pmDebug = () => {
+            const pending = pmRecords.value.filter(r => !(Number(r.priceCny) > 0));
+            const pendingBy = {};
+            for (const r of pending) { const k = r.brand + '|' + r.country + '|' + r.part; pendingBy[k] = (pendingBy[k] || 0) + 1; }
+            return { rows: pmRecords.value.length, verified: pmRecords.value.length - pending.length, pendingCount: pending.length, pendingBy, countries: [...new Set(pmRecords.value.map(r => r.country))], odd: pmRecords.value.filter(r => String(r.country || '').startsWith('_')).slice(0, 6).map(r => ({ brand: r.brand, model: r.model, country: r.country, part: r.part, rowKey: r.rowKey })) };
+        };
 
         const filteredPmRecords = computed(() => {
             const kw = (pmFilter.keyword || '').trim().toLowerCase();
@@ -2050,12 +2073,12 @@ const App = {
 
         // 覆盖矩阵
         // 覆盖统计直接基于价格键计算（比按展示行统计更准，避免行未生成时显示 0）
+        // 统一口径：同一品牌×国家×标准部件无论来自直连、官方样本还是人工核验，均按键聚合；notSold/归档状态不占覆盖分母
         const pmCoverageStats = computed(() => {
             const stats = {};
             for (const [k, v] of Object.entries(pmCalibratedMap.value || {})) {
                 const p = String(k).split('__');
-                if (p.length < 4 || !v) continue;
-                if (['merged', 'legacy', 'superseded', 'unavailable'].includes(v.priceStatus)) continue;
+                if (p.length < 4 || !isPmCoverageSlot(v)) continue;
                 const ctry = String(p[2] || '').replace(/^_+/, '');
                 const sk = p[0] + '__' + ctry;
                 if (!stats[sk]) stats[sk] = { total: 0, verified: 0 };
@@ -2065,6 +2088,17 @@ const App = {
             return stats;
         });
         const getCoverageStats = (brand, country) => pmCoverageStats.value[brand + '__' + country] || { total: 0, verified: 0 };
+        const pmOverseasSummary = computed(() => {
+            const counts = {};
+            for (const [sk, st] of Object.entries(pmCoverageStats.value)) {
+                if (!st.verified) continue;
+                const i = sk.indexOf('__');
+                const brand = sk.slice(0, i), country = sk.slice(i + 2);
+                if (!brand || !country || country === '中国') continue;
+                counts[brand] = (counts[brand] || 0) + 1;
+            }
+            return pmAllBrands.value.filter(b => counts[b]).map(b => `${b} ${counts[b]} 个市场`).join(' · ') || '暂无海外公开价源';
+        });
         const getCoverageLabel = (brand, country) => {
             const { total, verified } = getCoverageStats(brand, country);
             // total=0 表示我们没采到该国家/品牌的公开价，不代表当地不销售
@@ -2075,6 +2109,21 @@ const App = {
             if (total === 0) return 'bg-slate-50 text-slate-300';
             return verified > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-700';
         };
+        // 视图模型一次预计算全部单元格（品牌×国家），模板不再逐格重复调用方法与读取 computed
+        const pmCoverageMatrix = computed(() => pmAllBrands.value.map(brand => ({
+            brand,
+            cells: PM_COUNTRIES.map(c => {
+                const { total, verified } = getCoverageStats(brand, c.name);
+                return {
+                    country: c.name,
+                    total,
+                    verified,
+                    label: total === 0 ? '未覆盖' : `${verified}/${total}`,
+                    cls: total === 0 ? 'bg-slate-50 text-slate-300' : (verified > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-50 text-amber-700'),
+                    title: `${brand} × ${c.name}：已核验 ${verified} / 建档 ${total} 条（点击查看明细）`
+                };
+            })
+        })));
         const quickSelectBrandCountry = (brand, country) => {
             pmDraftFilter.brand = brand;
             pmDraftFilter.country = country;
@@ -2090,11 +2139,33 @@ const App = {
         const pmBrandCountrySet = computed(() => {
             const set = new Set();
             for (const [k, v] of Object.entries(pmCalibratedMap.value || {})) {
-                if (!v || !(Number(v.priceCny) > 0)) continue;
+                if (!isPmCoverageSlot(v) || !(Number(v.priceCny) > 0)) continue;
                 const p = k.split('__');
                 if (p.length >= 4) set.add(p[0] + '__' + p[2]);
             }
             return set;
+        });
+        // 数据索引：一次 O(N) 建索引，矩阵按 O(部件×国家) 或 O(机型×国家) 查表，避免每格 find/filter 扫描全量记录
+        const pmRecordIndex = computed(() => {
+            const idx = new Map();
+            for (const r of pmRecords.value) idx.set(r.rowKey, r);
+            return idx;
+        });
+        const pmModelCountrySummary = computed(() => {
+            const agg = new Map();
+            for (const r of pmRecords.value) {
+                if (!(Number(r.priceCny) > 0)) continue;
+                const key = makeRowKey(r.brand, r.model, r.country, '');
+                let a = agg.get(key);
+                if (!a) { a = { sum: 0, count: 0 }; agg.set(key, a); }
+                a.sum += r.priceCny;
+                a.count++;
+            }
+            for (const a of agg.values()) {
+                a.total = Math.round(a.sum);
+                a.avg = Math.round(a.sum / a.count);
+            }
+            return agg;
         });
         const pmMatrixRows = computed(() => {
             const mObj = pmAllModels.value.find(m => m.name === pmMatrixModel.value);
@@ -2105,7 +2176,7 @@ const App = {
                 let minPrice = Infinity, maxPrice = -Infinity, minCountry = '', maxCountry = '';
                 pmMatrixColumns.value.forEach(c => {
                     if (!pmBrandCountrySet.value.has(mObj.brand + '__' + c.name)) { cells[c.name] = { status: 'not_covered' }; return; }
-                    const rec = pmRecords.value.find(r => r.model === mObj.name && r.country === c.name && r.part === part);
+                    const rec = pmRecordIndex.value.get(makeRowKey(mObj.brand, mObj.name, c.name, part));
                     if (rec && rec.priceCny > 0) {
                         cells[c.name] = rec;
                         if (rec.priceCny < minPrice) { minPrice = rec.priceCny; minCountry = c.name; }
@@ -2127,10 +2198,10 @@ const App = {
                 let min = Infinity, max = -Infinity, minC = '', maxC = '';
                 pmMatrixColumns.value.forEach(c => {
                     if (!pmBrandCountrySet.value.has(m.brand + '__' + c.name)) { cells[c.name] = { status: 'not_covered' }; return; }
-                    const recs = pmRecords.value.filter(r => r.model === m.name && r.country === c.name && r.priceCny > 0);
-                    if (!recs.length) { cells[c.name] = { status: 'pending' }; return; }
-                    const total = Math.round(recs.reduce((s, r) => s + r.priceCny, 0));
-                    cells[c.name] = { total, count: recs.length, avg: Math.round(total / recs.length) };
+                    const agg = pmModelCountrySummary.value.get(makeRowKey(m.brand, m.name, c.name, ''));
+                    if (!agg || !agg.count) { cells[c.name] = { status: 'pending' }; return; }
+                    const total = agg.total;
+                    cells[c.name] = { total, count: agg.count, avg: agg.avg };
                     if (total < min) { min = total; minC = c.name; }
                     if (total > max) { max = total; maxC = c.name; }
                 });
@@ -3565,7 +3636,7 @@ ${form.rawText.slice(0, 6000)}
             pmDraftFilter, pmFilter, hasPendingPmFilter, pmDraftModelOptions, pmDraftPartOptions,
             onDraftBrandOrCatChange, applyPmFilters, resetPmFilters,
             filteredPmRecords, filteredVerifiedCount, pmTotalVerifiedCount, pmFilteredModelList,
-            getCoverageLabel, getCoverageCellClass, quickSelectBrandCountry, getOfficialPortalUrl,
+            pmCoverageMatrix, pmOverseasSummary, getCoverageLabel, getCoverageCellClass, quickSelectBrandCountry, getOfficialPortalUrl,
             pmMatrixModel, pmCrossBorder, pmMatrixRows, pmMatrixColumns, pmMatrixOverview, pmLoadProgress, pmDataSummary,
             pmTrendModel, pmTrendCountry, pmTrendTableData, pmTrendFeeSummary,
             pmAlertsList, pmAlertsPage, pmAlertsTotalPages, paginatedPmAlerts,
