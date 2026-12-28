@@ -1,6 +1,8 @@
 # 系统状态与数据说明（2026-12-10）
 
 > 给后续维护者/合作方看的“当前事实”，不含计划性承诺。
+>
+> 在线平台（GitHub Actions / Vercel / Firebase）的实时巡检快照见 [docs/ops/STATUS-LATEST.md](ops/STATUS-LATEST.md)，运维与防丢失约定见 [docs/ops/MAINTENANCE.md](ops/MAINTENANCE.md)。
 
 ## 1. 数据规模
 

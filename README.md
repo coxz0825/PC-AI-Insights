@@ -93,6 +93,13 @@ npm run scrape:dry -- --brands 华为  # 采集演练，不写云端
 
 改完 `index.html` 或 `price_scraper.js` 至少跑一遍 `npm test`。完整流程见 [TESTING.md](TESTING.md)。
 
+## 在线巡检与灾备
+
+- `.github/workflows/status_refresh.yml`：每周一 02:15 UTC 只读巡检 GitHub Actions / Vercel / Firebase，并把结果写入 [docs/ops/STATUS-LATEST.md](docs/ops/STATUS-LATEST.md) 与 `docs/ops/status.json`（同时让仓库保持每周提交活动）；
+- [docs/ops/MAINTENANCE.md](docs/ops/MAINTENANCE.md)：线上拓扑、凭据位置、防丢失铁律、每周巡检清单与恢复步骤；
+- 本地复核可运行 `npm run status:refresh`（只读，不需要写权限）；
+- 工作区与研究报告不要放在程序安装目录内；研究报告、数据底稿与 `_build` 源码保存在仅所有者可见的私有归档仓库，并另存本机时间戳备份。
+
 ## 海外覆盖（公开价源）
 
 海外是否有价，取决于厂商是否公开价目，**与当地是否销售无关**。下表是经实际核查（URL/接口/状态码）的结论，证据见 `config/overseas_coverage.json`。

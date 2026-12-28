@@ -5,6 +5,7 @@
   "description": "平板与PC信息洞察平台：每日研报 + 跨国备件价格监控（静态前端 + GitHub Actions 采集）",
   "scripts": {
     "test": "node tools/test-all.js",
+    "status:refresh": "node tools/refresh-status.js",
     "check": "node tools/check-consistency.js",
     "check:xhr": "node tools/check-xhr-endpoints.js",
     "serve": "node tools/dev-server.js",

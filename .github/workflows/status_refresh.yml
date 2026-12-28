@@ -1,0 +1,51 @@
+name: 在线平台巡检与状态刷新（每周）
+
+# 每周一 02:15 UTC（北京时间 10:15）巡检 GitHub Actions / Vercel / Firebase，
+# 并把最新快照写入 docs/ops/；同时保持仓库每周有提交活动。
+on:
+  schedule:
+    - cron: '15 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: ops-status-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh-status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 1. 拉取仓库代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 2. 配置 Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. 巡检 GitHub / Vercel / Firebase 并写入状态快照
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node tools/refresh-status.js
+
+      - name: 4. 提交状态快照（仅 docs/ops 有变化时）
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ops/status.json docs/ops/STATUS-LATEST.md
+          if git diff --cached --quiet; then
+            echo "状态无变化，无需提交"
+          else
+            git commit -m "chore(ops): refresh online status $(date -u +%Y-%m-%d)"
+            git push
+          fi

@@ -4,7 +4,12 @@
 const fs = require('fs');
 const path = require('path');
 
-const DEFAULT_FILES = ['.github/workflows/daily_report.yml', '.github/workflows/price_sync.yml'];
+const DEFAULT_FILES = [
+  '.github/workflows/daily_report.yml',
+  '.github/workflows/price_sync.yml',
+  '.github/workflows/overseas_weekly.yml',
+  '.github/workflows/status_refresh.yml',
+];
 const TOP_LEVEL_KEYS = new Set(['name', 'on', 'jobs', 'concurrency', 'permissions', 'env', 'run-name', 'defaults']);
 
 function checkFile(file) {

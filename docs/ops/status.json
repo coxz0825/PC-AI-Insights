@@ -1,0 +1,212 @@
+{
+  "generatedAtUTC": "2026-12-28T04:06:05.348Z",
+  "generatedAtBeijing": "2026/12/28 12:06:05",
+  "overallOk": true,
+  "github": {
+    "repo": {
+      "fullName": "coxz0825/PC-AI-Insights",
+      "private": false,
+      "archived": false,
+      "disabled": false,
+      "defaultBranch": "main",
+      "pushedAt": "2026-12-10T05:53:57Z",
+      "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights"
+    },
+    "commit": {
+      "sha": "b02d8eca5b7a9eb68873313d6e57b43e39fd9132",
+      "shortSha": "b02d8ec",
+      "date": "2026-12-10T05:53:56Z",
+      "author": "coxz0825",
+      "message": "docs: 状态说明",
+      "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights/commit/b02d8eca5b7a9eb68873313d6e57b43e39fd9132"
+    },
+    "workflows": [
+      {
+        "id": 331531266,
+        "name": "晨间宏观研报自动化引擎",
+        "path": ".github/workflows/daily_report.yml",
+        "state": "active"
+      },
+      {
+        "id": 446644537,
+        "name": "海外备件价周更（华为 13 国 + Apple 10 国）",
+        "path": ".github/workflows/overseas_weekly.yml",
+        "state": "active"
+      },
+      {
+        "id": 433479142,
+        "name": "备件价格采集与云端校准引擎 (月度全量 + 每日缺漏补抓)",
+        "path": ".github/workflows/price_sync.yml",
+        "state": "active"
+      }
+    ],
+    "runs": {
+      "daily_report": {
+        "label": "晨间宏观研报",
+        "file": "daily_report.yml",
+        "maxAgeHours": 36,
+        "latestRun": {
+          "conclusion": "success",
+          "event": "schedule",
+          "createdAt": "2026-12-28T03:07:34Z",
+          "updatedAt": "2026-12-28T03:07:55Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52214480207"
+        },
+        "latestSuccess": {
+          "event": "schedule",
+          "runStartedAt": "2026-12-28T03:07:34Z",
+          "updatedAt": "2026-12-28T03:07:55Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52214480207"
+        },
+        "latestSuccessAgeHours": 1,
+        "fresh": true
+      },
+      "price_sync": {
+        "label": "备件价格采集与校准",
+        "file": "price_sync.yml",
+        "maxAgeHours": 36,
+        "latestRun": {
+          "conclusion": "success",
+          "event": "schedule",
+          "createdAt": "2026-12-28T01:25:04Z",
+          "updatedAt": "2026-12-28T01:56:13Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52202070395"
+        },
+        "latestSuccess": {
+          "event": "schedule",
+          "runStartedAt": "2026-12-28T01:25:04Z",
+          "updatedAt": "2026-12-28T01:56:13Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52202070395"
+        },
+        "latestSuccessAgeHours": 2.2,
+        "fresh": true
+      },
+      "overseas_weekly": {
+        "label": "海外备件价周更",
+        "file": "overseas_weekly.yml",
+        "maxAgeHours": 216,
+        "latestRun": {
+          "conclusion": "success",
+          "event": "schedule",
+          "createdAt": "2026-12-26T21:13:08Z",
+          "updatedAt": "2026-12-26T21:24:59Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52009468400"
+        },
+        "latestSuccess": {
+          "event": "schedule",
+          "runStartedAt": "2026-12-26T21:13:08Z",
+          "updatedAt": "2026-12-26T21:24:59Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52009468400"
+        },
+        "latestSuccessAgeHours": 30.7,
+        "fresh": true
+      }
+    },
+    "errors": []
+  },
+  "vercel": {
+    "site": {
+      "url": "https://pc-ai-insights.vercel.app",
+      "ok": true,
+      "httpStatus": 200,
+      "bytes": 295676,
+      "sha256": "b0e4cb679391e386dd313bf2618f8c2104d7328c0c56210633fdcb85504671e0",
+      "localIndexSha256": "b0e4cb679391e386dd313bf2618f8c2104d7328c0c56210633fdcb85504671e0",
+      "matchesLocalIndex": true,
+      "vercelId": "sin1::96dn2-1798430772381-ed4b98a07f89",
+      "cache": "HIT"
+    },
+    "trigger": {
+      "url": "https://pc-ai-insights.vercel.app/api/trigger",
+      "ok": true,
+      "httpStatus": 401,
+      "body": {
+        "ok": false,
+        "error": "unauthorized"
+      }
+    }
+  },
+  "firebase": {
+    "db": "https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app/artifacts/1_676319801033_web_fe725fd11529ebef886718",
+    "lastSyncAtMs": 1798422157059,
+    "lastSyncAt": "2026-12-28T01:42:37.059Z",
+    "lastSyncAgeHours": 2.4,
+    "calibratedMapRows": 25207,
+    "customModels": 3201,
+    "devicePrices": 1707,
+    "backupsCount": 5,
+    "backups": [
+      "2026-12-26T07-07-35",
+      "2026-12-26T21-24-51",
+      "2026-12-27T01-38-25",
+      "2026-12-27T06-51-08",
+      "2026-12-28T01-55-58"
+    ],
+    "latestBackup": "2026-12-28T01-55-58",
+    "latestBackupCreatedAt": "2026-12-28T01:55:58.293Z",
+    "latestBackupNote": "每日自动快照",
+    "latestBackupRows": 25207,
+    "latestBackupModels": 3201,
+    "latestBackupAgeHours": 2.2,
+    "reportsCount": 145,
+    "latestReportDate": "2026-12-28",
+    "latestReportAgeHours": 12.1
+  },
+  "checks": [
+    {
+      "name": "GitHub 仓库可访问且未归档/未禁用",
+      "ok": true,
+      "detail": "coxz0825/PC-AI-Insights（public），默认分支 main"
+    },
+    {
+      "name": "晨间宏观研报最近一次成功运行在 36h 内",
+      "ok": true,
+      "detail": "schedule，完成于 2026-12-28T03:07:55Z（距今 1h）"
+    },
+    {
+      "name": "备件价格采集与校准最近一次成功运行在 36h 内",
+      "ok": true,
+      "detail": "schedule，完成于 2026-12-28T01:56:13Z（距今 2.2h）"
+    },
+    {
+      "name": "海外备件价周更最近一次成功运行在 216h 内",
+      "ok": true,
+      "detail": "schedule，完成于 2026-12-26T21:24:59Z（距今 30.7h）"
+    },
+    {
+      "name": "Vercel 首页 HTTP 200",
+      "ok": true,
+      "detail": "HTTP 200，295676 字节"
+    },
+    {
+      "name": "Vercel 线上 HTML 与仓库 index.html 的 SHA-256 一致",
+      "ok": true,
+      "detail": "b0e4cb679391e386dd313bf2618f8c2104d7328c0c56210633fdcb85504671e0"
+    },
+    {
+      "name": "Vercel 触发函数在线（未授权 GET 返回 401）",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "Firebase 数据有最近同步时间",
+      "ok": true,
+      "detail": "2026-12-28T01:42:37.059Z（距今 2.4h）"
+    },
+    {
+      "name": "Firebase 最近同步在 36h 内",
+      "ok": true,
+      "detail": "2.4h"
+    },
+    {
+      "name": "Firebase 云端快照存在且最新一份在 48h 内",
+      "ok": true,
+      "detail": "2026-12-28T01-55-58（25207 行 / 3201 机型）"
+    },
+    {
+      "name": "Firebase 最新研报在 36h 内",
+      "ok": true,
+      "detail": "2026-12-28（按当日 00:00 北京时间距今 12.1h）"
+    }
+  ]
+}
