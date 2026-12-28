@@ -1,6 +1,6 @@
 {
-  "generatedAtUTC": "2026-12-28T04:07:11.279Z",
-  "generatedAtBeijing": "2026/12/28 12:07:11",
+  "generatedAtUTC": "2026-12-28T04:16:00.779Z",
+  "generatedAtBeijing": "2026/12/28 12:16:00",
   "overallOk": true,
   "github": {
     "repo": {
@@ -9,16 +9,16 @@
       "archived": false,
       "disabled": false,
       "defaultBranch": "main",
-      "pushedAt": "2026-12-28T04:06:39Z",
+      "pushedAt": "2026-12-28T04:15:40Z",
       "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights"
     },
     "commit": {
-      "sha": "9e4956381285e10a70256a856c8ba46ae9b509ce",
-      "shortSha": "9e49563",
-      "date": "2026-12-28T04:06:35Z",
+      "sha": "6dc51446d077b4093de1869e0bc96945129040b0",
+      "shortSha": "6dc5144",
+      "date": "2026-12-28T04:15:36Z",
       "author": "coxz0825",
-      "message": "feat(ops): 增加每周在线巡检与数据防丢失手册",
-      "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights/commit/9e4956381285e10a70256a856c8ba46ae9b509ce"
+      "message": "docs(ops): 记录 Vercel Cron 兜底实测结果与触发端点加固建议",
+      "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights/commit/6dc51446d077b4093de1869e0bc96945129040b0"
     },
     "workflows": [
       {
@@ -53,18 +53,18 @@
         "maxAgeHours": 36,
         "latestRun": {
           "conclusion": "success",
-          "event": "schedule",
-          "createdAt": "2026-12-28T03:07:34Z",
-          "updatedAt": "2026-12-28T03:07:55Z",
-          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52214480207"
+          "event": "workflow_dispatch",
+          "createdAt": "2026-12-28T04:15:06Z",
+          "updatedAt": "2026-12-28T04:15:24Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52222731940"
         },
         "latestSuccess": {
-          "event": "schedule",
-          "runStartedAt": "2026-12-28T03:07:34Z",
-          "updatedAt": "2026-12-28T03:07:55Z",
-          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52214480207"
+          "event": "workflow_dispatch",
+          "runStartedAt": "2026-12-28T04:15:06Z",
+          "updatedAt": "2026-12-28T04:15:24Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52222731940"
         },
-        "latestSuccessAgeHours": 1,
+        "latestSuccessAgeHours": 0,
         "fresh": true
       },
       "price_sync": {
@@ -84,7 +84,7 @@
           "updatedAt": "2026-12-28T01:56:13Z",
           "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52202070395"
         },
-        "latestSuccessAgeHours": 2.2,
+        "latestSuccessAgeHours": 2.3,
         "fresh": true
       },
       "overseas_weekly": {
@@ -104,7 +104,7 @@
           "updatedAt": "2026-12-26T21:24:59Z",
           "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52009468400"
         },
-        "latestSuccessAgeHours": 30.7,
+        "latestSuccessAgeHours": 30.9,
         "fresh": true
       }
     },
@@ -119,8 +119,8 @@
       "sha256": "b0e4cb679391e386dd313bf2618f8c2104d7328c0c56210633fdcb85504671e0",
       "localIndexSha256": "b0e4cb679391e386dd313bf2618f8c2104d7328c0c56210633fdcb85504671e0",
       "matchesLocalIndex": true,
-      "vercelId": "sfo1::kjwgs-1798430833297-6751856f160f",
-      "cache": "HIT"
+      "vercelId": "cle1::tj5sr-1798431362807-7890481435a4",
+      "cache": "MISS"
     },
     "trigger": {
       "url": "https://pc-ai-insights.vercel.app/api/trigger",
@@ -136,7 +136,7 @@
     "db": "https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app/artifacts/1_676319801033_web_fe725fd11529ebef886718",
     "lastSyncAtMs": 1798422157059,
     "lastSyncAt": "2026-12-28T01:42:37.059Z",
-    "lastSyncAgeHours": 2.4,
+    "lastSyncAgeHours": 2.6,
     "calibratedMapRows": 25207,
     "customModels": 3201,
     "devicePrices": 1707,
@@ -153,10 +153,10 @@
     "latestBackupNote": "每日自动快照",
     "latestBackupRows": 25207,
     "latestBackupModels": 3201,
-    "latestBackupAgeHours": 2.2,
+    "latestBackupAgeHours": 2.3,
     "reportsCount": 145,
     "latestReportDate": "2026-12-28",
-    "latestReportAgeHours": 12.1
+    "latestReportAgeHours": 12.3
   },
   "checks": [
     {
@@ -167,17 +167,17 @@
     {
       "name": "晨间宏观研报最近一次成功运行在 36h 内",
       "ok": true,
-      "detail": "schedule，完成于 2026-12-28T03:07:55Z（距今 1h）"
+      "detail": "workflow_dispatch，完成于 2026-12-28T04:15:24Z（距今 0h）"
     },
     {
       "name": "备件价格采集与校准最近一次成功运行在 36h 内",
       "ok": true,
-      "detail": "schedule，完成于 2026-12-28T01:56:13Z（距今 2.2h）"
+      "detail": "schedule，完成于 2026-12-28T01:56:13Z（距今 2.3h）"
     },
     {
       "name": "海外备件价周更最近一次成功运行在 216h 内",
       "ok": true,
-      "detail": "schedule，完成于 2026-12-26T21:24:59Z（距今 30.7h）"
+      "detail": "schedule，完成于 2026-12-26T21:24:59Z（距今 30.9h）"
     },
     {
       "name": "Vercel 首页 HTTP 200",
@@ -197,12 +197,12 @@
     {
       "name": "Firebase 数据有最近同步时间",
       "ok": true,
-      "detail": "2026-12-28T01:42:37.059Z（距今 2.4h）"
+      "detail": "2026-12-28T01:42:37.059Z（距今 2.6h）"
     },
     {
       "name": "Firebase 最近同步在 36h 内",
       "ok": true,
-      "detail": "2.4h"
+      "detail": "2.6h"
     },
     {
       "name": "Firebase 云端快照存在且最新一份在 48h 内",
@@ -212,7 +212,7 @@
     {
       "name": "Firebase 最新研报在 36h 内",
       "ok": true,
-      "detail": "2026-12-28（按当日 00:00 北京时间距今 12.1h）"
+      "detail": "2026-12-28（按当日 00:00 北京时间距今 12.3h）"
     }
   ]
 }
