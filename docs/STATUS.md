@@ -1,19 +1,21 @@
-# 系统状态与数据说明（2026-12-10）
+# 系统状态与数据说明（2026-12-10；2026-12-28 扩国扩品更新）
 
 > 给后续维护者/合作方看的“当前事实”，不含计划性承诺。
 >
 > 在线平台（GitHub Actions / Vercel / Firebase）的实时巡检快照见 [docs/ops/STATUS-LATEST.md](ops/STATUS-LATEST.md)，运维与防丢失约定见 [docs/ops/MAINTENANCE.md](ops/MAINTENANCE.md)。
+>
+> **2026-12-28 最新状态**：Firebase `calibratedMap` 共 **27,878** 行（较 12-10 的 25,207 增加 2,671 行）；有实价品牌 **13** 个（新增三星、Surface、MSI）；前端国家/地区 **43** 个（新增 29 个）。Apple 23 国、华为 14 国、荣耀 10 国、OPPO 22 国、一加 15 国、realme 3 国（中国/印度/埃及）、小米 2 国（中国/印度）、三星 1 国（印度 Galaxy Tab）、Surface/MSI 法国官方样本。采集器与定时任务已在 `price_sync.yml` 6.6–6.9 以及 `tools/scrape-*.js` 接入；详见 [README](../README.md) 与 [price-sources 扫描报告](price-sources/SCAN-2026-12-28.md)。
 
 ## 1. 数据规模
 
 | 指标 | 数值 |
 |---|---|
-| 价格键总数 | 约 25,150 |
-| 活跃（可展示） | 约 21,800 |
-| 历史/隐藏（merged/legacy/superseded/unavailable） | 约 3,300 |
-| 品牌 | 10 |
-| 国家 | 14 |
-| 跨国品牌 | 5（华为 14 国、Apple 10 国、荣耀 4 国、OPPO 5 国、一加 4 国） |
+| 价格键总数 | 27,878 |
+| 活跃（有实价可展示，2026-12-28 快照） | 约 24,519 |
+| 历史/隐藏（merged/legacy/superseded/unavailable 等） | 约 3,359 |
+| 有实价品牌 | 13（华为、Apple、荣耀、小米、联想、OPPO、一加、三星、vivo、realme、华硕、Surface、MSI） |
+| 国家/地区 | 前端 43 个；Firebase 键空间 43 个均有价格/归档记录 |
+| 跨国品牌 | 华为 14、Apple 23、荣耀 10、OPPO 22、一加 15、小米 2、realme 3、三星 1（印度）等 |
 | 官网价（售价区间数据） | 约 1,700 台 |
 
 ## 2. 数据来源（可公开访问）

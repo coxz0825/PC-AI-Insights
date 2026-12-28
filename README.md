@@ -1,6 +1,6 @@
 # PC-AI-Insights
 
-平板 / PC 行业研报 + 跨国备件价格监控。纯静态前端（Vue 3 CDN）+ Firebase Realtime Database + 两个 GitHub Actions 采集任务，无构建步骤。
+平板 / PC 行业研报 + 跨国备件价格监控。纯静态前端（Vue 3 CDN）+ Firebase Realtime Database + 多个 GitHub Actions 采集/巡检任务，无构建步骤。
 
 线上：<https://pc-ai-insights.vercel.app>
 
@@ -104,21 +104,26 @@ npm run scrape:dry -- --brands 华为  # 采集演练，不写云端
 
 海外是否有价，取决于厂商是否公开价目，**与当地是否销售无关**。下表是经实际核查（URL/接口/状态码）的结论，证据见 `config/overseas_coverage.json`。
 
-| 品牌 | 有公开备件价的国家 | 说明 |
+> 2026-12-28 已完成扩国扩品：前端国家/地区从 14 → **43**，有实价品牌从 10 → **13**（新增三星印度、Surface、MSI）。下表为当前自动采集口径。
+
+| 品牌 | 有公开备件价的国家/地区 | 说明 |
 |---|---|---|
-| 华为 | 14 国 | 自建 CCPC 接口，按站点语言返回本地部件名（前端/采集端均已做多语言归一） |
-| Apple | 10 国 | 官方 OLS 估价接口；沙特/菲律宾/哥伦比亚/俄罗斯 404 |
-| OPPO | 法/西/德/意/马/阿联酋 | `par-sow-cms`（欧洲）/ `sgp-sow-cms`（东南亚/中东） |
-| 一加 | 法/西/德/意 | 同 OPPO 接口 |
-| 荣耀 | 法/德/西/意 | `selfservice-eu.honor.com`，站点码 `fr_FR_X` 等，从 lv3 开始 |
-| 小米 | 仅中国 | 海外页面需登录+授权设备（judgeAuthorizationV2），无匿名价目 |
-| vivo | 仅中国 | 海外（马来西亚）接口只含手机，无平板/PC |
-| 联想 / 华硕 | 仅中国 | 海外在售但无公开备件价页；官方按 SN 出价 |
-| 三星 | 无 | 中外国网均无公开价目页 |
+| 华为 | 14 | 自建 CCPC 接口，按站点语言返回本地部件名 |
+| Apple | 23 | OLS 估价接口（原 10 + 新增 en-gb/en-ca/en-au/en-sg/en-in/de-ch/nl-nl/sv-se/en-ie/zh-hk/zh-tw/ko-kr/en-nz） |
+| 荣耀 | 10 | 中国 + 法德西意 + 比利时/波兰/捷克/匈牙利/斯洛伐克；`tools/scrape-honor-catalog.js` |
+| 小米 | 中国 + 印度 | 印度官方 JSON（`tools/scrape-xiaomi-in.js`）；欧洲官方 Spare-Parts 商城（HU 等）已探测未接入自动采集 |
+| OPPO | 22 | 原 9 国 + 印尼/泰国/越南/新加坡/新西兰/台湾/瑞典/波兰/罗马尼亚/希腊/葡萄牙/比利时/丹麦/芬兰等；`tools/scrape-oppo.js` |
+| 一加 | 15 | 原 5 国 + 瑞典/波兰/罗马尼亚/希腊/葡萄牙/比利时/奥地利/丹麦/芬兰/挪威；与 OPPO 共用接口 |
+| realme | 中国 + 印度 + 埃及 | 印度独立 API（`tools/scrape-realme-in.js`）；埃及由 OPPO 接口采集 |
+| 三星 | 印度 | Galaxy Tab 45 款官方参考价（`tools/scrape-samsung-in.js`）；Galaxy Book 暂无公开价 |
+| 联想 | 中国 | 另有海外 Lenovo Parts Lookup 公开价源已发现，尚未接入自动采集 |
+| vivo / 华硕 | 中国 | vivo 海外只有手机；华硕海外仍需 SN |
+| Surface（微软）/ MSI | 法国（官方价样本） | 新品牌对比组；Surface Laptop 13 英寸 6 项、MSI Crosshair 17 C12VG 电池 1 项，见 `config/manual_verified_prices.json` |
+| 惠普 / 戴尔 / AOC / Google | 暂未自动采集 | HP Parts Store、Dell 官方店有公开价但需机型/料号映射；AOC 无公开料价；Google 无免序列号价表 |
 
 **页面展示口径**：没有采集到数据的国家显示「未覆盖」，含义是"暂无公开备件价"，不是"未上市"。
 
-**最新突破扫描（2026-12-28）**：用 dsh-ego-browser 实测全部厂商后找到的新官方价源（小米印度/欧洲、三星印度 Galaxy Tab、Apple 追加 14 个 locale、OPPO/一加/realme 扩地区、荣耀新国、HP/Lenovo 海外官方零件店、Microsoft Surface/MSI 新品牌候选等）见 [docs/price-sources/SCAN-2026-12-28.md](docs/price-sources/SCAN-2026-12-28.md)，证据 JSON 在 `docs/price-sources/evidence/2026-12-28/`。
+**最新突破扫描（2026-12-28）**：用 dsh-ego-browser 实测全部厂商后找到的新官方价源见 [docs/price-sources/SCAN-2026-12-28.md](docs/price-sources/SCAN-2026-12-28.md)，证据 JSON 在 `docs/price-sources/evidence/2026-12-28/`；浏览器工具（dsh-ego-browser 与 Kimi 扩展）用法见 [docs/ops/BROWSER-TOOLS.md](docs/ops/BROWSER-TOOLS.md)。
 
 相关工具：
 
@@ -127,7 +132,7 @@ npm run scrape:dry -- --brands 华为  # 采集演练，不写云端
 - `tools/probe-overseas.js`：批量核查海外页面/接口并写证据
 - `npm run merge:dups`：合并仅大小写/全半角/空白差异的重复机型（默认演练）
 
-海外定时任务：`.github/workflows/overseas_weekly.yml`（每周日 02:00，华为 13 国 + Apple 10 国 + OPPO/一加 6 国 + 荣耀 4 国 + 快照）。
+海外定时任务：`.github/workflows/overseas_weekly.yml`（每周日 02:00，华为 13 国 + Apple + OPPO/一加 6 国 + 荣耀欧洲 + 快照）；新增的 Apple locale / OPPO / 荣耀地区 / 小米印度 / realme 印度 / 三星印度 / Surface 与 MSI 样本也由每日 `price_sync.yml` 自动刷新。
 
 ## 已知边界
 

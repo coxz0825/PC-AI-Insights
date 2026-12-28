@@ -41,7 +41,9 @@ step('关键文件完整性', () => {
     '.github/workflows/daily_report.yml', '.github/workflows/price_sync.yml',
     '.github/workflows/overseas_weekly.yml', '.github/workflows/status_refresh.yml',
     'tools/refresh-status.js', 'docs/ops/MAINTENANCE.md', 'docs/ops/STATUS-LATEST.md',
-    'config/base_models.json', 'config/xhr_endpoints.template.json', 'README.md'];
+    'config/base_models.json', 'config/xhr_endpoints.template.json', 'README.md',
+    'tools/fx-rates.js', 'tools/scrape-xiaomi-in.js', 'tools/scrape-realme-in.js',
+    'tools/scrape-samsung-in.js', 'tools/apply-manual-prices.js', 'config/manual_verified_prices.json'];
   const missing = need.filter(f => !fs.existsSync(path.join(root, f)));
   if (missing.length) throw new Error('缺少 ' + missing.join(', '));
   return `${need.length} 个文件`;
@@ -76,6 +78,13 @@ step('解析器冒烟测试', () => runNode(['tools/test-extractor.js']));
 
 // 6) GitHub Actions 工作流结构（防止缩进再次被吞）
 step('工作流结构', () => runNode(['tools/check-workflow.js']));
+
+// 7) 新增官方价源采集器语法
+step('扩国/新品牌采集器语法', () => {
+  const files = ['tools/fx-rates.js', 'tools/scrape-xiaomi-in.js', 'tools/scrape-realme-in.js', 'tools/scrape-samsung-in.js', 'tools/scrape-apple-extra.js', 'tools/apply-manual-prices.js', 'tools/scrape-oppo.js', 'tools/scrape-honor-catalog.js'];
+  for (const f of files) runNode(['--check', f]);
+  return `${files.length} 个脚本`;
+});
 
 const failed = results.filter(r => !r.ok);
 const total = ((Date.now() - t0) / 1000).toFixed(1);

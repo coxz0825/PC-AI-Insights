@@ -33,9 +33,11 @@ function sliceArrayLiteral(src, declName) {
 }
 
 const countries = new Function(`return ${sliceArrayLiteral(html, 'PM_COUNTRIES')};`)();
-const ALL_13 = countries.map(c => c.name);
+const ALL_COUNTRIES = countries.map(c => c.name);
+// 兼容历史基础机型库：ALL_13 代表最初确认的 14 个国家/地区，避免把旧机型可用性擅自外推到新增国家。
+const ALL_13 = ['中国', '阿联酋', '沙特', '法国', '菲律宾', '德国', '日本', '墨西哥', '哥伦比亚', '意大利', '西班牙', '马来西亚', '土耳其', '俄罗斯'];
 const CN_ONLY = ['中国'];
-const models = new Function('ALL_13', 'CN_ONLY', `return ${sliceArrayLiteral(html, 'PM_BASE_MODELS')};`)(ALL_13, CN_ONLY);
+const models = new Function('ALL_COUNTRIES', 'ALL_13', 'CN_ONLY', `return ${sliceArrayLiteral(html, 'PM_BASE_MODELS')};`)(ALL_COUNTRIES, ALL_13, CN_ONLY);
 
 const out = models.map(m => ({
   brand: m.brand,

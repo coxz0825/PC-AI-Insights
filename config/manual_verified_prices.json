@@ -1,0 +1,86 @@
+[
+  {
+    "brand": "Surface",
+    "category": "笔记本",
+    "model": "Surface Laptop 13英寸",
+    "country": "法国",
+    "currency": "EUR",
+    "part": "电池",
+    "rawPart": "Batterie de rechange pour Surface Laptop, 13 pouces",
+    "origPrice": 149.99,
+    "sourceUrl": "https://www.microsoft.com/fr-fr/store/collections/surface-laptops-repair-parts",
+    "note": "Microsoft Store 法国官方更换零件价（页面标价 149,99 €）"
+  },
+  {
+    "brand": "Surface",
+    "category": "笔记本",
+    "model": "Surface Laptop 13英寸",
+    "country": "法国",
+    "currency": "EUR",
+    "part": "屏幕总成",
+    "rawPart": "Module d’affichage de rechange pour Surface Laptop, 13 pouces",
+    "origPrice": 321.99,
+    "sourceUrl": "https://www.microsoft.com/fr-fr/store/collections/surface-laptops-repair-parts",
+    "note": "Microsoft Store 法国官方更换零件价（页面显示 À partir de 321,99 €，起价）"
+  },
+  {
+    "brand": "Surface",
+    "category": "笔记本",
+    "model": "Surface Laptop 13英寸",
+    "country": "法国",
+    "currency": "EUR",
+    "part": "键盘/C壳",
+    "rawPart": "Clavier de rechange pour Surface Laptop, 13 pouces",
+    "origPrice": 172.99,
+    "sourceUrl": "https://www.microsoft.com/fr-fr/store/collections/surface-laptops-repair-parts",
+    "note": "Microsoft Store 法国官方更换零件价（页面显示 À partir de 172,99 €，起价）"
+  },
+  {
+    "brand": "Surface",
+    "category": "笔记本",
+    "model": "Surface Laptop 13英寸",
+    "country": "法国",
+    "currency": "EUR",
+    "part": "硬盘(SSD)",
+    "rawPart": "SSD de rechange pour Surface Laptop, 13 pouces",
+    "origPrice": 140.99,
+    "sourceUrl": "https://www.microsoft.com/fr-fr/store/collections/surface-laptops-repair-parts",
+    "note": "Microsoft Store 法国官方更换零件价（页面显示 À partir de 140,99 €，起价）"
+  },
+  {
+    "brand": "Surface",
+    "category": "笔记本",
+    "model": "Surface Laptop 13英寸",
+    "country": "法国",
+    "currency": "EUR",
+    "part": "风扇/散热模组",
+    "rawPart": "Module thermique de rechange pour Surface Laptop, 13 pouces",
+    "origPrice": 57.99,
+    "sourceUrl": "https://www.microsoft.com/fr-fr/store/collections/surface-laptops-repair-parts",
+    "note": "Microsoft Store 法国官方更换零件价（页面标价 57,99 €）"
+  },
+  {
+    "brand": "Surface",
+    "category": "笔记本",
+    "model": "Surface Laptop 13英寸",
+    "country": "法国",
+    "currency": "EUR",
+    "part": "后壳/D壳",
+    "rawPart": "Boîtier de rechange pour Surface Laptop, 13 pouces",
+    "origPrice": 103.99,
+    "sourceUrl": "https://www.microsoft.com/fr-fr/store/collections/surface-laptops-repair-parts",
+    "note": "Microsoft Store 法国官方更换零件价（页面显示 À partir de 103,99 €，起价）"
+  },
+  {
+    "brand": "MSI",
+    "category": "笔记本",
+    "model": "Crosshair 17 C12VG",
+    "country": "法国",
+    "currency": "EUR",
+    "part": "电池",
+    "rawPart": "MSI BATTERY (S9N-0B3A2E3-AQ2)",
+    "origPrice": 82.8,
+    "sourceUrl": "https://eu-spareparts.msi.com/en-fr/products/gcs-selling-materials-s9n-0b3a2e3-aq2",
+    "note": "MSI 官方 EU Spare Parts E-Shop 含税价 €82,80；页面兼容机型列表含 Crosshair 17 C12VG"
+  }
+]

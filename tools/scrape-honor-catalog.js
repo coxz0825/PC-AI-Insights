@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { logOp } = require('./oplog');
+const { fxRate, toCny } = require('./fx-rates');
 
 const LIMIT = Number(process.argv[2]) || 80;
 const WRITE = process.argv.includes('--write');
@@ -17,21 +18,27 @@ const H = {
 };
 const REGIONS = [
   { key: 'cn', host: 'https://selfservice-cn.honor.com', country: '中国', currency: 'CNY', fx: 1, lang: 'zh-cn', site: 'zh_CN_X', tz: 'GMT+08:00', startLevel: 'lv3', root: '', cats: /平板|笔记本|MagicBook|MateBook|Tablet/i },
-  { key: 'fr', host: 'https://selfservice-eu.honor.com', country: '法国', currency: 'EUR', fx: 7.85, lang: 'fr', site: 'fr_FR_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tablette|MagicBook|Ordinateur|Laptop|Notebook/i },
-  { key: 'de', host: 'https://selfservice-eu.honor.com', country: '德国', currency: 'EUR', fx: 7.85, lang: 'de', site: 'de_DE_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tablet|MagicBook|Notebook|Laptop/i },
-  { key: 'es', host: 'https://selfservice-eu.honor.com', country: '西班牙', currency: 'EUR', fx: 7.85, lang: 'es', site: 'es_ES_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tableta|Tablet|MagicBook|Ordenador/i },
-  { key: 'it', host: 'https://selfservice-eu.honor.com', country: '意大利', currency: 'EUR', fx: 7.85, lang: 'it', site: 'it_IT_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tablet|MagicBook|Notebook/i }
+  { key: 'fr', host: 'https://selfservice-eu.honor.com', country: '法国', currency: 'EUR', fx: fxRate('EUR'), lang: 'fr', site: 'fr_FR_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tablette|MagicBook|Ordinateur|Laptop|Notebook/i },
+  { key: 'de', host: 'https://selfservice-eu.honor.com', country: '德国', currency: 'EUR', fx: fxRate('EUR'), lang: 'de', site: 'de_DE_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tablet|MagicBook|Notebook|Laptop/i },
+  { key: 'es', host: 'https://selfservice-eu.honor.com', country: '西班牙', currency: 'EUR', fx: fxRate('EUR'), lang: 'es', site: 'es_ES_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tableta|Tablet|MagicBook|Ordenador/i },
+  { key: 'it', host: 'https://selfservice-eu.honor.com', country: '意大利', currency: 'EUR', fx: fxRate('EUR'), lang: 'it', site: 'it_IT_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Tablet|MagicBook|Notebook/i },
+  // ---- 2026-12-28 扩国：同一 selfservice-eu 接口，以下 5 国抽样已确认有价 ----
+  { key: 'be', host: 'https://selfservice-eu.honor.com', country: '比利时', currency: 'EUR', fx: fxRate('EUR'), lang: 'nl', site: 'nl_BE_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Pad|MagicPad|MagicBook|Tablet|Laptop|Notebook/i },
+  { key: 'pl', host: 'https://selfservice-eu.honor.com', country: '波兰', currency: 'PLN', fx: fxRate('PLN'), lang: 'pl', site: 'pl_PL_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Pad|MagicPad|MagicBook|Tablet|Laptop|Notebook/i },
+  { key: 'cz', host: 'https://selfservice-eu.honor.com', country: '捷克', currency: 'CZK', fx: fxRate('CZK'), lang: 'cs', site: 'cs_CZ_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Pad|MagicPad|MagicBook|Tablet|Laptop|Notebook/i },
+  { key: 'hu', host: 'https://selfservice-eu.honor.com', country: '匈牙利', currency: 'HUF', fx: fxRate('HUF'), lang: 'hu', site: 'hu_HU_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Pad|MagicPad|MagicBook|Tablet|Laptop|Notebook/i },
+  { key: 'sk', host: 'https://selfservice-eu.honor.com', country: '斯洛伐克', currency: 'EUR', fx: fxRate('EUR'), lang: 'sk', site: 'sk_SK_X', tz: 'GMT+01:00', startLevel: 'lv3', root: '', cats: /Pad|MagicPad|MagicBook|Tablet|Laptop|Notebook/i }
 ];
 
 const CTX = (reg) => `sparePartFlag=Y&channelCode=MYHONORWEB&countryCode=${reg.key.toUpperCase()}&langCode=${reg.lang}&country=${reg.key.toUpperCase()}&language=${reg.lang}&siteCode=${reg.site}`;
 const PART_MAP = [
-  [/屏幕|écran|ecran|bildschirm|pantalla|schermo|display|screen/i, '屏幕总成'],
+  [/屏幕|écran|ecran|bildschirm|pantalla|schermo|display|screen|scherm|ekran|displej|obrazovk|kijelz|螢幕|顯示/i, '屏幕总成'],
   [/后壳|后盖|外壳|coque|gehäuse|gehause|tapa|cover|housing/i, '后盖/外壳'],
   [/主板|carte mère|carte mere|hauptplatine|placa base|scheda madre|mainboard/i, '主板'],
-  [/电池|batterie|akku|bater[ií]a|batteria|battery/i, '电池'],
+  [/电池|batterie|akku|bater[ií]a|batteria|battery|baterie|bateria|batéria|batterij|akkumulátor/i, '电池'],
   [/摄像头|caméra|camera|kamera|fotocamera/i, '摄像头'],
-  [/扬声器|haut-parleur|lautsprecher|altavoz|altoparlante|speaker|haut parleur/i, '扬声器/麦克风'],
-  [/键盘|clavier|tastatur|tastiera|keyboard/i, '键盘/C壳'],
+  [/扬声器|haut-parleur|lautsprecher|altavoz|altoparlante|speaker|haut parleur|hangszóró|reproduktor|luidspreker|głośnik|glosnik/i, '扬声器/麦克风'],
+  [/键盘|clavier|tastatur|tastiera|keyboard|klawiatura|toetsenbord|klávesnice|klavesnice|billentyűzet/i, '键盘/C壳'],
   [/风扇|ventilateur|lüfter|ventola|fan/i, '散热模组'],
   [/scheda logica|placa base|hauptplatine|mainboard/i, '主板'],
   [/teclado|tastatur|clavier|tastiera|keyboard/i, '键盘/C壳'],
@@ -135,7 +142,7 @@ async function flush(rows, state, url, counters) {
               const dedup = `${reg.country}__${model}__${part}`;
               if (seen.has(dedup)) continue;
               seen.add(dedup);
-              rows.push({ model, category, country: reg.country, currency: reg.currency, part, rawPart: it.sparePartTypeLocalDesc, price: val, priceCny: Math.round(val * reg.fx * 100) / 100, labor: p.labourCost ? Number(p.labourCost) : null });
+              rows.push({ model, category, country: reg.country, currency: reg.currency, part, rawPart: it.sparePartTypeLocalDesc, price: val, priceCny: toCny(val, reg.currency, reg.fx), labor: p.labourCost ? Number(p.labourCost) : null });
               n++;
             }
             count++;

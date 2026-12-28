@@ -83,6 +83,34 @@ jobs:
         run: node tools/scrape-honor-catalog.js 60 --write
         continue-on-error: true
 
+      - name: 6.6 小米印度官方备件价（公开 JSON）
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/scrape-xiaomi-in.js --write
+        continue-on-error: true
+
+      - name: 6.7 realme 印度官方备件价（独立 API）
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/scrape-realme-in.js --write
+        continue-on-error: true
+
+      - name: 6.8 三星印度官方备件价（Galaxy Tab 内嵌数据集）
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/scrape-samsung-in.js --write
+        continue-on-error: true
+
+      - name: 6.9 人工核验官方价样本（Surface / MSI 等）
+        env:
+          FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app
+          SAFE_APP_ID: 1_676319801033_web_fe725fd11529ebef886718
+        run: node tools/apply-manual-prices.js --write
+        continue-on-error: true
+
       - name: 7. 小米官网物料价（DOM 抓取）
         env:
           FIREBASE_DB_URL: https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app

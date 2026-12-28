@@ -294,7 +294,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-[10px] font-black text-slate-400 uppercase mb-1">国家/地区 (13国)</label>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-1">国家/地区 ({{ PM_COUNTRIES.length }}国/地区)</label>
                                 <select v-model="pmDraftFilter.country" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
                                     <option value="">全部国家</option>
                                     <option v-for="c in PM_COUNTRIES" :key="c.name" :value="c.name">{{ c.name }} ({{ c.currency }})</option>
@@ -706,7 +706,7 @@
                     <div v-else-if="pmSubTab === 'monitor'" class="space-y-6">
                         <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                             <div class="flex flex-wrap justify-between items-center gap-3">
-                                <h3 class="font-black text-slate-900 text-base"><i class="fas fa-heartbeat text-emerald-500 mr-2"></i>全量抓取健康状态 & 自愈 Agent 巡检队列 (12厂商 × 13国 = {{ pmMonitorHealth.length }} 项)</h3>
+            <h3 class="font-black text-slate-900 text-base"><i class="fas fa-heartbeat text-emerald-500 mr-2"></i>全量抓取健康状态 & 自愈 Agent 巡检队列 ({{ pmAllBrands.length }}厂商 × {{ PM_COUNTRIES.length }}国/地区 = {{ pmMonitorHealth.length }} 项)</h3>
                                 <select v-model="pmMonitorStatusFilter" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
                                     <option value="">全部状态</option>
                                     <option value="ok">正常 (OK)</option>
@@ -1011,7 +1011,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                             <div>
                                 <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
-                                    <i class="fas fa-sitemap text-sky-600"></i>官网备件价格查询网址与抓取技术库 (12厂商 × 13国)
+        <i class="fas fa-sitemap text-sky-600"></i>官网备件价格查询网址与抓取技术库 ({{ pmAllBrands.length }}厂商 × {{ PM_COUNTRIES.length }}国/地区)
                                 </h3>
                                 <p class="text-xs text-slate-500 mt-1">云端持久化存储，管理员发现错误网址或缺少 SN 可随时修改更新，供前端与后台后续刷新调用</p>
                             </div>
@@ -1310,24 +1310,54 @@ const PM_WATCH_KEY = `pc_ai_pm_watch_${safeAppId}`;
 const PM_LOCAL_CACHE_KEY = `pc_ai_pm_cache_${safeAppId}`;
 
 // ==========================================
-// 2. 价格监控基础维表 (12厂商 × 13国 × 7品类 × 官网技术库)
+// 2. 价格监控基础维表 (全部厂商 × 国家/地区 × 7品类 × 官网技术库)
 // ==========================================
-const PM_BASE_BRANDS = ['华为', '联想', '惠普', '戴尔', 'Apple', '三星', 'OPPO', 'vivo', '小米', 'Google', 'AOC', '华硕', '荣耀', '一加', 'realme'];
+const PM_BASE_BRANDS = ['华为', '联想', '惠普', '戴尔', 'Apple', '三星', 'OPPO', 'vivo', '小米', 'Google', 'AOC', '华硕', '荣耀', '一加', 'realme', 'Surface', 'MSI'];
 const PM_COUNTRIES = [
     { name: '中国', currency: 'CNY', rateToCny: 1 },
-    { name: '阿联酋', currency: 'AED', rateToCny: 1.98 },
-    { name: '沙特', currency: 'SAR', rateToCny: 1.94 },
-    { name: '法国', currency: 'EUR', rateToCny: 7.85 },
-    { name: '菲律宾', currency: 'PHP', rateToCny: 0.125 },
-    { name: '德国', currency: 'EUR', rateToCny: 7.85 },
-    { name: '日本', currency: 'JPY', rateToCny: 0.048 },
-    { name: '墨西哥', currency: 'MXN', rateToCny: 0.36 },
-    { name: '哥伦比亚', currency: 'COP', rateToCny: 0.0017 },
-    { name: '意大利', currency: 'EUR', rateToCny: 7.85 },
-    { name: '西班牙', currency: 'EUR', rateToCny: 7.85 },
-    { name: '马来西亚', currency: 'MYR', rateToCny: 1.65 },
-    { name: '土耳其', currency: 'TRY', rateToCny: 0.21 },
-    { name: '俄罗斯', currency: 'RUB', rateToCny: 0.078 }
+    { name: '阿联酋', currency: 'AED', rateToCny: 1.820479 },
+    { name: '沙特', currency: 'SAR', rateToCny: 1.782855 },
+    { name: '法国', currency: 'EUR', rateToCny: 7.151797 },
+    { name: '菲律宾', currency: 'PHP', rateToCny: 0.1044 },
+    { name: '德国', currency: 'EUR', rateToCny: 7.151797 },
+    { name: '日本', currency: 'JPY', rateToCny: 0.041272 },
+    { name: '墨西哥', currency: 'MXN', rateToCny: 0.3375 },
+    { name: '哥伦比亚', currency: 'COP', rateToCny: 0.001965 },
+    { name: '意大利', currency: 'EUR', rateToCny: 7.151797 },
+    { name: '西班牙', currency: 'EUR', rateToCny: 7.151797 },
+    { name: '马来西亚', currency: 'MYR', rateToCny: 1.6096 },
+    { name: '土耳其', currency: 'TRY', rateToCny: 0.1296 },
+    { name: '俄罗斯', currency: 'RUB', rateToCny: 0.0815 },
+    // ---- 2026-12-28 扩国：Apple OLS / OPPO·一加·realme / 荣耀 / 小米印度 / 三星印度 / 小米欧洲等 ----
+    { name: '印度', currency: 'INR', rateToCny: 0.07191 },
+    { name: '英国', currency: 'GBP', rateToCny: 8.546351 },
+    { name: '加拿大', currency: 'CAD', rateToCny: 4.657011 },
+    { name: '澳大利亚', currency: 'AUD', rateToCny: 4.349112 },
+    { name: '新加坡', currency: 'SGD', rateToCny: 5.144986 },
+    { name: '瑞士', currency: 'CHF', rateToCny: 7.744374 },
+    { name: '荷兰', currency: 'EUR', rateToCny: 7.151797 },
+    { name: '瑞典', currency: 'SEK', rateToCny: 0.637575 },
+    { name: '爱尔兰', currency: 'EUR', rateToCny: 7.151797 },
+    { name: '香港', currency: 'HKD', rateToCny: 0.852732 },
+    { name: '台湾', currency: 'TWD', rateToCny: 0.2024 },
+    { name: '韩国', currency: 'KRW', rateToCny: 0.005011 },
+    { name: '新西兰', currency: 'NZD', rateToCny: 3.600982 },
+    { name: '波兰', currency: 'PLN', rateToCny: 1.618401 },
+    { name: '比利时', currency: 'EUR', rateToCny: 7.151797 },
+    { name: '捷克', currency: 'CZK', rateToCny: 0.2924 },
+    { name: '匈牙利', currency: 'HUF', rateToCny: 0.019586 },
+    { name: '斯洛伐克', currency: 'EUR', rateToCny: 7.151797 },
+    { name: '罗马尼亚', currency: 'RON', rateToCny: 1.3361 },
+    { name: '芬兰', currency: 'EUR', rateToCny: 7.151797 },
+    { name: '丹麦', currency: 'DKK', rateToCny: 0.957917 },
+    { name: '挪威', currency: 'NOK', rateToCny: 0.674051 },
+    { name: '葡萄牙', currency: 'EUR', rateToCny: 7.151797 },
+    { name: '希腊', currency: 'EUR', rateToCny: 7.151797 },
+    { name: '印度尼西亚', currency: 'IDR', rateToCny: 0.000363 },
+    { name: '泰国', currency: 'THB', rateToCny: 0.197279 },
+    { name: '越南', currency: 'VND', rateToCny: 0.000257 },
+    { name: '埃及', currency: 'EGP', rateToCny: 0.124091 },
+    { name: '奥地利', currency: 'EUR', rateToCny: 7.151797 }
 ];
 const PM_CATEGORIES = ['平板', '笔记本', '二合一', '台式机', '显示器', '打印机', '配件类'];
 // 部件体系 v2：在原有分类上补齐 SSD / 内存 / 后壳 / 摄像头 / 扬声器·网卡 / 显卡 等高频维修件
@@ -1390,7 +1420,12 @@ const PM_OFFICIAL_PORTALS = {
     '小米': { default: 'https://www.mi.com/global/support', '中国': 'https://www.mi.com/service/materialprice', '马来西亚': 'https://www.mi.com/my/support/service-centre/spare-parts-price/' },
     'Google': { default: 'https://store.google.com/repair', '日本': 'https://store.google.com/jp/repair', '德国': 'https://store.google.com/de/repair', '法国': 'https://store.google.com/fr/repair' },
     'AOC': { default: 'https://www.aocmonitor.com.cn/service/', '中国': 'https://www.aocmonitor.com.cn/service/' },
-    '华硕': { default: 'https://www.asus.com/support/', '中国': 'https://www.asus.com.cn/support/' }
+    '华硕': { default: 'https://www.asus.com/support/', '中国': 'https://www.asus.com.cn/support/' },
+    '荣耀': { default: 'https://www.honor.com/global/support/', '中国': 'https://www.honor.com/cn/support/', '法国': 'https://www.honor.com/fr/support/sparepart-price/', '德国': 'https://www.honor.com/de/support/sparepart-price/', '西班牙': 'https://www.honor.com/es/support/sparepart-price/', '意大利': 'https://www.honor.com/it/support/sparepart-price/', '英国': 'https://www.honor.com/uk/support/sparepart-price/', '波兰': 'https://www.honor.com/pl/support/', '捷克': 'https://www.honor.com/cz/support/', '匈牙利': 'https://www.honor.com/hu/support/', '斯洛伐克': 'https://www.honor.com/sk/support/', '比利时': 'https://www.honor.com/be/support/' },
+    '一加': { default: 'https://www.oneplus.com/support', '中国': 'https://www.oneplus.com/cn/support', '法国': 'https://www.oneplus.com/fr/support', '德国': 'https://www.oneplus.com/de/support', '波兰': 'https://www.oneplus.com/pl/support', '瑞典': 'https://www.oneplus.com/se/support' },
+    'realme': { default: 'https://www.realme.com/global/support', '中国': 'https://www.realme.com/cn/support', '印度': 'https://www.realme.com/in/support/spare-parts-price', '埃及': 'https://www.realme.com/eg/support' },
+    'Surface': { default: 'https://www.microsoft.com/en-us/store/b/surface-repair-parts', '法国': 'https://www.microsoft.com/fr-fr/store/collections/surface-laptops-repair-parts', '中国': 'https://www.microsoftstore.com.cn/accessories/repair-parts' },
+    'MSI': { default: 'https://eu-spareparts.msi.com/en-fr', '法国': 'https://eu-spareparts.msi.com/en-fr', '德国': 'https://eu-spareparts.msi.com/en-de', '西班牙': 'https://eu-spareparts.msi.com/en-es', '意大利': 'https://eu-spareparts.msi.com/en-it' }
 };
 
 // 各品牌官网页面展示技术细节与推荐抓取策略默认知识库（支持管理员前端随时覆写并同步云端）
@@ -1406,10 +1441,17 @@ const PM_DEFAULT_PORTAL_TECH = {
     '小米': { techDetail: '官方保外物料指导价页面，明确单列《备件指导价》与《人工指导价》', fetchMethod: 'Playwright + Gemini 联网核验' },
     'Google': { techDetail: '仅在部分国家开放官方维修估价，多国需跳转授权伙伴页', fetchMethod: 'Gemini 联网核验 + 人工确认覆盖国' },
     'AOC': { techDetail: '官网多为服务网点与保修政策页，无公开统一备件单价表', fetchMethod: '人工致电/授权点核验后严谨录入' },
-    '华硕': { techDetail: '中国/海外支持页需输入 SN 或在 MyASUS 询价，部分屏幕/电池有公开参考价', fetchMethod: '补充 SN + Gemini 联网核验 + 人工补齐' }
+    '华硕': { techDetail: '中国/海外支持页需输入 SN 或在 MyASUS 询价，部分屏幕/电池有公开参考价', fetchMethod: '补充 SN + Gemini 联网核验 + 人工补齐' },
+    '荣耀': { techDetail: '荣耀自助服务 CCPC 接口按国家站点返回机型与备件价（中国 + 欧洲多国，无需 SN）', fetchMethod: 'tools/scrape-honor-catalog.js 直连 JSON' },
+    '一加': { techDetail: '与 OPPO 共用 getProduct/getPartPriceNew 接口，地区覆盖以官方返回为准，响应自带币种', fetchMethod: 'tools/scrape-oppo.js 直连 JSON' },
+    'realme': { techDetail: '中国/埃及走 OPPO 接口；印度有独立官方备件价 API（customer-api.realme.com）', fetchMethod: 'tools/scrape-oppo.js + tools/scrape-realme-in.js' },
+    'Surface': { techDetail: '微软官方 Microsoft Store 出售 Surface 更换零件（电池/屏幕/键盘/SSD 等），法国站已验证 79 款；动态 SPA 需解析页面数据或接口', fetchMethod: 'ego-browser / Playwright 渲染 + 官方商店解析（适配器待建）' },
+    'MSI': { techDetail: 'MSI 官方 EU Spare Parts E-Shop（Shopify），按电池/适配器/键盘/面板等分类标价并列兼容机型', fetchMethod: 'Shopify products.json（注意限速）或页面解析（适配器待建）' }
 };
 
-const ALL_13 = PM_COUNTRIES.map(c => c.name);
+const ALL_COUNTRIES = PM_COUNTRIES.map(c => c.name);
+// 兼容旧名：历史基础机型库只确认过原来的 14 个国家/地区，不自动外推到新增国家。
+const ALL_13 = ['中国', '阿联酋', '沙特', '法国', '菲律宾', '德国', '日本', '墨西哥', '哥伦比亚', '意大利', '西班牙', '马来西亚', '土耳其', '俄罗斯'];
 const CN_ONLY = ['中国'];
 
 const PM_BASE_MODELS = [
@@ -1421,12 +1463,12 @@ const PM_BASE_MODELS = [
     { id: 'hw_mon1', brand: '华为', category: '显示器', name: 'MateView GT 34英寸 曲面显示器 [标准版]', availableCountries: ['中国', '德国', '法国', '日本', '马来西亚'] },
     { id: 'hw_prt1', brand: '华为', category: '打印机', name: 'PixLab X1 激光多功能打印机 [白色]', availableCountries: CN_ONLY },
     { id: 'hw_acc1', brand: '华为', category: '配件类', name: 'HUAWEI M-Pencil (第三代) 星闪手写笔', availableCountries: ['中国', '马来西亚', '阿联酋', '沙特', '德国', '法国'] },
-    { id: 'ap_t1', brand: 'Apple', category: '平板', name: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', availableCountries: ALL_13 },
-    { id: 'ap_t2', brand: 'Apple', category: '平板', name: 'iPad Air 11英寸 (M2) [128GB / 星光色 / Wi-Fi]', availableCountries: ALL_13 },
-    { id: 'ap_nb1', brand: 'Apple', category: '笔记本', name: 'MacBook Pro 14英寸 (M4) [16GB+512GB / 深空黑]', availableCountries: ALL_13 },
-    { id: 'ap_dt1', brand: 'Apple', category: '台式机', name: 'Mac mini (M4) [16GB+256GB]', availableCountries: ALL_13 },
-    { id: 'ap_mon1', brand: 'Apple', category: '显示器', name: 'Studio Display 27英寸 5K [标准玻璃 / 可调倾斜度支架]', availableCountries: ALL_13 },
-    { id: 'ap_acc1', brand: 'Apple', category: '配件类', name: 'Apple Pencil Pro [MX2D3CH/A]', availableCountries: ALL_13 },
+    { id: 'ap_t1', brand: 'Apple', category: '平板', name: 'iPad Pro 13英寸 (M4) [256GB / 深空黑 / Wi-Fi]', availableCountries: ALL_COUNTRIES },
+    { id: 'ap_t2', brand: 'Apple', category: '平板', name: 'iPad Air 11英寸 (M2) [128GB / 星光色 / Wi-Fi]', availableCountries: ALL_COUNTRIES },
+    { id: 'ap_nb1', brand: 'Apple', category: '笔记本', name: 'MacBook Pro 14英寸 (M4) [16GB+512GB / 深空黑]', availableCountries: ALL_COUNTRIES },
+    { id: 'ap_dt1', brand: 'Apple', category: '台式机', name: 'Mac mini (M4) [16GB+256GB]', availableCountries: ALL_COUNTRIES },
+    { id: 'ap_mon1', brand: 'Apple', category: '显示器', name: 'Studio Display 27英寸 5K [标准玻璃 / 可调倾斜度支架]', availableCountries: ALL_COUNTRIES },
+    { id: 'ap_acc1', brand: 'Apple', category: '配件类', name: 'Apple Pencil Pro [MX2D3CH/A]', availableCountries: ALL_COUNTRIES },
     { id: 'ln_t1', brand: '联想', category: '平板', name: '拯救者 Y700 2025 [16GB+512GB / 碳晶黑]', availableCountries: ['中国', '日本', '马来西亚'] },
     { id: 'ln_nb1', brand: '联想', category: '笔记本', name: 'ThinkPad X1 Carbon Gen 12 [Ultra7 / 32GB+1TB]', availableCountries: ALL_13 },
     { id: 'ln_2in1', brand: '联想', category: '二合一', name: 'YOGA Book 9i 双屏 [Ultra7 / 32GB+1TB]', availableCountries: ['中国', '德国', '法国', '日本', '阿联酋', '马来西亚'] },
@@ -1451,7 +1493,10 @@ const PM_BASE_MODELS = [
     { id: 'aoc_m2', brand: 'AOC', category: '显示器', name: 'AOC Q27G3XMN 27英寸 2K MiniLED 电竞显示器', availableCountries: ['中国', '德国', '法国', '日本', '墨西哥'] },
     { id: 'as_nb1', brand: '华硕', category: '笔记本', name: '灵耀14 2024 [Ultra7 / 32GB+1TB / 冰川银]', availableCountries: ALL_13 },
     { id: 'as_mon1', brand: '华硕', category: '显示器', name: 'ProArt 创艺27 Pro (PA279CRV) 27英寸 4K', availableCountries: ALL_13 },
-    { id: 'as_dt1', brand: '华硕', category: '台式机', name: 'ROG NUC 970 迷你电竞主机 [Ultra9 / RTX4070]', availableCountries: ALL_13 }
+    { id: 'as_dt1', brand: '华硕', category: '台式机', name: 'ROG NUC 970 迷你电竞主机 [Ultra9 / RTX4070]', availableCountries: ALL_13 },
+    // ---- 2026-12-28 新品牌对比组（官方更换零件渠道已核实，采集适配器后续接入）----
+    { id: 'ms_nb1', brand: 'Surface', category: '笔记本', name: 'Surface Laptop 13英寸', availableCountries: ['法国'] },
+    { id: 'msi_nb1', brand: 'MSI', category: '笔记本', name: 'Crosshair 17 C12VG', availableCountries: ['法国'] }
 ];
 
 function parsePriceKey(k) {
@@ -2249,7 +2294,7 @@ const App = {
             URL.revokeObjectURL(url);
         };
 
-        // 官网网址与抓取技术库 (12厂商 × 13国 = 156项)
+        // 官网网址与抓取技术库 (全部厂商 × 全部国家/地区)
         const pmPortalPage = ref(1);
         const pmPortalRows = computed(() => {
             const rows = [];
@@ -2921,14 +2966,14 @@ ${form.rawText.slice(0, 6000)}
             if (!kw || !kw.trim()) return;
             try {
                 Swal.fire({ title: '正在调用大模型核查机型与上市国家...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-                const prompt = `请核查3C产品「${kw.trim()}」的品牌、品类（平板/笔记本/二合一/台式机/显示器/打印机/配件类）、官方最小售卖机型标准名称，以及在以下13国中实际正式上市的国家列表：[${ALL_13.join('、')}]。
+                const prompt = `请核查3C产品「${kw.trim()}」的品牌、品类（平板/笔记本/二合一/台式机/显示器/打印机/配件类）、官方最小售卖机型标准名称，以及在以下国家/地区中实际正式上市的国家列表：[${ALL_COUNTRIES.join('、')}]。
 仅返回纯 JSON：{"brand":"厂商名","category":"平板","name":"官方最小售卖机型标准名","availableCountries":["中国"]}`;
                 const info = parseJsonSafely(await callConfiguredLlm(prompt, { model: settings.priceLlmModel || 'deepseek-chat', maxTokens: 1200 }));
                 const brand = (info.brand || '').trim() || '其他厂商';
                 const category = PM_CATEGORIES.includes(info.category) ? info.category : '平板';
                 const name = (info.name || '').trim() || kw.trim();
                 const availableCountries = Array.isArray(info.availableCountries) && info.availableCountries.length
-                    ? info.availableCountries.filter(c => ALL_13.includes(c))
+                    ? info.availableCountries.filter(c => ALL_COUNTRIES.includes(c))
                     : ['中国'];
                 if (!pmAllBrands.value.includes(brand)) pmCustomBrands.value.push(brand);
                 if (!pmAllModels.value.some(m => m.brand === brand && m.name === name)) {

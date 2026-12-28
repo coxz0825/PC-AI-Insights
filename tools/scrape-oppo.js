@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { logOp } = require('./oplog');
+const { fxRate, toCny } = require('./fx-rates');
 
 const LIMIT = Number(process.argv[2]) || 60;
 const WRITE = process.argv.includes('--write');
@@ -23,18 +24,37 @@ const BRANDS = [
 ];
 const REGIONS = [
   { region: 'cn', host: 'https://sow-cms.oppo.com', country: '中国', currency: 'CNY', fx: 1, iso: 'zh-CN', lang: 'zh-cn' },
-  { region: 'fr', host: 'https://par-sow-cms.oppo.com', country: '法国', currency: 'EUR', fx: 7.85, iso: 'fr-FR', lang: 'fr' },
-  { region: 'es', host: 'https://par-sow-cms.oppo.com', country: '西班牙', currency: 'EUR', fx: 7.85, iso: 'es-ES', lang: 'es' },
-  { region: 'de', host: 'https://par-sow-cms.oppo.com', country: '德国', currency: 'EUR', fx: 7.85, iso: 'de-DE', lang: 'de' },
-  { region: 'it', host: 'https://par-sow-cms.oppo.com', country: '意大利', currency: 'EUR', fx: 7.85, iso: 'it-IT', lang: 'it' },
-  { region: 'my', host: 'https://sgp-sow-cms.oppo.com', country: '马来西亚', currency: 'MYR', fx: 1.65, iso: 'en-MY', lang: 'en' },
-  { region: 'ae', host: 'https://sgp-sow-cms.oppo.com', country: '阿联酋', currency: 'AED', fx: 1.98, iso: 'en-AE', lang: 'en' },
-  { region: 'ph', host: 'https://sgp-sow-cms.oppo.com', country: '菲律宾', currency: 'PHP', fx: 0.123, iso: 'en-PH', lang: 'en' },
-  { region: 'sa', host: 'https://sgp-sow-cms.oppo.com', country: '沙特', currency: 'SAR', fx: 1.91, iso: 'ar-SA', lang: 'ar' },
-  { region: 'tr', host: 'https://sgp-sow-cms.oppo.com', country: '土耳其', currency: 'TRY', fx: 0.22, iso: 'tr-TR', lang: 'tr' },
-  { region: 'jp', host: 'https://sgp-sow-cms.oppo.com', country: '日本', currency: 'JPY', fx: 0.048, iso: 'ja-JP', lang: 'ja' },
-  { region: 'mx', host: 'https://sgp-sow-cms.oppo.com', country: '墨西哥', currency: 'MXN', fx: 0.42, iso: 'es-MX', lang: 'es' },
-  { region: 'co', host: 'https://sgp-sow-cms.oppo.com', country: '哥伦比亚', currency: 'COP', fx: 0.0018, iso: 'es-CO', lang: 'es' }
+  { region: 'fr', host: 'https://par-sow-cms.oppo.com', country: '法国', currency: 'EUR', fx: fxRate('EUR'), iso: 'fr-FR', lang: 'fr' },
+  { region: 'es', host: 'https://par-sow-cms.oppo.com', country: '西班牙', currency: 'EUR', fx: fxRate('EUR'), iso: 'es-ES', lang: 'es' },
+  { region: 'de', host: 'https://par-sow-cms.oppo.com', country: '德国', currency: 'EUR', fx: fxRate('EUR'), iso: 'de-DE', lang: 'de' },
+  { region: 'it', host: 'https://par-sow-cms.oppo.com', country: '意大利', currency: 'EUR', fx: fxRate('EUR'), iso: 'it-IT', lang: 'it' },
+  { region: 'my', host: 'https://sgp-sow-cms.oppo.com', country: '马来西亚', currency: 'MYR', fx: fxRate('MYR'), iso: 'en-MY', lang: 'en' },
+  { region: 'ae', host: 'https://sgp-sow-cms.oppo.com', country: '阿联酋', currency: 'AED', fx: fxRate('AED'), iso: 'en-AE', lang: 'en' },
+  { region: 'ph', host: 'https://sgp-sow-cms.oppo.com', country: '菲律宾', currency: 'PHP', fx: fxRate('PHP'), iso: 'en-PH', lang: 'en' },
+  { region: 'sa', host: 'https://sgp-sow-cms.oppo.com', country: '沙特', currency: 'SAR', fx: fxRate('SAR'), iso: 'ar-SA', lang: 'ar' },
+  { region: 'tr', host: 'https://sgp-sow-cms.oppo.com', country: '土耳其', currency: 'TRY', fx: fxRate('TRY'), iso: 'tr-TR', lang: 'tr' },
+  { region: 'jp', host: 'https://sgp-sow-cms.oppo.com', country: '日本', currency: 'JPY', fx: fxRate('JPY'), iso: 'ja-JP', lang: 'ja' },
+  { region: 'mx', host: 'https://sgp-sow-cms.oppo.com', country: '墨西哥', currency: 'MXN', fx: fxRate('MXN'), iso: 'es-MX', lang: 'es' },
+  { region: 'co', host: 'https://sgp-sow-cms.oppo.com', country: '哥伦比亚', currency: 'COP', fx: fxRate('COP'), iso: 'es-CO', lang: 'es' },
+  // ---- 2026-12-28 扩地区：OPPO/一加/realme 官方接口实测支持；实际币种以响应 retailPriceCurrency 为准 ----
+  { region: 'id', host: 'https://sgp-sow-cms.oppo.com', country: '印度尼西亚', currency: 'IDR', fx: fxRate('IDR'), iso: 'id-ID', lang: 'id' },
+  { region: 'th', host: 'https://sgp-sow-cms.oppo.com', country: '泰国', currency: 'THB', fx: fxRate('THB'), iso: 'th-TH', lang: 'th' },
+  { region: 'vn', host: 'https://sgp-sow-cms.oppo.com', country: '越南', currency: 'VND', fx: fxRate('VND'), iso: 'vi-VN', lang: 'vi' },
+  { region: 'sg', host: 'https://sgp-sow-cms.oppo.com', country: '新加坡', currency: 'SGD', fx: fxRate('SGD'), iso: 'en-SG', lang: 'en' },
+  { region: 'nz', host: 'https://sgp-sow-cms.oppo.com', country: '新西兰', currency: 'NZD', fx: fxRate('NZD'), iso: 'en-NZ', lang: 'en' },
+  { region: 'tw', host: 'https://sgp-sow-cms.oppo.com', country: '台湾', currency: 'TWD', fx: fxRate('TWD'), iso: 'zh-TW', lang: 'zh-tw' },
+  { region: 'eg', host: 'https://sgp-sow-cms.oppo.com', country: '埃及', currency: 'EGP', fx: fxRate('EGP'), iso: 'en-EG', lang: 'en' },
+  { region: 'se', host: 'https://par-sow-cms.oppo.com', country: '瑞典', currency: 'EUR', fx: fxRate('EUR'), iso: 'sv-SE', lang: 'sv' },
+  { region: 'pl', host: 'https://par-sow-cms.oppo.com', country: '波兰', currency: 'PLN', fx: fxRate('PLN'), iso: 'pl-PL', lang: 'pl' },
+  { region: 'ro', host: 'https://par-sow-cms.oppo.com', country: '罗马尼亚', currency: 'RON', fx: fxRate('RON'), iso: 'ro-RO', lang: 'ro' },
+  { region: 'cz', host: 'https://par-sow-cms.oppo.com', country: '捷克', currency: 'CZK', fx: fxRate('CZK'), iso: 'cs-CZ', lang: 'cs' },
+  { region: 'gr', host: 'https://par-sow-cms.oppo.com', country: '希腊', currency: 'EUR', fx: fxRate('EUR'), iso: 'el-GR', lang: 'el' },
+  { region: 'pt', host: 'https://par-sow-cms.oppo.com', country: '葡萄牙', currency: 'EUR', fx: fxRate('EUR'), iso: 'pt-PT', lang: 'pt' },
+  { region: 'be', host: 'https://par-sow-cms.oppo.com', country: '比利时', currency: 'EUR', fx: fxRate('EUR'), iso: 'nl-BE', lang: 'nl' },
+  { region: 'at', host: 'https://par-sow-cms.oppo.com', country: '奥地利', currency: 'EUR', fx: fxRate('EUR'), iso: 'de-AT', lang: 'de' },
+  { region: 'dk', host: 'https://par-sow-cms.oppo.com', country: '丹麦', currency: 'EUR', fx: fxRate('EUR'), iso: 'da-DK', lang: 'da' },
+  { region: 'fi', host: 'https://par-sow-cms.oppo.com', country: '芬兰', currency: 'EUR', fx: fxRate('EUR'), iso: 'fi-FI', lang: 'fi' },
+  { region: 'no', host: 'https://par-sow-cms.oppo.com', country: '挪威', currency: 'EUR', fx: fxRate('EUR'), iso: 'nb-NO', lang: 'no' }
 ];
 
 const PART_MAP = [
@@ -138,12 +158,13 @@ async function flush(rows, state, url, counters) {
           for (const it of items) {
             const val = Number(it.retailPrice);
             if (!val) continue;
+            const cur = String(it.retailPriceCurrency || reg.currency || 'CNY').toUpperCase();
             allRows.push({
-              brand: b.brand, category, model: p.marketingModelName, country: reg.country, currency: reg.currency,
+              brand: b.brand, category, model: p.marketingModelName, country: reg.country, currency: cur,
               part: mapPart(it.lv3ClassificationName || it.partName),
               rawPart: it.partName || it.lv3ClassificationName,
               price: Math.round(val * 100) / 100,
-              priceCny: Math.round(val * reg.fx * 100) / 100,
+              priceCny: toCny(val, cur, reg.fx),
               labor: it.laborCostAmount ? Math.round(Number(it.laborCostAmount) * 100) / 100 : null
             });
             n++;

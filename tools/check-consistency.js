@@ -97,9 +97,11 @@ if (colors.length >= maxParts) ok(`色板 ${colors.length} 色 >= 最大部件�
 else fail(`色板 ${colors.length} 色 < 最大部件数 ${maxParts}`);
 
 console.log('\n[4] 基础机型库与 config/base_models.json 同步');
-const ALL_13 = new Function(`return ${sliceLiteral(html, 'PM_COUNTRIES', '[', ']')};`)().map(c => c.name);
+const ALL_COUNTRIES = new Function(`return ${sliceLiteral(html, 'PM_COUNTRIES', '[', ']')};`)().map(c => c.name);
+// 与前端/导出脚本保持一致：ALL_13 仅代表最初确认的 14 个国家/地区
+const ALL_13 = ['中国', '阿联酋', '沙特', '法国', '菲律宾', '德国', '日本', '墨西哥', '哥伦比亚', '意大利', '西班牙', '马来西亚', '土耳其', '俄罗斯'];
 const CN_ONLY = ['中国'];
-const feModels = new Function('ALL_13', 'CN_ONLY', `return ${sliceLiteral(html, 'PM_BASE_MODELS', '[', ']')};`)(ALL_13, CN_ONLY);
+const feModels = new Function('ALL_COUNTRIES', 'ALL_13', 'CN_ONLY', `return ${sliceLiteral(html, 'PM_BASE_MODELS', '[', ']')};`)(ALL_COUNTRIES, ALL_13, CN_ONLY);
 const jsonPath = path.join(root, 'config', 'base_models.json');
 if (!fs.existsSync(jsonPath)) {
   fail('缺少 config/base_models.json（先运行 node tools/export_models.js）');

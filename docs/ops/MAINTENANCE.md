@@ -57,3 +57,17 @@ Get-Content docs\ops\STATUS-LATEST.md -Encoding UTF8
 3. 前端直接读取线上 Firebase；本地不需要也不应该覆盖云端价格库。
 4. 如需重新生成文档：使用带 `python-docx`、`openpyxl` 的 Python 运行 `materials/_build/build_*.py`；其中 `probe_result.json` 是 2026-12-28 重跑值，不等同于 2026-12-07 原始探测快照。
 5. 核对 `SHA256SUMS.txt` 与恢复后的文件一致后再继续工作。
+
+## 6. 浏览器工具（ego-browser 与 Kimi 扩展）
+
+- DSH 自带 **dsh-ego-browser**：独立受管 Chrome，适合无登录公开页面、SPA 接口发现、DOM/脚本解析、截图留证。
+- 用户 Chrome 的 **Kimi 浏览器扩展 + Kimi WebBridge 守护进程**：复用真实登录态；本地 `http://127.0.0.1:10086` 的 `/status` 与 `/command` 提供 navigate/read_page/evaluate/network/screenshot 等动作。仅对新标签只读使用，用完 `close_session`；不自动 stop/restart/upgrade。
+- 两种工具的完整用法、实测记录、安全边界见 [BROWSER-TOOLS.md](BROWSER-TOOLS.md)。
+
+## 7. 2026-12-28 扩国扩品与新采集器
+
+- 国家/地区：前端 `PM_COUNTRIES` 从 14 扩到 **43**（新增印度、英国、加拿大、澳大利亚、新加坡、瑞士、荷兰、瑞典、爱尔兰、香港、台湾、韩国、新西兰、波兰、比利时、捷克、匈牙利、斯洛伐克、罗马尼亚、芬兰、丹麦、挪威、葡萄牙、希腊、印度尼西亚、泰国、越南、埃及、奥地利）；`tools/fx-rates.js` 为 2026-12-28 实时汇率统一来源。
+- 新品牌：`Surface`（Microsoft Surface）、`MSI` 已加入 `PM_BASE_BRANDS`、官网门户/技术库与基础机型（当前为已核验的官方价样本，后续可补自动采集器）。
+- 新采集器：`tools/scrape-xiaomi-in.js`（小米印度官方 JSON）、`tools/scrape-realme-in.js`（realme 印度独立 API）、`tools/scrape-samsung-in.js`（三星印度 Galaxy Tab 内嵌价表）、`tools/apply-manual-prices.js`（`config/manual_verified_prices.json` 人工核验官方样本）。
+- 扩展既有采集器：`tools/scrape-oppo.js` 新增 18 个地区并改为读取响应 `retailPriceCurrency` 逐项换算；`tools/scrape-honor-catalog.js` 新增 BE/PL/CZ/HU/SK 及本地化部件词；`config/xhr_endpoints.json` 新增 13 个 Apple locale。
+- `price_sync.yml` 已加入 6.6–6.9 新步骤；`package.json` 增加 `scrape:xiaomi-in`、`scrape:realme-in`、`scrape:samsung-in`、`apply:manual-prices`。

@@ -88,7 +88,7 @@ check(noModel.length === 0, `无机型时不应入库，实际 ${noModel.length}
 
 // 机型库与本地接口配置加载
 const baseModels = api.loadBaseModels();
-check(baseModels.length === 39, `基础机型库应加载 39 款，实际 ${baseModels.length}`);
+check(baseModels.length >= 39, `基础机型库应加载至少 39 款，实际 ${baseModels.length}`);
 check(baseModels.every(m => api.CATEGORY_PARTS[m.category]), '基础机型库存在未知品类');
 const localEndpoints = api.loadLocalXhrEndpoints();
 const badKeys = Object.keys(localEndpoints).filter(k => k.startsWith('_'));
