@@ -1,6 +1,6 @@
 {
-  "generatedAtUTC": "2026-12-28T07:41:20.722Z",
-  "generatedAtBeijing": "2026/12/28 15:41:20",
+  "generatedAtUTC": "2026-12-28T08:58:18.878Z",
+  "generatedAtBeijing": "2026/12/28 16:58:18",
   "overallOk": true,
   "github": {
     "repo": {
@@ -9,16 +9,16 @@
       "archived": false,
       "disabled": false,
       "defaultBranch": "main",
-      "pushedAt": "2026-12-28T07:40:25Z",
+      "pushedAt": "2026-12-28T08:56:40Z",
       "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights"
     },
     "commit": {
-      "sha": "144ae2b29a9257c963aba27ee0cce1c2e1fc9d3f",
-      "shortSha": "144ae2b",
-      "date": "2026-12-28T07:40:22Z",
+      "sha": "c5f7f413095b08d0f66b336bcb4dd2f624b9f8ca",
+      "shortSha": "c5f7f41",
+      "date": "2026-12-28T08:56:37Z",
       "author": "coxz0825",
-      "message": "feat(price): 扩至43国家/地区，新增三星印度/Surface/MSI与Apple等新地区采集",
-      "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights/commit/144ae2b29a9257c963aba27ee0cce1c2e1fc9d3f"
+      "message": "feat(price): 冻结总览厂商列与国家表头，紧凑排版并优化矩阵索引；刷新最新价格",
+      "htmlUrl": "https://github.com/coxz0825/PC-AI-Insights/commit/c5f7f413095b08d0f66b336bcb4dd2f624b9f8ca"
     },
     "workflows": [
       {
@@ -54,17 +54,17 @@
         "latestRun": {
           "conclusion": "success",
           "event": "schedule",
-          "createdAt": "2026-12-28T07:08:58Z",
-          "updatedAt": "2026-12-28T07:09:15Z",
-          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52245304534"
+          "createdAt": "2026-12-28T08:41:19Z",
+          "updatedAt": "2026-12-28T08:41:37Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52258833843"
         },
         "latestSuccess": {
           "event": "schedule",
-          "runStartedAt": "2026-12-28T07:08:58Z",
-          "updatedAt": "2026-12-28T07:09:15Z",
-          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52245304534"
+          "runStartedAt": "2026-12-28T08:41:19Z",
+          "updatedAt": "2026-12-28T08:41:37Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52258833843"
         },
-        "latestSuccessAgeHours": 0.5,
+        "latestSuccessAgeHours": 0.3,
         "fresh": true
       },
       "price_sync": {
@@ -74,17 +74,17 @@
         "latestRun": {
           "conclusion": "success",
           "event": "schedule",
-          "createdAt": "2026-12-28T01:25:04Z",
-          "updatedAt": "2026-12-28T01:56:13Z",
-          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52202070395"
+          "createdAt": "2026-12-28T07:15:48Z",
+          "updatedAt": "2026-12-28T07:47:40Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52246272573"
         },
         "latestSuccess": {
           "event": "schedule",
-          "runStartedAt": "2026-12-28T01:25:04Z",
-          "updatedAt": "2026-12-28T01:56:13Z",
-          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52202070395"
+          "runStartedAt": "2026-12-28T07:15:48Z",
+          "updatedAt": "2026-12-28T07:47:40Z",
+          "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52246272573"
         },
-        "latestSuccessAgeHours": 5.8,
+        "latestSuccessAgeHours": 1.2,
         "fresh": true
       },
       "overseas_weekly": {
@@ -104,7 +104,7 @@
           "updatedAt": "2026-12-26T21:24:59Z",
           "url": "https://github.com/coxz0825/PC-AI-Insights/actions/runs/52009468400"
         },
-        "latestSuccessAgeHours": 34.3,
+        "latestSuccessAgeHours": 35.6,
         "fresh": true
       }
     },
@@ -115,11 +115,11 @@
       "url": "https://pc-ai-insights.vercel.app",
       "ok": true,
       "httpStatus": 200,
-      "bytes": 301420,
-      "sha256": "af69ef96274cc9d444e30617bc7d60285f477243d8229342d3d0ca0162e7936d",
-      "localIndexSha256": "af69ef96274cc9d444e30617bc7d60285f477243d8229342d3d0ca0162e7936d",
+      "bytes": 306817,
+      "sha256": "ea8471738f58cbd0caaa4a4554bb289f9af0404f8d992fd4a2f84eacee92f3ea",
+      "localIndexSha256": "ea8471738f58cbd0caaa4a4554bb289f9af0404f8d992fd4a2f84eacee92f3ea",
       "matchesLocalIndex": true,
-      "vercelId": "pdx1::zlthl-1798443682762-baa2153d813d",
+      "vercelId": "cle1::7dfjf-1798448300948-cc91de58e139",
       "cache": "MISS"
     },
     "trigger": {
@@ -134,29 +134,29 @@
   },
   "firebase": {
     "db": "https://pc-ai-insights-default-rtdb.asia-southeast1.firebasedatabase.app/artifacts/1_676319801033_web_fe725fd11529ebef886718",
-    "lastSyncAtMs": 1798443448095,
-    "lastSyncAt": "2026-12-28T07:37:28.095Z",
+    "lastSyncAtMs": 1798447905723,
+    "lastSyncAt": "2026-12-28T08:51:45.723Z",
     "lastSyncAgeHours": 0.1,
-    "calibratedMapRows": 27878,
+    "calibratedMapRows": 28173,
     "customModels": 3290,
     "devicePrices": 1707,
     "backupsCount": 5,
     "backups": [
-      "2026-12-26T21-24-51",
-      "2026-12-27T01-38-25",
       "2026-12-27T06-51-08",
       "2026-12-28T01-55-58",
-      "2026-12-28T06-45-04"
+      "2026-12-28T06-45-04",
+      "2026-12-28T07-47-27",
+      "2026-12-28T08-36-34"
     ],
-    "latestBackup": "2026-12-28T06-45-04",
-    "latestBackupCreatedAt": "2026-12-28T06:45:04.726Z",
-    "latestBackupNote": "扩国扩品前-2026-12-28-Kimi实测后",
-    "latestBackupRows": 25207,
-    "latestBackupModels": 3201,
-    "latestBackupAgeHours": 0.9,
+    "latestBackup": "2026-12-28T08-36-34",
+    "latestBackupCreatedAt": "2026-12-28T08:36:34.597Z",
+    "latestBackupNote": "总览优化与待抓取刷新前-2026-12-28-1630",
+    "latestBackupRows": 27878,
+    "latestBackupModels": 3290,
+    "latestBackupAgeHours": 0.4,
     "reportsCount": 145,
     "latestReportDate": "2026-12-28",
-    "latestReportAgeHours": 15.7
+    "latestReportAgeHours": 17
   },
   "checks": [
     {
@@ -167,27 +167,27 @@
     {
       "name": "晨间宏观研报最近一次成功运行在 36h 内",
       "ok": true,
-      "detail": "schedule，完成于 2026-12-28T07:09:15Z（距今 0.5h）"
+      "detail": "schedule，完成于 2026-12-28T08:41:37Z（距今 0.3h）"
     },
     {
       "name": "备件价格采集与校准最近一次成功运行在 36h 内",
       "ok": true,
-      "detail": "schedule，完成于 2026-12-28T01:56:13Z（距今 5.8h）"
+      "detail": "schedule，完成于 2026-12-28T07:47:40Z（距今 1.2h）"
     },
     {
       "name": "海外备件价周更最近一次成功运行在 216h 内",
       "ok": true,
-      "detail": "schedule，完成于 2026-12-26T21:24:59Z（距今 34.3h）"
+      "detail": "schedule，完成于 2026-12-26T21:24:59Z（距今 35.6h）"
     },
     {
       "name": "Vercel 首页 HTTP 200",
       "ok": true,
-      "detail": "HTTP 200，301420 字节"
+      "detail": "HTTP 200，306817 字节"
     },
     {
       "name": "Vercel 线上 HTML 与仓库 index.html 的 SHA-256 一致",
       "ok": true,
-      "detail": "af69ef96274cc9d444e30617bc7d60285f477243d8229342d3d0ca0162e7936d"
+      "detail": "ea8471738f58cbd0caaa4a4554bb289f9af0404f8d992fd4a2f84eacee92f3ea"
     },
     {
       "name": "Vercel 触发函数在线（未授权 GET 返回 401）",
@@ -197,7 +197,7 @@
     {
       "name": "Firebase 数据有最近同步时间",
       "ok": true,
-      "detail": "2026-12-28T07:37:28.095Z（距今 0.1h）"
+      "detail": "2026-12-28T08:51:45.723Z（距今 0.1h）"
     },
     {
       "name": "Firebase 最近同步在 36h 内",
@@ -207,12 +207,12 @@
     {
       "name": "Firebase 云端快照存在且最新一份在 48h 内",
       "ok": true,
-      "detail": "2026-12-28T06-45-04（25207 行 / 3201 机型）"
+      "detail": "2026-12-28T08-36-34（27878 行 / 3290 机型）"
     },
     {
       "name": "Firebase 最新研报在 36h 内",
       "ok": true,
-      "detail": "2026-12-28（按当日 00:00 北京时间距今 15.7h）"
+      "detail": "2026-12-28（按当日 00:00 北京时间距今 17h）"
     }
   ]
 }
